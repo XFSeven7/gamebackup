@@ -88,6 +88,9 @@ def _character(data, index):
         facts["性别"] = sex
     if _u32(data, 0x1F2DC) == 0xFFFFFFFF:
         facts["死亡次数"] = _u32(data, 0x1F2D8)
+    # Some Steam saves place the death record 300 bytes earlier.
+    elif _u32(data, 0x1F1B0) == 0xFFFFFFFF and _u32(data, 0x1F1B8) == 2048:
+        facts["死亡次数"] = _u32(data, 0x1F1AC)
     bosses = _bosses(data)
     if bosses is not None:
         facts["觉醒之钟"] = f"{int(_flag(data, 3924, 8)) + int(_flag(data, 14104, 0x800000))}/2"

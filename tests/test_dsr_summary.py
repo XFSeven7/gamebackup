@@ -8,12 +8,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from bundled_support.dark_souls import _changes
 from bundled_support.dark_souls.collections import collection_progress
-from bundled_support.dark_souls.save import _bosses, read_save
+from bundled_support.dark_souls.save import _ANCHOR, _STATS, _bosses, _character, read_save
 from bundled_support.dark_souls.steam_stats import achievement_rows
 from game_support import GameSupportRegistry
 
 
 class DarkSoulsSummaryTests(unittest.TestCase):
+    def test_character_shows_deaths_for_both_save_layouts(self):
+        for offset, deaths in ((0x1F1AC, 0), (0x1F1AC, 3), (0x1F2D8, 39)):
+            with self.subTest(offset=hex(offset), deaths=deaths):
+                data = bytearray(0x60000)
+                anchor = 0x203
+                data[anchor:anchor + len(_ANCHOR)] = _ANCHOR
+                data[anchor - 271:anchor - 269] = "A".encode("utf-16-le")
+                struct.pack_into("<H", data, anchor - 295, 1)
+                for offset_from_anchor in _STATS.values():
+                    data[anchor + offset_from_anchor] = 10
+                self.assertNotIn("死亡次数", _character(data, 0)["facts"])
+                struct.pack_into("<4I", data, offset, deaths, 0xFFFFFFFF, 1812960, 2048)
+                self.assertEqual(_character(data, 0)["facts"]["死亡次数"], deaths)
+                if offset == 0x1F1AC:
+                    struct.pack_into("<I", data, offset + 12, 0)
+                    self.assertNotIn("死亡次数", _character(data, 0)["facts"])
+
     def test_collection_counts_inventory_storage_and_upgraded_variants(self):
         data = bytearray(0x60000)
         struct.pack_into("<IIIII", data, 0x378, 0, 209003, 1, 0, 1)
