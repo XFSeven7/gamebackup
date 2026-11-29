@@ -14,8 +14,8 @@ from game_support import GameSupportRegistry
 
 
 class DarkSoulsSummaryTests(unittest.TestCase):
-    def test_character_shows_deaths_for_both_save_layouts(self):
-        for offset, deaths in ((0x1F1AC, 0), (0x1F1AC, 3), (0x1F2D8, 39)):
+    def test_character_reads_deaths_as_the_record_moves(self):
+        for offset, deaths in ((0x1F1AC, 0), (0x1F1AC, 3), (0x1F1B8, 12), (0x1F2D8, 39)):
             with self.subTest(offset=hex(offset), deaths=deaths):
                 data = bytearray(0x60000)
                 anchor = 0x203
@@ -27,9 +27,11 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertNotIn("死亡次数", _character(data, 0)["facts"])
                 struct.pack_into("<4I", data, offset, deaths, 0xFFFFFFFF, 1812960, 2048)
                 self.assertEqual(_character(data, 0)["facts"]["死亡次数"], deaths)
-                if offset == 0x1F1AC:
-                    struct.pack_into("<I", data, offset + 12, 0)
-                    self.assertNotIn("死亡次数", _character(data, 0)["facts"])
+                second_offset = 0x1F300
+                struct.pack_into("<4I", data, second_offset, 7, 0xFFFFFFFF, 1812960, 2048)
+                self.assertNotIn("死亡次数", _character(data, 0)["facts"])
+                struct.pack_into("<I", data, second_offset + 12, 0)
+                self.assertEqual(_character(data, 0)["facts"]["死亡次数"], deaths)
 
     def test_collection_counts_inventory_storage_and_upgraded_variants(self):
         data = bytearray(0x60000)

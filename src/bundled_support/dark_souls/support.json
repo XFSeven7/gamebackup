@@ -1,10 +1,10 @@
 {
   "id": "dark_souls",
   "name": "黑暗之魂：重制版",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "api_min": 1,
   "api_max": 1,
-  "notes": "显示角色属性、周目、世界进度、26 个 Boss 的本周目击败状态、Steam 成就和角色收集清单。",
+  "notes": "显示角色属性、周目、累计死亡次数、世界进度、26 个 Boss 的本周目击败状态、Steam 成就和角色收集清单。",
   "match": {
     "steam_app_ids": ["570940"],
     "path_suffix": ["NBGI", "DARK SOULS REMASTERED"]

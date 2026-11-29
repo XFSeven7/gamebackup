@@ -1,6 +1,7 @@
 """Read native Steam Dark Souls Remastered characters and their world flags."""
 
 import hashlib
+import re
 import struct
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -18,6 +19,7 @@ _STATS = {"体力": -375, "记忆力": -367, "持久力": -359, "力量": -351, 
           "抗性": -303, "智力": -335, "信仰": -327}
 _FLAG_BASE = 127721
 _FLAG_SPAN = 23156
+_DEATH_RECORD = re.compile(rb"\xff{4}.{4}\x00\x08\x00\x00", re.DOTALL)
 
 
 def _common(bit):
@@ -86,11 +88,11 @@ def _character(data, index):
         facts["职业"] = _CLASSES[job]
     if sex:
         facts["性别"] = sex
-    if _u32(data, 0x1F2DC) == 0xFFFFFFFF:
-        facts["死亡次数"] = _u32(data, 0x1F2D8)
-    # Some Steam saves place the death record 300 bytes earlier.
-    elif _u32(data, 0x1F1B0) == 0xFFFFFFFF and _u32(data, 0x1F1B8) == 2048:
-        facts["死亡次数"] = _u32(data, 0x1F1AC)
+    # The record moves as the save changes. Read the count only when the
+    # marker and the following 2048 word identify one record near the flags.
+    records = list(_DEATH_RECORD.finditer(data, 0x1E004, 0x23000))
+    if len(records) == 1:
+        facts["死亡次数"] = _u32(data, records[0].start() - 4)
     bosses = _bosses(data)
     if bosses is not None:
         facts["觉醒之钟"] = f"{int(_flag(data, 3924, 8)) + int(_flag(data, 14104, 0x800000))}/2"
