@@ -202,8 +202,11 @@ class GameSupportRegistry:
             if item.steam_app_id and item.steam_app_id in pack.steam_app_ids:
                 return pack
         parts = tuple(part.casefold() for part in Path(item.path).parts)
-        return next((pack for pack in packs if pack.path_suffix and
-                     parts[-len(pack.path_suffix):] == pack.path_suffix), None)
+        candidates = [parts]
+        if parts and parts[-1].isascii() and parts[-1].isdecimal():
+            candidates.append(parts[:-1])
+        return next((pack for candidate in candidates for pack in packs if pack.path_suffix and
+                     candidate[-len(pack.path_suffix):] == pack.path_suffix), None)
 
     def describe(self) -> list[dict]:
         return [pack.info() for pack in self._packs.values()]

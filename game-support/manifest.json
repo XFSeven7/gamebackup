@@ -45,6 +45,15 @@
       "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.3/wilds-v1.0.0.zip",
       "sha256": "3a8c6b1670424dbba6131320ea1d5df15d04ccff5b3f957d9a1914ab4f73b471",
       "signature": "2gBsk19Zi6rXJZj+HjIkwH365yYzSBu2gTatDRG4pEXeVn5xuw7RImKzHY+djxcV9kyYop3uVkA+dqf9fWyTCQ=="
+    },
+    {
+      "id": "dark_souls",
+      "version": "1.0.0",
+      "api_min": 1,
+      "api_max": 1,
+      "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.4/dark_souls-v1.0.0.zip",
+      "sha256": "65f2d4b76ef118e45c65769d68765268805f9679632bd51efb328c1a3d61d2cf",
+      "signature": "1sWROs9fzRXlg8ctFjv/3iSWhv//NmBssIs83yyoOvJyXxZNknrtMfEVSA5sZxKs2rmURrA0NQXyuNW/5Z6wCQ=="
     }
   ]
 }

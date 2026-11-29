@@ -1,0 +1,73 @@
+import sys
+import struct
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from bundled_support.dark_souls import _changes
+from bundled_support.dark_souls.collections import collection_progress
+from bundled_support.dark_souls.save import _bosses, read_save
+from bundled_support.dark_souls.steam_stats import achievement_rows
+from game_support import GameSupportRegistry
+
+
+class DarkSoulsSummaryTests(unittest.TestCase):
+    def test_collection_counts_inventory_storage_and_upgraded_variants(self):
+        data = bytearray(0x60000)
+        struct.pack_into("<IIIII", data, 0x378, 0, 209003, 1, 0, 1)
+        struct.pack_into("<IIIII", data, 0x378 + 28, 0x40000000, 3000, 2, 0, 1)
+        struct.pack_into("<IIIII", data, 0x378 + 56, 0x40000000, 4010, 1, 0, 0)
+        struct.pack_into("<IIIII", data, 0x378 + 84, 0x40000000, 3710, 1, 0, 1)
+        struct.pack_into("<IIHB", data, 0xE490, 312705, 0, 1, 1)
+        struct.pack_into("<IIHB", data, 0xE490 + 32, 0x40000000 | 3000, 0, 1, 1)
+        struct.pack_into("<IIHB", data, 0xE490 + 64, 0x40000000 | 5000, 0, 1, 1)
+        results = collection_progress(data)
+        self.assertEqual([(row["value"], row["target"]) for row in results], [(2, 47), (1, 24), (0, 19), (1, 23)])
+        self.assertEqual(results[0]["name"], "骑士的荣誉")
+        self.assertEqual([item["name"] for item in results[1]["items"] if item["owned"]], ["灵魂箭"])
+        self.assertEqual(sum(not item["owned"] for item in results[0]["items"]), 45)
+
+    def test_earliest_item_journey_is_distinct_from_collection_journey(self):
+        groups = collection_progress(bytearray(0x60000))
+        self.assertEqual([group["completion_journey"] for group in groups], [3, 1, 1, 2])
+        items = {item["name"]: item for group in groups for item in group["items"]}
+        self.assertEqual({name for name, item in items.items() if item["earliest_journey"] == 2},
+                         {"大王大剑", "阳光之枪"})
+        for name in ("亚尔特留斯大剑", "亚尔特留斯大剑（诅咒）", "亚尔特留斯大盾"):
+            self.assertEqual(items[name]["earliest_journey"], 1)
+            self.assertIn("希夫", items[name]["journey_note"])
+        self.assertIn("葛温", items["阳光之枪"]["journey_note"])
+
+    def test_common_and_area_flags(self):
+        data = bytearray(0x60000)
+        before = _bosses(data)
+        self.assertEqual(len(before), 26)
+        self.assertFalse(any(boss["unlocked"] for boss in before))
+        base = 127721
+        data[base:base + 4] = (0x80000000 >> 16).to_bytes(4, "little")
+        data[base + 3952:base + 3956] = (0x04000000).to_bytes(4, "little")
+        after = _bosses(data)
+        self.assertEqual([boss["name"] for boss in after if boss["unlocked"]], ["不死院恶魔", "牛头恶魔"])
+        old = {"facts": {"当前周目": 1}, "play_time": "0:00:10", "boss_progress": before}
+        new = {**old, "boss_progress": after}
+        self.assertEqual(_changes(new, old)[-1]["after"], "不死院恶魔、牛头恶魔")
+        self.assertEqual(len(_changes({**new, "facts": {"当前周目": 2}}, old)), 1)
+
+    def test_missing_achievement_state_is_unknown(self):
+        schema = {"4": {"bits": {"0": {"name": "tutorial"}}}}
+        self.assertIsNone(achievement_rows(schema, {"crc": 0})[0]["unlocked"])
+        self.assertFalse(achievement_rows(schema, {"4": {"data": 0}})[0]["unlocked"])
+        self.assertTrue(achievement_rows(schema, {"4": {"data": 1}})[0]["unlocked"])
+
+    def test_detects_manually_added_account_directory(self):
+        registry = GameSupportRegistry()
+        item = SimpleNamespace(steam_app_id="", path="NBGI/DARK SOULS REMASTERED/308136944")
+        self.assertEqual(registry.for_item(item).id, "dark_souls")
+        item.path = "NBGI/DARK SOULS REMASTERED/not-an-account"
+        self.assertIsNone(registry.for_item(item))
+
+    def test_invalid_archive(self):
+        with self.assertRaises(ValueError):
+            read_save(b"BND4" + bytes(700))

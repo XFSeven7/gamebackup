@@ -1,0 +1,126 @@
+"""Read native Steam Dark Souls Remastered characters and their world flags."""
+
+import hashlib
+import struct
+
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+from .collections import collection_progress
+
+# Character offsets and the area-specific flag words:
+# https://github.com/darthdemono/sl2-analyzer/blob/main/sl2/ds1.py
+# Boss flag IDs (including common flags 2–16):
+# https://github.com/tathxo/DSAP/blob/main/source/DSAP/Resources/BossFlags.json
+_KEY = bytes.fromhex("0123456789ABCDEFFEDCBA9876543210")
+_ANCHOR = bytes.fromhex("00FFFFFFFF000000000000000000000000FFFFFFFF")
+_CLASSES = ("战士", "骑士", "流浪者", "盗贼", "山贼", "猎人", "魔法师", "咒术师", "圣职", "一无所有者")
+_STATS = {"体力": -375, "记忆力": -367, "持久力": -359, "力量": -351, "敏捷": -343,
+          "抗性": -303, "智力": -335, "信仰": -327}
+_FLAG_BASE = 127721
+_FLAG_SPAN = 23156
+
+
+def _common(bit):
+    return 0, 0x80000000 >> bit
+
+
+_BOSSES = {
+    "本篇前半": (
+        ("不死院恶魔", *_common(16)), ("牛头恶魔", 3952, 0x04000000), ("钟之石像鬼", *_common(3)),
+        ("羊头恶魔", 3952, 0x02000000), ("贪食魔龙", *_common(2)), ("月光蝶", 7792, 0x08000000),
+        ("混沌魔女克拉格", *_common(9)), ("钢铁巨偶", *_common(11)),
+        ("猎龙者翁斯坦与刽子手斯摩", *_common(12)),
+    ),
+    "本篇后半与支线": (
+        ("暗影太阳葛温德林", 18032, 0x08000000), ("半龙普莉希拉", *_common(4)),
+        ("离群恶魔", 23152, 0x08000000), ("巨狼希夫", *_common(5)), ("小隆德四王", *_common(13)),
+        ("三人羽织", *_common(6)), ("墓王尼特", *_common(7)), ("白龙希斯", *_common(14)),
+        ("持续溃烂的生物", 15472, 0x08000000), ("恶魔火焰司祭", 15408, 0x00000020),
+        ("百足恶魔", 15472, 0x04000000), ("混沌的温床", *_common(10)), ("乌薪王葛温", *_common(15)),
+    ),
+    "DLC · 深渊的阿尔特留斯": (
+        ("圣兽", 8960, 0x80000000), ("骑士阿尔特留斯", 8960, 0x40000000),
+        ("黑龙喀拉弥特", 8960, 0x08000000), ("深渊之主马努斯", 8960, 0x20000000),
+    ),
+}
+
+
+def _u32(data, offset):
+    return struct.unpack_from("<I", data, offset)[0]
+
+
+def _flag(data, offset, mask):
+    return bool(_u32(data, _FLAG_BASE + offset) & mask)
+
+
+def _bosses(data):
+    region = data[_FLAG_BASE:_FLAG_BASE + _FLAG_SPAN]
+    if len(region) != _FLAG_SPAN or sum(byte.bit_count() for byte in region) * 20 > len(region) * 8:
+        return None
+    return [
+        {"name": name, "group": group, "unlocked": _flag(data, offset, mask)}
+        for group, bosses in _BOSSES.items() for name, offset, mask in bosses
+    ]
+
+
+def _character(data, index):
+    anchor = data.find(_ANCHOR, 419, 4096)
+    while anchor != -1:
+        level = struct.unpack_from("<H", data, anchor - 295)[0]
+        stats = {label: data[anchor + offset] for label, offset in _STATS.items()}
+        name = data[anchor - 271:anchor - 245].decode("utf-16-le", "replace").split("\0", 1)[0]
+        if name.strip() and 1 <= level <= 838 and all(1 <= value <= 99 for value in stats.values()):
+            break
+        anchor = data.find(_ANCHOR, anchor + 1, 4096)
+    if anchor == -1:
+        return None
+    sex = {0: "女", 1: "男"}.get(data[anchor - 237])
+    job = data[anchor - 233]
+    seconds = _u32(data, 8) // 1000
+    hours, remainder = divmod(seconds, 3600)
+    minutes, secs = divmod(remainder, 60)
+    facts = {"角色": name, "等级": level, "当前周目": data[anchor + 0x1E3A7] + 1,
+             "持有灵魂": _u32(data, anchor - 291), "人性": data[anchor - 307],
+             "生命": _u32(data, anchor - 419), "精力": _u32(data, anchor - 391)}
+    if job < len(_CLASSES):
+        facts["职业"] = _CLASSES[job]
+    if sex:
+        facts["性别"] = sex
+    if _u32(data, 0x1F2DC) == 0xFFFFFFFF:
+        facts["死亡次数"] = _u32(data, 0x1F2D8)
+    bosses = _bosses(data)
+    if bosses is not None:
+        facts["觉醒之钟"] = f"{int(_flag(data, 3924, 8)) + int(_flag(data, 14104, 0x800000))}/2"
+        facts["王器"] = "已取得" if _flag(data, 24328, 0x20) else "未取得"
+    facts.update(stats)
+    return {"index": index, "label": f"存档槽 {index + 1} · {name}", "seconds": seconds,
+            "play_time": f"{hours}:{minutes:02d}:{secs:02d}", "facts": facts, "boss_progress": bosses,
+            "achievement_collections": collection_progress(data)}
+
+
+def read_save(raw: bytes) -> list[dict]:
+    if len(raw) < 0x2C0 or raw[:4] != b"BND4" or _u32(raw, 12) != 11:
+        raise ValueError("无法识别《黑暗之魂：重制版》的 Steam 存档。")
+    slots = []
+    previous_end = 0x2C0
+    for index in range(11):
+        header = 0x40 + 0x20 * index
+        size, start = struct.unpack_from("<QI", raw, header + 8)
+        end = start + size
+        if size != 0x60030 or start < previous_end or end > len(raw):
+            raise ValueError("《黑暗之魂：重制版》存档区块不完整。")
+        previous_end = end
+        block = raw[start:end]
+        if hashlib.md5(block[16:], usedforsecurity=False).digest() != block[:16]:
+            raise ValueError("《黑暗之魂：重制版》存档校验失败。")
+        if index == 10:
+            continue
+        decryptor = Cipher(algorithms.AES(_KEY), modes.CBC(block[16:32])).decryptor()
+        payload = decryptor.update(block[32:]) + decryptor.finalize()
+        if _u32(payload, 0) != 0x60000:
+            raise ValueError("这份存档使用了无法识别的角色区块格式。")
+        if character := _character(payload[4:4 + 0x60000], index):
+            slots.append(character)
+    if not slots:
+        raise ValueError("该备份没有可读取的角色。")
+    return slots

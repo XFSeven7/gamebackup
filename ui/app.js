@@ -485,6 +485,58 @@ function applyAchievementFilter() {
   empty.textContent = empty.hidden ? "" : filter === "complete" ? "没有已完成的成就。" : "没有未完成的成就。";
 }
 
+function renderAchievementCollections(collections = []) {
+  const list = $("collectionList");
+  const previous = new Map(Array.from(list.querySelectorAll("details"), (detail) => [
+    detail.dataset.name, {open: detail.open, filter: detail.querySelector("input:checked").value},
+  ]));
+  $("achievementCollections").hidden = $("steamAchievementHeading").hidden = !collections.length;
+  list.innerHTML = collections.map(({name, value, target, items, completion_journey}, index) => {
+    const title = escapeHtml(name);
+    const state = previous.get(name);
+    const filter = state?.filter ?? "all";
+    return `
+      <details class="achievement-collection" data-name="${title}"${state?.open ? " open" : ""}>
+        <summary>
+          <strong>${title}</strong><span class="muted-count">${value}/${target}</span>
+          ${completion_journey ? `<small>最早第 ${completion_journey} 周目收齐</small>` : ""}
+        </summary>
+        <progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress>
+        <div class="collection-filter achievement-filters" role="radiogroup" aria-label="按拥有状态筛选${title}道具">
+          ${[["all", "全部"], ["missing", "缺少"], ["owned", "已取得"]].map(([key, label]) =>
+            `<label><input type="radio" name="collection-filter-${index}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
+        </div>
+        <table class="collection-items" aria-label="${title}道具清单">
+          <thead><tr><th scope="col">道具</th><th scope="col">最早可得</th><th scope="col">状态</th></tr></thead>
+          <tbody>${items.map((item) => `
+            <tr data-ownership="${item.owned ? "owned" : "missing"}">
+              <td>${escapeHtml(item.name)}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
+              <td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>
+              <td>${item.owned ? "已取得" : "缺少"}</td>
+            </tr>`).join("")}</tbody>
+        </table>
+        <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>
+      </details>`;
+  }).join("");
+  for (const detail of list.children) applyCollectionFilter(detail);
+}
+
+function applyCollectionFilter(detail) {
+  const filter = detail.querySelector("input:checked").value;
+  let visible = false;
+  for (const row of detail.querySelectorAll("tbody tr")) {
+    row.hidden = filter !== "all" && row.dataset.ownership !== filter;
+    visible ||= !row.hidden;
+  }
+  detail.querySelector("table").hidden = !visible;
+  detail.querySelector(".collection-empty").hidden = visible;
+}
+
+$("collectionList").addEventListener("change", (event) => {
+  const detail = event.target.closest(".achievement-collection");
+  if (detail) applyCollectionFilter(detail);
+});
+
 function hideSaveSummary() {
   $("saveSummary").hidden = true;
   summaryKey = "";
@@ -499,6 +551,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("bossProgressRetry").hidden = !retry;
   $("bossProgressList").replaceChildren();
   $("achievementStatus").textContent = message;
+  renderAchievementCollections();
   $("achievementContext").hidden = true;
   $("achievementRetry").hidden = !retry;
   $("achievementFilters").hidden = true;
@@ -517,6 +570,7 @@ function formatSummaryValue(value) {
 }
 
 function renderSaveSlot(slot) {
+  renderAchievementCollections(slot.achievement_collections);
   $("achievementContext").textContent = slot.achievement_context || "";
   $("achievementContext").hidden = !slot.achievement_context;
   const label = (key, fallback) => escapeHtml(supportText(summaryLayout?.labels, key, fallback));

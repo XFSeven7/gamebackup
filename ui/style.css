@@ -195,7 +195,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 #saveSummarySlotLabel:not([hidden]) {
   display: flex; gap: 8px; align-items: center; margin: 0 22px 12px;
 }
-#saveSummary:has(#tabAchievements[aria-selected="true"]) #saveSummarySlotLabel { display: none; }
+#saveSummary:has(#tabAchievements[aria-selected="true"]):not(:has(#achievementCollections:not([hidden]))) #saveSummarySlotLabel { display: none; }
 #saveSummarySlot {
   min-width: 0; max-width: min(300px, 75%); padding: 4px; border: 1px solid var(--line);
   border-radius: 6px; background: var(--bg); color: var(--text);
@@ -262,18 +262,39 @@ li.line.current { font-weight: 700; color: var(--current); }
 .boss-timeline-state { white-space: nowrap; color: var(--muted); font-size: 12px; }
 .boss-timeline-detail { white-space: pre-line; text-align: right; font-variant-numeric: tabular-nums; }
 #achievementStatus { margin: 0 0 8px; color: var(--muted); }
-#achievementFilters:not([hidden]) {
-  display: flex; margin: 0 0 8px; border: 1px solid var(--line); border-radius: 6px;
+#collectionHeading, #steamAchievementHeading { margin: 0 0 7px; color: var(--text); font-size: 15px; letter-spacing: normal; }
+#achievementCollections { margin-bottom: 20px; }
+#steamAchievementHeading { padding-top: 12px; border-top: 1px solid var(--line); }
+.achievement-collection { padding: 8px 0; border-top: 1px solid var(--line); }
+.achievement-collection summary { cursor: pointer; padding: 4px 0; }
+.achievement-collection summary small { display: block; padding-left: 14px; color: var(--muted); }
+.achievement-collection .muted-count { float: right; color: var(--muted); }
+.achievement-collection .achievement-track { margin: 6px 0 4px; }
+.collection-filter { width: max-content; max-width: 100%; margin: 7px 0 7px auto; }
+.collection-items { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.collection-items :is(th, td) { padding: 6px 5px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.collection-items th { color: var(--muted); font-size: 12px; font-weight: 600; }
+.collection-items :is(th, td):first-child { padding-left: 0; }
+.collection-items th:nth-child(2) { width: 5.4em; }
+.collection-items th:nth-child(3) { width: 4.4em; }
+.collection-items td:not(:first-child) { color: var(--muted); font-size: 12px; }
+.collection-items tr[data-ownership="owned"] td:last-child { color: var(--milestone-mark); }
+.collection-items small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.collection-empty { margin: 5px 0; }
+#achievementFilters { margin: 0 0 8px; }
+.achievement-filters:not([hidden]) {
+  display: flex; border: 1px solid var(--line); border-radius: 6px;
 }
-#achievementFilters label { position: relative; flex: 1; cursor: pointer; }
-#achievementFilters input { position: absolute; opacity: 0; }
-#achievementFilters span {
+.achievement-filters label { position: relative; flex: 1; cursor: pointer; }
+.achievement-filters input { position: absolute; opacity: 0; }
+.achievement-filters span {
   display: block; padding: 4px; border-radius: 4px; text-align: center;
   color: var(--muted); font-size: 12px;
 }
-#achievementFilters label:hover span { color: var(--text); }
-#achievementFilters input:checked + span { background: var(--line); color: var(--text); font-weight: 600; }
-#achievementFilters input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+.collection-filter span { padding-inline: 10px; white-space: nowrap; }
+.achievement-filters label:hover span { color: var(--text); }
+.achievement-filters input:checked + span { background: var(--line); color: var(--text); font-weight: 600; }
+.achievement-filters input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
 #achievementEmpty { margin: 12px 0 0; }
 .achievement-row {
   display: grid; gap: 5px; padding: 10px 0; border-bottom: 1px solid var(--line);
