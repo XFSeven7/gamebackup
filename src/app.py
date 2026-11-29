@@ -30,7 +30,7 @@ DEFAULT_ROOT = default_backup_root()
 ROOT = backup_root(DEFAULT_ROOT)
 UI = ui_index()
 ICON_PATH = UI.with_name("gamebackup.ico")
-APP_VERSION = "v1.1.7"
+APP_VERSION = "v1.1.8"
 APP_TITLE = f"存档助手 {APP_VERSION}"
 
 
@@ -66,17 +66,24 @@ class Api:
         self._boss_indexing: set[tuple[Path, str, str]] = set()
         self._boss_index_failed: dict[tuple[Path, str, str], set[str]] = {}
 
-    def check_update(self) -> dict | None:
+    def check_update(self) -> dict:
         if (self._quit_app is None or not getattr(sys, "frozen", False)
                 or Path(sys.executable).name.lower() != "gamebackup.exe"):
-            return None
-        try:
-            self._release = check_release(APP_VERSION)
-        except (OSError, ValueError):
-            return None
-        if self._release:
-            return {"version": self._release.version, "notes": self._release.notes, "size": self._release.size}
-        return None
+            return {"error": "请使用正式发布的 Windows 版检查软件更新。"}
+        with self._update_lock:
+            ready = self._update_work is not None
+            if not ready:
+                try:
+                    self._release = check_release(APP_VERSION)
+                except (OSError, ValueError):
+                    return {"error": "暂时无法检查更新，请稍后重试。"}
+            release = self._release
+            return {
+                "current": APP_VERSION,
+                "release": {"version": release.version, "notes": release.notes, "size": release.size}
+                if release else None,
+                "ready": ready,
+            }
 
     def update_progress(self) -> dict:
         return self._update_status

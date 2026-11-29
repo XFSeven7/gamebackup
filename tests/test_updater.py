@@ -9,6 +9,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from app import APP_VERSION, Api
 from updater import Release, check_release, stage_release
 
 
@@ -38,6 +39,30 @@ def package(extra=None):
 
 
 class UpdaterTest(unittest.TestCase):
+    def test_running_app_can_recheck_and_distinguish_network_failure(self):
+        api = Api(None, quit_app=lambda: None)
+        release = Release("v9.0.0", "notes", "https://github.com/test", 123, "a" * 64)
+        with patch.object(sys, "frozen", True, create=True), patch.object(
+            sys, "executable", "gamebackup.exe"
+        ), patch("app.check_release", side_effect=[None, OSError(), release]) as check:
+            self.assertIsNone(api.check_update()["release"])
+            self.assertTrue(api.check_update()["error"])
+            self.assertEqual(api.check_update()["release"]["version"], release.version)
+        self.assertEqual(check.call_count, 3)
+        check.assert_called_with(APP_VERSION)
+
+    def test_rechecking_keeps_a_staged_update_available_for_install(self):
+        api = Api(None, quit_app=lambda: None)
+        api._release = Release("v9.0.0", "notes", "https://github.com/test", 123, "a" * 64)
+        api._update_work = Path("staged")
+        with patch.object(sys, "frozen", True, create=True), patch.object(
+            sys, "executable", "gamebackup.exe"
+        ), patch("app.check_release") as check:
+            result = api.check_update()
+        check.assert_not_called()
+        self.assertTrue(result["ready"])
+        self.assertEqual(result["release"]["version"], "v9.0.0")
+
     def test_release_uses_latest_windows_asset_and_keeps_notes(self):
         data = release_data()
         with patch("updater.urlopen", return_value=io.BytesIO(json.dumps(data).encode())) as request:

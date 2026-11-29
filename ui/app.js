@@ -124,15 +124,35 @@ function onReady(fn) {
   else window.addEventListener("pywebviewready", fn);
 }
 
-async function showAvailableUpdate() {
-  let release;
+async function showAvailableUpdate(manual = false) {
+  const check = $("settingsCheckUpdate");
+  if (check.disabled) return;
+  const feedback = $("settingsUpdateStatus");
+  check.disabled = true;
+  updatePromptPending = false;
+  feedback.hidden = false;
+  feedback.textContent = "正在检查更新…";
+  let message = "";
   try {
-    release = await api().check_update?.();
+    const result = await api().check_update();
+    if (result.error) {
+      message = result.error;
+    } else if (result.release) {
+      if (manual && $("settingsPanel").open) $("settingsPanel").close();
+      showUpdatePrompt(result.release, result.ready);
+    } else {
+      message = `当前版本 ${result.current}，没有可安装的新版本。`;
+    }
   } catch {
-    return;
+    message = "暂时无法检查更新，请稍后重试。";
+  } finally {
+    check.disabled = false;
+    feedback.textContent = manual ? message : "";
+    feedback.hidden = !feedback.textContent;
   }
-  if (!release) return;
+}
 
+function showUpdatePrompt(release, ready) {
   const panel = $("updatePanel");
   const update = $("updateNow");
   const later = $("updateLater");
@@ -143,9 +163,11 @@ async function showAvailableUpdate() {
   $("updateVersion").textContent = `发现新版本 ${release.version}`;
   $("updateNotesBody").textContent = release.notes?.trim() || "此版本没有填写更新说明。";
   progress.max = release.size;
+  status.hidden = download.hidden = true;
+  update.hidden = later.hidden = false;
+  update.textContent = ready ? "安装更新" : "立即更新";
   later.onclick = () => panel.close();
 
-  let ready = false;
   let updating = false;
   panel.oncancel = (event) => {
     if (updating) event.preventDefault();
@@ -1417,6 +1439,7 @@ $("btnAdd").onclick = () => addFolder();
 $("btnAddBig").onclick = () => addFolder();
 $("btnScanSteam").onclick = scanSteamGames;
 $("btnSettings").onclick = openSettings;
+$("settingsCheckUpdate").onclick = () => showAvailableUpdate(true);
 $("settingsClose").onclick = () => $("settingsPanel").close();
 $("settingsPanel").addEventListener("close", presentUpdatePrompt);
 for (const tab of saveTabs) tab.onclick = () => activateSaveTab(tab.id);
