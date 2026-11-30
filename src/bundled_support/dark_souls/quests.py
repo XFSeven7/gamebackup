@@ -1,5 +1,7 @@
 """Dark Souls Remastered NPC roster and supported save-state checks."""
 
+from .dialogue_links import dialogue_url
+
 # State IDs cross-checked against vanilla DSR map scripts and the save research.
 # Rows are ordered by precedence. A fourth field describes a current placement.
 # https://github.com/Grimrukh/soulstruct-vanilla/tree/main/darksouls1r/events
@@ -432,10 +434,9 @@ _DIALOGUE_MARKERS = {
 def quest_progress(is_set):
     result = []
     for name, stages in _QUESTS:
-        status, location, *placement = next(
-            ((status, location, *placement) for status, location, flags, *placement in stages
-             if is_set is not None and all(is_set(flag) for flag in flags)),
-            (None, None),
+        status, location, flags, *placement = next(
+            (stage for stage in stages if is_set is not None and all(is_set(flag) for flag in stage[2])),
+            (None, None, ()),
         )
         dialogue = None
         if name in _DIALOGUE_MARKERS:
@@ -445,9 +446,10 @@ def quest_progress(is_set):
         if placement:
             current_location = f"{location} · {placement[0]}" if placement[0] else location
         result.append({"name": name, "status": status, "location": location, "current_location": current_location,
-                       "supported": True, "dialogue": dialogue})
+                       "supported": True, "dialogue": dialogue,
+                       "dialogue_url": dialogue_url(name, flags[0] if flags else None)})
     result.extend({"name": name, "status": None, "location": None, "current_location": None,
-                   "supported": False, "dialogue": None}
+                   "supported": False, "dialogue": None, "dialogue_url": dialogue_url(name)}
                   for name in _ROSTER_ONLY)
     for row in result:
         row["description"] = _NPC_PROFILES[row["name"]]
