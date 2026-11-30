@@ -3,6 +3,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -12,9 +13,41 @@ from config import load
 from scheduler import Scheduler
 from storage import backup_root, lock_backup_instance, migrate_backup
 from store import add_tag, graph
+from dulwich.repo import Repo
 
 
 class BackupLocationTest(unittest.TestCase):
+    def test_live_summary_reads_unbacked_save_without_changing_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "backup"
+            live = Path(directory) / "live"
+            live.mkdir()
+            save_file = live / "game.sav"
+            save_file.write_bytes(b"backed up")
+            item = add_folder(root, live, "Game")
+            repo = repo_dir(root, item.id)
+            history = graph(repo, hide_auto=False, current_line="main")
+            save_file.write_bytes(b"new live progress")
+
+            def summarize(snapshot, commit_id, _):
+                self.assertNotEqual(snapshot, repo)
+                with Repo(str(snapshot)) as repository:
+                    commit = repository[commit_id.encode("ascii")]
+                    self.assertEqual(commit.parents, [history["current_id"].encode("ascii")])
+                    blob = repository[repository[commit.tree][b"game.sav"][1]]
+                    return {"progress": blob.data.decode()}
+
+            api = Api(Scheduler(root))
+            support = SimpleNamespace(module=SimpleNamespace(summarize=summarize), layout={})
+            with patch("app.ROOT", root), patch.object(api._scheduler.support, "for_item", return_value=support):
+                result = api.live_summary(item.id)
+                self.assertTrue(result["ok"], result)
+                self.assertEqual(result["progress"], "new live progress")
+                self.assertTrue(api.live_summary_is_current(item.id, result["revision"]))
+                save_file.write_bytes(b"newer live progress")
+                self.assertFalse(api.live_summary_is_current(item.id, result["revision"]))
+            self.assertEqual(graph(repo, hide_auto=False, current_line="main"), history)
+
     def test_moves_history_and_tools_and_preserves_live_saves(self):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d)

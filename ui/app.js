@@ -6,6 +6,9 @@ let addingFolder = false;
 let selectedId = null;
 let graphData = null;
 let selectedNode = null;
+let livePreview = false;
+let liveRevision = null;
+let checkingLiveRevision = false;
 let showGraph = false;
 let historyLimit = 12;
 let graphLoadId = 0;
@@ -301,6 +304,7 @@ async function selectItem(id) {
   }
   selectedId = id;
   selectedNode = null;
+  livePreview = false;
   await refreshItems();
   await loadGraph();
 }
@@ -356,14 +360,16 @@ function currentPreview(g) {
 function renderWorkspace() {
   const g = graphData;
   if (!g) return;
-  const node = currentPreview(g);
+  const viewingLive = livePreview && !selectedNode && !showGraph;
+  const node = viewingLive ? null : currentPreview(g);
   const history = node && node.id !== g.current_id;
   $("workspaceHeader").hidden = false;
   $("workspaceTitle").textContent = items.find((it) => it.id === selectedId)?.display_name || g.item_name;
-  $("saveSummaryNode").textContent = node
+  $("saveSummaryNode").textContent = viewingLive ? "游戏当前存档" : node
     ? [history ? "历史备份" : "当前备份", formatTime(node.time)].filter(Boolean).join(" · ")
     : "";
   $("btnRestoreSnapshot").hidden = !history;
+  $("liveSummaryControls").hidden = showGraph || !g.summary_supported;
   $("btnShowGraph").textContent = showGraph ? (g.summary_supported ? "返回游戏进度" : "返回存档历史") : "查看分支树";
   $("btnShowGraph").setAttribute("aria-expanded", String(showGraph));
   $("graphPane").hidden = $("graphWrap").hidden = $("btnFit").hidden = !showGraph;
@@ -413,6 +419,7 @@ function renderHistory(g, preview) {
     if (node.time) time.dateTime = new Date(node.time * 1000).toISOString();
     button.append(title, time);
     button.onclick = () => {
+      livePreview = false;
       selectedNode = node.id === g.current_id ? null : node;
       $("saveSummary").scrollTop = 0;
       renderWorkspace();
@@ -680,6 +687,8 @@ for (const id of ["collectionList", "explorationItems"]) {
 
 function hideSaveSummary() {
   $("saveSummary").hidden = true;
+  setLiveRevision(null);
+  $("btnRefreshLiveSummary").disabled = false;
   summaryKey = "";
   summaryLoadId++;
 }
@@ -788,24 +797,28 @@ function renderSaveSlot(slot) {
 
 async function loadSaveSummary(g) {
   const itemId = selectedId;
+  const viewingLive = livePreview && !selectedNode;
   const node = currentPreview(g);
-  if (!g.summary_supported || !itemId || !node) {
+  if (!g.summary_supported || !itemId || (!viewingLive && !node)) {
     hideSaveSummary();
     return;
   }
-  const key = JSON.stringify([itemId, node.id, g.support_version || ""]);
+  const key = JSON.stringify([itemId, viewingLive ? "live" : node.id, g.support_version || ""]);
   if (summaryKey === key) return;
   summaryKey = key;
   const request = ++summaryLoadId;
   $("saveSummary").hidden = false;
-  showSaveSummaryMessage("正在读取这版存档…");
+  setLiveRevision(null);
+  $("btnRefreshLiveSummary").disabled = viewingLive;
+  showSaveSummaryMessage(viewingLive ? "正在分析游戏当前存档…" : "正在读取这版存档…");
   let result;
   try {
-    result = await api().node_summary(itemId, node.id);
+    result = viewingLive ? await api().live_summary(itemId) : await api().node_summary(itemId, node.id);
   } catch {
     result = { ok: false, error: "暂时无法读取这版存档。" };
   }
   if (request !== summaryLoadId) return;
+  $("btnRefreshLiveSummary").disabled = false;
   if (!result?.ok) {
     showSaveSummaryMessage(result?.error || "暂时无法读取这版存档。", true);
     return;
@@ -827,6 +840,26 @@ async function loadSaveSummary(g) {
   select.value = slot.index;
   summarySlotIndex = slot.index;
   renderSaveSlot(slot);
+  if (viewingLive && result.revision) setLiveRevision({itemId, revision: result.revision});
+}
+
+function setLiveRevision(revision) {
+  liveRevision = revision;
+  $("liveSummaryStatus").hidden = !revision;
+}
+
+async function checkLiveFreshness() {
+  const current = liveRevision;
+  if (!current || checkingLiveRevision) return;
+  checkingLiveRevision = true;
+  try {
+    const fresh = await api().live_summary_is_current(current.itemId, current.revision);
+    if (liveRevision === current && !fresh) setLiveRevision(null);
+  } catch {
+    if (liveRevision === current) setLiveRevision(null);
+  } finally {
+    checkingLiveRevision = false;
+  }
 }
 
 const PROGRESS_LABEL_LENGTH = 24;
@@ -1623,6 +1656,13 @@ $("saveSummaryRetry").onclick = $("bossProgressRetry").onclick = $("explorationR
   summaryKey = "";
   loadSaveSummary(graphData);
 };
+$("btnRefreshLiveSummary").onclick = () => {
+  if (!graphData?.summary_supported || showGraph) return;
+  livePreview = true;
+  selectedNode = null;
+  summaryKey = "";
+  renderWorkspace();
+};
 $("saveSummarySlot").onchange = (e) => {
   const slot = summarySlots.find((entry) => String(entry.index) === e.target.value);
   if (!slot) return;
@@ -1783,6 +1823,7 @@ onReady(async () => {
     if (!graphData?.boss_indexing) graphRev = (await api().graph_rev()).rev;
   } catch (e) {}
   setInterval(() => {
+    checkLiveFreshness();
     pullGraphIfChanged();
   }, 2000);
 });

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from stat import S_ISREG
 
 
 def _file_digest(path: Path) -> bytes:
@@ -37,3 +38,19 @@ def fingerprint(root: Path) -> str:
         h.update(_file_digest(p))
         h.update(b"\n")
     return h.hexdigest()
+
+
+def folder_revision(root: Path) -> str:
+    """Track writes and replacements without rereading save contents on each poll."""
+    if not root.is_dir():
+        raise FileNotFoundError(root)
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+        if ".git" in relative.parts:
+            continue
+        info = path.lstat()
+        if S_ISREG(info.st_mode):
+            fields = (relative.as_posix(), info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
+            digest.update(repr(fields).encode("utf-8", errors="surrogateescape"))
+    return digest.hexdigest()

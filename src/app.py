@@ -13,17 +13,19 @@ from functools import wraps
 from pathlib import Path
 
 from PIL import Image
+from dulwich.repo import Repo
 import webview
 import pystray
 
 from backup import add_folder, backup_once, dir_nbytes, fork_branch, format_bytes, remove_item as drop_managed, repo_dir, restore, save_now as do_save_now
-from config import find_item, load, save
+from config import AppConfig, find_item, load, save
+from fingerprint import folder_revision
 from game_support import GameSupport, GameSupportRegistry
 from paths import WEBVIEW2_HELP, ui_index, webview2_installed
 from scheduler import Scheduler
 from steam import _steam_root, scan_installed_games, steam_display_name, steam_game_icon
 from storage import backup_root, default_backup_root, lock_backup_instance, migrate_backup
-from store import add_tag, branch_exists, delete_line, delete_node as drop_node, filter_auto_nodes, graph, put_note, rename_line
+from store import add_tag, branch_exists, commit_manual, delete_line, delete_node as drop_node, filter_auto_nodes, graph, init_repo, put_note, rename_line
 from updater import check_release, stage_release, start_installer
 
 DEFAULT_ROOT = default_backup_root()
@@ -351,6 +353,47 @@ class Api:
         except ValueError as e:
             return {"ok": False, "error": str(e)}
         return {"ok": True, **summary, "support_layout": support.layout}
+
+    @_data_operation
+    def live_summary(self, item_id: str) -> dict:
+        item = find_item(load(ROOT), item_id)
+        if item is None:
+            return {"ok": False, "error": "没有找到这份存档"}
+        support = self._scheduler.support.for_item(item)
+        if support is None:
+            return {"ok": False, "error": "这个游戏暂不支持存档摘要"}
+        live = Path(item.path)
+        if not live.is_dir():
+            return {"ok": False, "error": "找不到游戏当前的存档文件夹"}
+        try:
+            revision = folder_revision(live)
+            with tempfile.TemporaryDirectory(prefix="gamebackup-live-") as directory:
+                scratch = Path(directory)
+                snapshot = repo_dir(scratch, item.id)
+                shutil.copytree(live, snapshot, ignore=shutil.ignore_patterns(".git"), symlinks=True)
+                if folder_revision(live) != revision:
+                    raise ValueError("游戏正在写入存档，请稍后刷新。")
+                save(scratch, AppConfig(items=[item]))
+                init_repo(snapshot)
+                backup = repo_dir(ROOT, item.id)
+                if (backup / ".git").is_dir():
+                    with Repo(str(backup)) as history, Repo(str(snapshot)) as temporary:
+                        if b"HEAD" in history.refs:
+                            temporary.object_store.add_alternate_path(history.object_store.path)
+                            temporary.refs[b"refs/heads/main"] = history.head()
+                commit_id = commit_manual(snapshot, "读取游戏当前存档")
+                summary = support.module.summarize(snapshot, commit_id, ROOT / "tools")
+            return {"ok": True, **summary, "support_layout": support.layout,
+                    "revision": revision if self.live_summary_is_current(item_id, revision) else None}
+        except (OSError, ValueError) as error:
+            return {"ok": False, "error": str(error)}
+
+    def live_summary_is_current(self, item_id: str, revision: str) -> bool:
+        try:
+            item = find_item(load(ROOT), item_id)
+            return item is not None and folder_revision(Path(item.path)) == revision
+        except (OSError, ValueError):
+            return False
 
     @_data_operation
     def restore(self, item_id: str, commit_id: str, fork: bool) -> dict:

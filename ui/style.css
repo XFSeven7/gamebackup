@@ -143,6 +143,8 @@ li.line.current { font-weight: 700; color: var(--current); }
 #saveSummaryNode { margin: 0; }
 .workspace-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .workspace-actions button { white-space: nowrap; }
+#liveSummaryControls:not([hidden]) { display: flex; align-items: center; gap: 6px; }
+#liveSummaryStatus { color: var(--muted); font-size: 12px; }
 #btnRestoreSnapshot { border-color: #638cb9; color: #b9d7ff; }
 #workspaceBody {
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);

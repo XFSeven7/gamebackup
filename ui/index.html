@@ -43,6 +43,10 @@
           <p id="saveSummaryNode" class="save-summary-meta"></p>
         </div>
         <div class="workspace-actions">
+          <div id="liveSummaryControls" hidden>
+            <button type="button" id="btnRefreshLiveSummary">刷新</button>
+            <span id="liveSummaryStatus" role="status" hidden>已是最新</span>
+          </div>
           <button type="button" id="btnRestoreSnapshot" hidden>恢复这份存档</button>
           <button type="button" id="btnShowGraph" aria-controls="graphPane" aria-expanded="false">查看分支树</button>
         </div>
