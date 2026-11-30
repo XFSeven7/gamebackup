@@ -323,12 +323,19 @@ li.line.current { font-weight: 700; color: var(--current); }
 .npc-quest-title { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 8px; }
 .npc-quest-title h2 { margin: 0; }
 .npc-dialogue-open { font-size: 12px; white-space: nowrap; }
-#npcDialoguePanel[open] { display: flex; flex-direction: column; gap: 12px; width: min(640px, calc(100% - 32px)); }
+#npcDialoguePanel[open] { display: flex; flex-direction: column; gap: 12px; width: min(960px, calc(100% - 32px)); height: min(760px, calc(100% - 32px)); }
 #npcPortraitPanel { width: min(360px, calc(100% - 32px)); }
 #npcPortraitImage { display: block; width: 100%; height: min(280px, max(100px, 65vh)); object-fit: contain; margin-top: 12px; background: var(--panel); border-radius: 8px; }
 .npc-dialogue-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .npc-dialogue-header h2 { flex: 1; margin: 0; }
-#npcDialogueLines { min-height: 0; overflow: auto; padding-inline-end: 8px; }
+.npc-dialogue-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; flex: 1; min-height: 0; }
+.npc-dialogue-nav { display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid var(--line); padding-inline-end: 12px; }
+.npc-dialogue-nav h3 { margin: 0 0 6px; font-size: 14px; }
+#npcDialogueTriggers, #npcDialogueLines { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-inline-end: 8px; }
+#npcDialogueTriggers { list-style: none; margin: 0; padding-inline-start: 2px; }
+#npcDialogueTriggers button { width: 100%; text-align: start; overflow-wrap: anywhere; background: transparent; border-color: transparent; padding: 6px 8px; }
+#npcDialogueTriggers button:hover, #npcDialogueTriggers .npc-dialogue-stage { background: var(--panel); border-color: var(--line); }
+#npcDialogueTriggers button small { display: block; color: var(--milestone-mark); }
 #npcDialogueLines :is(h3, p) { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 #npcDialogueLines h3 { margin-top: 12px; color: var(--milestone-mark); font-size: 14px; }
 #npcDialogueLines p { padding: 3px 6px; }

@@ -809,38 +809,64 @@ function createNpcPortrait(name, url, loading = "eager") {
 
 let npcDialogueRequest = 0;
 
-function showNpcDialogue(name, url) {
+async function showNpcDialogue(name, url) {
   const panel = $("npcDialoguePanel");
-  const language = $("npcDialogueLanguage");
   const lines = $("npcDialogueLines");
+  const triggers = $("npcDialogueTriggers");
   $("npcDialogueHeading").textContent = name;
-  language.value = "chn";
-  const load = async () => {
-    const request = ++npcDialogueRequest;
-    lines.textContent = "正在读取台词…";
-    lines.scrollTop = 0;
-    const result = await api().npc_dialogue(url, language.value).catch(() => null);
-    if (request !== npcDialogueRequest || !panel.open) return;
-    if (!result) {
-      lines.textContent = "本地还没有这份台词，请联网后重试。";
-      return;
-    }
-    let stage;
-    lines.replaceChildren(...result.lines.map((line) => {
-      const row = document.createElement(line.heading ? "h3" : "p");
-      row.textContent = line.text;
-      row.classList.toggle("npc-dialogue-unused", line.unused);
-      if (line.index === result.stage_index) {
-        row.classList.add("npc-dialogue-stage");
-        stage = row;
-      }
-      return row;
-    }));
-    stage?.scrollIntoView({block: "start"});
-  };
-  language.onchange = load;
+  const request = ++npcDialogueRequest;
+  triggers.replaceChildren();
+  lines.textContent = "正在读取台词…";
+  lines.scrollTop = 0;
   panel.showModal();
-  load();
+  const result = await api().npc_dialogue(url).catch(() => null);
+  if (request !== npcDialogueRequest || !panel.open) return;
+  if (!result) {
+    lines.textContent = "本地还没有这份台词，请联网后重试。";
+    return;
+  }
+  const jump = (row) => {
+    lines.scrollTop += row.getBoundingClientRect().top - lines.getBoundingClientRect().top;
+  };
+  const items = [];
+  let stage;
+  let stageTrigger;
+  lines.replaceChildren(...result.lines.map((line) => {
+    const row = document.createElement(line.heading ? "h3" : "p");
+    row.textContent = line.text;
+    row.classList.toggle("npc-dialogue-unused", line.unused);
+    const isStage = line.index === result.stage_index;
+    if (isStage) {
+      row.classList.add("npc-dialogue-stage");
+      stage = row;
+    }
+    if (line.heading) {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = line.text;
+      button.setAttribute("aria-controls", lines.id);
+      button.onclick = () => jump(row);
+      if (isStage) {
+        button.classList.add("npc-dialogue-stage");
+        const badge = document.createElement("small");
+        badge.textContent = "存档阶段";
+        button.append(badge);
+        stageTrigger = button;
+      }
+      item.append(button);
+      items.push(item);
+    }
+    return row;
+  }));
+  if (!items.length) {
+    const notice = document.createElement("li");
+    notice.textContent = "档案未标注触发条件";
+    items.push(notice);
+  }
+  triggers.replaceChildren(...items);
+  stageTrigger?.scrollIntoView({block: "nearest"});
+  if (stage) jump(stage);
 }
 
 function renderCollectionNavigation(list, entries, controls, onSelect, renderLeading) {

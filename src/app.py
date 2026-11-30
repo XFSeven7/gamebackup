@@ -78,8 +78,8 @@ class Api:
     def download_npc_archive(self) -> dict:
         return self._npc_archive.download()
 
-    def npc_dialogue(self, url, language) -> dict | None:
-        return self._npc_archive.dialogue(url, language)
+    def npc_dialogue(self, url) -> dict | None:
+        return self._npc_archive.dialogue(url)
 
     def check_update(self) -> dict:
         if (self._quit_app is None or not getattr(sys, "frozen", False)

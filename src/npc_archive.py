@@ -14,7 +14,6 @@ from bundled_support.dark_souls.dialogue_links import ARCHIVE_ROOT, archive_char
 
 
 _CHARACTERS = archive_characters()
-_LANGUAGES = ("chn", "jap", "eng")
 _MAX_BYTES = 512 * 1024
 
 
@@ -37,34 +36,28 @@ class NpcArchive:
     def download(self):
         with ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(self._cache_portrait, _CHARACTERS))
-            list(pool.map(self._cache_dialogues, _CHARACTERS))
+            list(pool.map(self._read_dialogue, _CHARACTERS))
         return self.portraits()
 
-    def dialogue(self, url, language):
-        if (not isinstance(url, str) or not url.startswith(f"{ARCHIVE_ROOT}/dialogue.html?")
-                or language not in _LANGUAGES):
+    def dialogue(self, url):
+        if not isinstance(url, str) or not url.startswith(f"{ARCHIVE_ROOT}/dialogue.html?"):
             return None
         page = urlsplit(url)
         query = parse_qs(page.query)
         kind = query.get("type", [None])[0]
         if kind not in _CHARACTERS or query.get("game") != ["1"] or query.get("rmk") != ["2"]:
             return None
-        lines = self._read_dialogue(kind, language)
+        lines = self._read_dialogue(kind)
         if lines is None:
             return None
         stage = unquote(page.fragment.removeprefix(":~:text="))
-        reference = lines if language == "chn" or not stage else self._read_dialogue(kind, "chn")
-        stage_index = next((line["index"] for line in reference or [] if stage and stage in line["text"]), None)
+        stage_index = next((line["index"] for line in lines if stage and stage in line["text"]), None)
         return {"lines": lines, "stage_index": stage_index}
 
     def _cache_portrait(self, kind):
         self._get(f"{kind}.webp", f"icons/dialogue1/{kind}.webp", _is_webp)
 
-    def _cache_dialogues(self, kind):
-        for language in _LANGUAGES:
-            self._read_dialogue(kind, language)
-
-    def _read_dialogue(self, kind, language):
+    def _read_dialogue(self, kind):
         def parse(data):
             root = ElementTree.fromstring(data)
             if root.tag != "entries":
@@ -77,7 +70,7 @@ class NpcArchive:
                     lines.append({"index": index, "text": text, "heading": "#0" in line, "unused": "##" in line})
             return lines
 
-        return self._get(f"{kind}.{language}.xml", f"text/{language}1/dialogue/{kind}.xml", parse)
+        return self._get(f"{kind}.chn.xml", f"text/chn1/dialogue/{kind}.xml", parse)
 
     def _get(self, filename, path, parse):
         dest = self.root / filename

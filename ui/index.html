@@ -171,14 +171,15 @@
   <dialog id="npcDialoguePanel" class="app-dialog" aria-labelledby="npcDialogueHeading">
     <div class="npc-dialogue-header">
       <h2 id="npcDialogueHeading"></h2>
-      <select id="npcDialogueLanguage" aria-label="台词语言">
-        <option value="chn">中文</option>
-        <option value="jap">日本語</option>
-        <option value="eng">English</option>
-      </select>
       <form method="dialog"><button type="submit">关闭</button></form>
     </div>
-    <div id="npcDialogueLines" role="region" aria-label="台词" tabindex="0"></div>
+    <div class="npc-dialogue-layout">
+      <nav class="npc-dialogue-nav" aria-labelledby="npcDialogueTriggersHeading">
+        <h3 id="npcDialogueTriggersHeading">触发条件</h3>
+        <ul id="npcDialogueTriggers"></ul>
+      </nav>
+      <div id="npcDialogueLines" role="region" aria-label="完整台词" tabindex="0"></div>
+    </div>
     <footer><a href="https://leminerva.github.io/Dark-Souls-Documents/dialogue1.html" target="_blank" rel="noopener noreferrer">台词档案来源</a></footer>
   </dialog>
   <dialog id="settingsPanel" class="app-dialog" aria-labelledby="settingsHeading">
