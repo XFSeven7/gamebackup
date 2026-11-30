@@ -634,7 +634,7 @@ function renderNpcQuests(slot) {
   const quests = slot.npc_quests;
   const routes = slot.npc_quest_routes || [];
   $("npcQuestStatus").textContent = quests?.length
-    ? `共 ${quests.length} 位 NPC · 本周目已确认 ${quests.filter(({status}) => status).length} 位的状态`
+    ? `${quests[0].kaathe_order === undefined ? "" : "按推荐相遇顺序 · "}共 ${quests.length} 位 NPC · 本周目已确认 ${quests.filter(({status}) => status).length} 位的状态`
     : "这份存档没有可读取的 NPC 支线进度。";
   $("npcQuestRetry").hidden = true;
   $("npcQuestGuide").hidden = !routes.length;
@@ -674,10 +674,6 @@ function renderNpcQuests(slot) {
     $("npcQuestPriorities").replaceChildren(...rows);
     $("npcQuestPriorityEmpty").hidden = rows.length > 0;
   };
-  track.onchange = () => {
-    localStorage.setItem("gb-npc-track", track.value);
-    renderPriorities();
-  };
   renderPriorities();
 
   const entries = quests.map((quest) => ({
@@ -686,7 +682,7 @@ function renderNpcQuests(slot) {
     highlight: quest.dialogue ? "已对话" : "",
     subtitle: quest.current_location ? quest.location : "",
   }));
-  renderCollectionNavigation(list, entries, details.id, ({name, status, location, current_location, badge, dialogue}) => {
+  const showDetails = ({name, status, location, current_location, badge, dialogue}) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
     const route = routes.find(({names}) => names.includes(name));
@@ -721,7 +717,19 @@ function renderNpcQuests(slot) {
       else localStorage.removeItem(key);
       renderPriorities();
     };
-  });
+  };
+  const renderList = () => {
+    const ordered = track.value === "kaathe" && entries[0].kaathe_order !== undefined
+      ? [...entries].sort((a, b) => a.kaathe_order - b.kaathe_order)
+      : entries;
+    renderCollectionNavigation(list, ordered, details.id, showDetails);
+  };
+  track.onchange = () => {
+    localStorage.setItem("gb-npc-track", track.value);
+    renderPriorities();
+    renderList();
+  };
+  renderList();
 }
 
 function renderCollectionNavigation(list, entries, controls, onSelect) {

@@ -297,6 +297,85 @@ _ROSTER_ONLY = (
 )
 
 
+# Suggested first encounters, following the route that saves Sif in Oolacile
+# before the Darkroot encounter. Kaathe is the mutually exclusive alternative.
+# https://darksouls.wikidot.com/npcs
+# https://darksouls.wikidot.com/sif-the-great-grey-wolf
+# https://darksouls.wikidot.com/darkstalker-kaathe
+_ENCOUNTERS = (
+    # Asylum, Firelink, Burg and Parish
+    "亚斯特拉的上级骑士奥斯卡",
+    "传火祭祀场的巨鸦",
+    "灰心的战士",
+    "系火女安娜塔西亚",
+    "索尔隆德的佩特鲁斯",
+    "彼海姆的李凯尔特",
+    "城外不死镇的商人（男）",
+    "索拉尔",
+    "卡利姆的罗特雷克",
+    "铁匠安德烈",
+    "洋葱骑士杰克麦雅",
+    "卡利姆的欧兹华德",
+    "鸟巢女孩（交换乌鸦）",
+    # Darkroot, Lower Burg, and the trip back to Firelink before the Depths
+    "异端魔女比阿特丽斯",
+    "哈维尔战士",
+    "乌拉席露的幽暗",
+    "白猫雅薇娜",
+    "东国的芝",
+    "芝的护卫",
+    "彼海姆的格里格斯",
+    "城外不死镇的商人（女）",
+    "帕奇",
+    "铁匠巴摩斯",
+    "索尔隆德的圣女蕾亚",
+    "索尔隆德的文斯",
+    "索尔隆德的尼可",
+    # Depths, Blighttown and the two bells
+    "大沼咒术师劳伦迪斯",
+    "刺针骑士寇克",
+    "杰纳的德纳尔",
+    "吃人的米鲁德雷特",
+    "克拉娜",
+    "背蛋者恩吉",
+    "混沌的女儿",
+    "寻找王者的芙拉姆特",
+    # Sen's Fortress, Anor Londo and the Painted World
+    "大帽子罗根",
+    "灰心的商人",
+    "不死人王子里卡尔",
+    "黑铁的塔尔卡斯",
+    "暗月女骑士",
+    "黯影太阳葛温德林",
+    "巨人铁匠",
+    "罗特雷克的助手（封印者）",
+    "罗特雷克的助手（战士）",
+    "阳光公主葛维艾薇雅",
+    "黄王杰雷麦亚",
+    "半龙普莉希拉",
+    # Return to Lordran's branches, then the DLC
+    "圣骑士里罗伊",
+    "墓王尼特",
+    "石身古龙",
+    "疗伤圣手英果德",
+    "结晶骑士",
+    "卡塔利纳的吉克琳德",
+    "灵庙看守者伊丽莎白",
+    "伟哉切斯特",
+    "王的先锋基亚蓝",
+    "鹰眼戈夫",
+    "巨狼希夫",
+    "平抚黑暗的卡斯",
+)
+_ENCOUNTER_ORDER = {name: index for index, name in enumerate(_ENCOUNTERS)}
+_KAATHE_ORDER = {
+    **_ENCOUNTER_ORDER,
+    "巨狼希夫": _ENCOUNTER_ORDER["圣骑士里罗伊"] - 0.75,
+    "疗伤圣手英果德": _ENCOUNTER_ORDER["圣骑士里罗伊"] - 0.5,
+    "平抚黑暗的卡斯": _ENCOUNTER_ORDER["圣骑士里罗伊"] - 0.25,
+}
+
+
 # Dialogue choices and NPC-exclusive rewards. Initial stages, appearance,
 # kills and rewards that can carry over from inventory do not prove a chat.
 # https://github.com/LukeLavan/dark-souls-refactored/blob/main/events/constants/FLAGS.py
@@ -369,4 +448,6 @@ def quest_progress(is_set):
     result.extend({"name": name, "status": None, "location": None, "current_location": None,
                    "supported": False, "dialogue": None}
                   for name in _ROSTER_ONLY)
-    return result
+    for row in result:
+        row["kaathe_order"] = _KAATHE_ORDER[row["name"]]
+    return sorted(result, key=lambda row: _ENCOUNTER_ORDER[row["name"]])

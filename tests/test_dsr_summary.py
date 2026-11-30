@@ -121,6 +121,23 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertIsNone(rows["索拉尔"]["status"])
                 self.assertIsNone(rows["索拉尔"]["location"])
 
+    def test_npc_encounters_follow_the_recommended_route(self):
+        from bundled_support.dark_souls.quests import quest_progress
+
+        rows = quest_progress(None)
+        names = [row["name"] for row in rows]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(names[0], "亚斯特拉的上级骑士奥斯卡")
+        self.assertLess(names.index("卡利姆的罗特雷克"), names.index("索尔隆德的圣女蕾亚"))
+        self.assertLess(names.index("灵庙看守者伊丽莎白"), names.index("巨狼希夫"))
+        self.assertEqual(names[-1], "平抚黑暗的卡斯")
+
+        alternate = [row["name"] for row in sorted(rows, key=lambda row: row["kaathe_order"])]
+        self.assertCountEqual(alternate, names)
+        self.assertLess(alternate.index("巨狼希夫"), alternate.index("平抚黑暗的卡斯"))
+        self.assertLess(alternate.index("平抚黑暗的卡斯"), alternate.index("墓王尼特"))
+        self.assertLess(alternate.index("平抚黑暗的卡斯"), alternate.index("灵庙看守者伊丽莎白"))
+
     def test_npc_location_distinguishes_a_current_placement_from_a_past_event(self):
         from bundled_support.dark_souls.quests import quest_progress
 
