@@ -31,11 +31,13 @@ header {
 .seg { display: inline-flex; border: 1px solid #444; border-radius: 6px; overflow: hidden; }
 .seg button { border: none; border-radius: 0; padding: 6px 10px; }
 .seg button.on { background: var(--accent); color: #fff; border-color: #2d6fd0; }
-button {
+button, .header-link {
   background: #333; color: var(--text); border: 1px solid #444;
   border-radius: 6px; padding: 6px 12px; cursor: pointer;
 }
-button:hover { background: #3d3d3d; }
+button:hover, .header-link:hover { background: #3d3d3d; }
+.header-link { font-size: 13px; line-height: normal; text-decoration: none; }
+.header-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #btnAdd, #btnAddBig, #btnSaveNow { background: var(--accent); border-color: #2d6fd0; color: #101e34; }
 body { display: flex; flex-direction: column; }
 header { flex: none; }
@@ -235,7 +237,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 }
 @media (max-width: 690px) {
   header { height: auto; min-height: 48px; gap: 5px; padding: 6px 8px; flex-wrap: wrap; }
-  header button { padding: 4px 6px; }
+  header button, .header-link { padding: 4px 6px; }
   main { --side-default: 143px; }
   #workspaceHeader:not([hidden]) { padding: 10px 12px; align-items: flex-start; flex-wrap: wrap; }
   #workspaceBody:has(#saveSummary:not([hidden])) {
