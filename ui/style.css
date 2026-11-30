@@ -313,6 +313,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 #npcQuestPriorities button { margin-inline-end: 6px; padding: 2px 5px; }
 #npcQuestDetails { overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
 #npcQuestDetails h3 { margin-top: 10px; }
+.npc-quest-bio { margin: 0 0 6px; line-height: 1.6; }
 .npc-dialogue-evidence { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .npc-quest-steps { margin: 0; padding-inline-start: 20px; }
 .npc-quest-steps li { margin-block: 6px; }

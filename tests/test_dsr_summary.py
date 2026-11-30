@@ -127,6 +127,8 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         rows = quest_progress(None)
         names = [row["name"] for row in rows]
         self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(len({row["description"] for row in rows}), len(names))
+        self.assertTrue(all(row["description"].strip() for row in rows))
         self.assertEqual(names[0], "亚斯特拉的上级骑士奥斯卡")
         self.assertLess(names.index("卡利姆的罗特雷克"), names.index("索尔隆德的圣女蕾亚"))
         self.assertLess(names.index("灵庙看守者伊丽莎白"), names.index("巨狼希夫"))
