@@ -1,8 +1,10 @@
 """Read native Steam Dark Souls Remastered characters and their world flags."""
 
 import hashlib
+import json
 import re
 import struct
+from pathlib import Path
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
@@ -17,9 +19,12 @@ _ANCHOR = bytes.fromhex("00FFFFFFFF000000000000000000000000FFFFFFFF")
 _CLASSES = ("战士", "骑士", "流浪者", "盗贼", "山贼", "猎人", "魔法师", "咒术师", "圣职", "一无所有者")
 _STATS = {"体力": -375, "记忆力": -367, "持久力": -359, "力量": -351, "敏捷": -343,
           "抗性": -303, "智力": -335, "信仰": -327}
-_FLAG_BASE = 127721
-_FLAG_SPAN = 23156
 _DEATH_RECORD = re.compile(rb"\xff{4}.{4}\x00\x08\x00\x00", re.DOTALL)
+_FLAG_TABLE_SIZE = 0x16D00
+_WORLD_FLAG_SPAN = 24332
+_FLAG_GROUP_OFFSETS = {0: 0, 1: 0x500, 5: 0x5F00, 6: 0xB900, 7: 0x11300}
+_FLAG_AREAS = (0, 100, 101, 102, 110, 120, 121, 130, 131, 132, 140, 141, 150, 151, 160, 170, 180, 181)
+_EXPLORATION_AREAS = json.loads(Path(__file__).with_name("exploration.json").read_text(encoding="utf-8"))["areas"]
 
 
 def _common(bit):
@@ -51,18 +56,42 @@ def _u32(data, offset):
     return struct.unpack_from("<I", data, offset)[0]
 
 
-def _flag(data, offset, mask):
-    return bool(_u32(data, _FLAG_BASE + offset) & mask)
+def _flag(flags, offset, mask):
+    return bool(_u32(flags, offset) & mask)
 
 
-def _bosses(data):
-    region = data[_FLAG_BASE:_FLAG_BASE + _FLAG_SPAN]
-    if len(region) != _FLAG_SPAN or sum(byte.bit_count() for byte in region) * 20 > len(region) * 8:
+def _world_flags(data, record):
+    # After the marker, location and 2048 word comes a single byte before the flags.
+    start = record.end() + 1
+    flags = memoryview(data)[start:start + _FLAG_TABLE_SIZE]
+    if len(flags) != _FLAG_TABLE_SIZE or sum(byte.bit_count() for byte in flags[:_WORLD_FLAG_SPAN]) * 20 > _WORLD_FLAG_SPAN * 8:
         return None
+    return flags
+
+
+def _bosses(flags):
     return [
-        {"name": name, "group": group, "unlocked": _flag(data, offset, mask)}
+        {"name": name, "group": group, "unlocked": _flag(flags, offset, mask)}
         for group, bosses in _BOSSES.items() for name, offset, mask in bosses
     ]
+
+
+def _pickup_flag(flags, flag_id):
+    # Flag ID layout from DSAP, as documented in Ds1ItemTracker's GameFlagService.
+    group, remainder = divmod(flag_id, 10_000_000)
+    area, remainder = divmod(remainder, 10_000)
+    section, bit = divmod(remainder, 1000)
+    offset = _FLAG_GROUP_OFFSETS[group] + _FLAG_AREAS.index(area) * 1280 + section * 128 + bit // 32 * 4
+    return _flag(flags, offset, 0x80000000 >> (bit % 32))
+
+
+def _exploration(flags):
+    areas = []
+    for area in _EXPLORATION_AREAS:
+        items = [{"name": name, "owned": _pickup_flag(flags, flag_id)} for name, flag_id in area["items"]]
+        areas.append({"name": area["name"], "value": sum(item["owned"] for item in items),
+                      "target": len(items), "items": items})
+    return areas
 
 
 def _character(data, index):
@@ -91,15 +120,18 @@ def _character(data, index):
     # The record moves as the save changes. Read the count only when the
     # marker and the following 2048 word identify one record near the flags.
     records = list(_DEATH_RECORD.finditer(data, 0x1E004, 0x23000))
+    flags = None
     if len(records) == 1:
         facts["死亡次数"] = _u32(data, records[0].start() - 4)
-    bosses = _bosses(data)
-    if bosses is not None:
-        facts["觉醒之钟"] = f"{int(_flag(data, 3924, 8)) + int(_flag(data, 14104, 0x800000))}/2"
-        facts["王器"] = "已取得" if _flag(data, 24328, 0x20) else "未取得"
+        flags = _world_flags(data, records[0])
+    if flags is not None:
+        facts["觉醒之钟"] = f"{int(_flag(flags, 3924, 8)) + int(_flag(flags, 14104, 0x800000))}/2"
+        facts["王器"] = "已取得" if _flag(flags, 24328, 0x20) else "未取得"
     facts.update(stats)
     return {"index": index, "label": f"存档槽 {index + 1} · {name}", "seconds": seconds,
-            "play_time": f"{hours}:{minutes:02d}:{secs:02d}", "facts": facts, "boss_progress": bosses,
+            "play_time": f"{hours}:{minutes:02d}:{secs:02d}", "facts": facts,
+            "boss_progress": _bosses(flags) if flags is not None else None,
+            "exploration_collections": _exploration(flags) if flags is not None else None,
             "achievement_collections": collection_progress(data)}
 
 

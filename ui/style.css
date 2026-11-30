@@ -178,6 +178,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 }
 #saveSummaryTabs:not([hidden]) {
   display: flex; position: sticky; top: 0; z-index: 1; background: var(--bg);
+  flex-wrap: wrap; row-gap: 0;
   gap: 12px; margin: 0 0 16px; padding: 0 22px; border-bottom: 1px solid var(--line);
 }
 #saveSummaryTabs button {
@@ -276,7 +277,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 .collection-items th { color: var(--muted); font-size: 12px; font-weight: 600; }
 .collection-items :is(th, td):first-child { padding-left: 0; }
 .collection-items th:nth-child(2) { width: 5.4em; }
-.collection-items th:nth-child(3) { width: 4.4em; }
+.collection-items th:last-child { width: 4.4em; }
 .collection-items td:not(:first-child) { color: var(--muted); font-size: 12px; }
 .collection-items tr[data-ownership="owned"] td:last-child { color: var(--milestone-mark); }
 .collection-items small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }

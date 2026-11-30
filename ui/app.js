@@ -438,11 +438,14 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
   const boss = Boolean(graph.current_id && (legacy || supportText(tabs, "boss", "")));
   const achievements = Boolean(graph.current_id &&
     ((graph.achievement_progress_supported ?? legacy) || supportText(tabs, "achievements", "")));
-  $("saveSummaryTabs").hidden = !boss && !achievements;
+  const exploration = graph.current_id && supportText(tabs, "exploration", "");
+  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration;
   $("btnBossProgress").hidden = $("tabBossProgress").hidden = !boss;
+  $("tabExploration").hidden = !exploration;
   $("tabAchievements").hidden = !achievements;
   $("tabSaveOverview").textContent = supportText(tabs, "overview", "概览");
   $("btnBossProgress").textContent = $("tabBossProgress").textContent = supportText(tabs, "boss", "Boss 进度");
+  if (exploration) $("tabExploration").textContent = exploration;
   $("tabAchievements").textContent = supportText(tabs, "achievements", "成就");
   $("saveSummary").setAttribute("aria-label", supportText(layout?.labels, "heading", "游戏进度"));
   activateSaveTab(saveTabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.id || "tabSaveOverview");
@@ -508,11 +511,26 @@ function applyAchievementFilter() {
 }
 
 function renderAchievementCollections(collections = []) {
-  const list = $("collectionList");
+  $("achievementCollections").hidden = $("steamAchievementHeading").hidden = !collections.length;
+  renderCollections($("collectionList"), collections);
+}
+
+function renderExploration(areas) {
+  const pickedUp = areas?.reduce((total, area) => total + area.value, 0);
+  const locations = areas?.reduce((total, area) => total + area.target, 0);
+  $("explorationStatus").textContent = locations
+    ? `本周目 · 已拾取 ${pickedUp}/${locations} 处`
+    : "这份存档没有可读取的探索收集进度。";
+  $("explorationRetry").hidden = true;
+  renderCollections($("explorationList"), areas || [], true);
+}
+
+function renderCollections(list, collections, exploration = false) {
+  const owned = exploration ? "已拾取" : "已取得";
+  const missing = exploration ? "未拾取" : "缺少";
   const previous = new Map(Array.from(list.querySelectorAll("details"), (detail) => [
     detail.dataset.name, {open: detail.open, filter: detail.querySelector("input:checked").value},
   ]));
-  $("achievementCollections").hidden = $("steamAchievementHeading").hidden = !collections.length;
   list.innerHTML = collections.map(({name, value, target, items, completion_journey}, index) => {
     const title = escapeHtml(name);
     const state = previous.get(name);
@@ -524,17 +542,17 @@ function renderAchievementCollections(collections = []) {
           ${completion_journey ? `<small>最早第 ${completion_journey} 周目收齐</small>` : ""}
         </summary>
         <progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress>
-        <div class="collection-filter achievement-filters" role="radiogroup" aria-label="按拥有状态筛选${title}道具">
-          ${[["all", "全部"], ["missing", "缺少"], ["owned", "已取得"]].map(([key, label]) =>
-            `<label><input type="radio" name="collection-filter-${index}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
+        <div class="collection-filter achievement-filters" role="radiogroup" aria-label="按${exploration ? "拾取" : "拥有"}状态筛选${title}道具">
+          ${[["all", "全部"], ["missing", missing], ["owned", owned]].map(([key, label]) =>
+            `<label><input type="radio" name="${list.id}-filter-${index}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
         </div>
         <table class="collection-items" aria-label="${title}道具清单">
-          <thead><tr><th scope="col">道具</th><th scope="col">最早可得</th><th scope="col">状态</th></tr></thead>
+          <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
           <tbody>${items.map((item) => `
             <tr data-ownership="${item.owned ? "owned" : "missing"}">
               <td>${escapeHtml(item.name)}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
-              <td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>
-              <td>${item.owned ? "已取得" : "缺少"}</td>
+              ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
+              <td>${item.owned ? owned : missing}</td>
             </tr>`).join("")}</tbody>
         </table>
         <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>
@@ -554,10 +572,12 @@ function applyCollectionFilter(detail) {
   detail.querySelector(".collection-empty").hidden = visible;
 }
 
-$("collectionList").addEventListener("change", (event) => {
-  const detail = event.target.closest(".achievement-collection");
-  if (detail) applyCollectionFilter(detail);
-});
+for (const id of ["collectionList", "explorationList"]) {
+  $(id).addEventListener("change", (event) => {
+    const detail = event.target.closest(".achievement-collection");
+    if (detail) applyCollectionFilter(detail);
+  });
+}
 
 function hideSaveSummary() {
   $("saveSummary").hidden = true;
@@ -572,6 +592,9 @@ function showSaveSummaryMessage(message, retry = false) {
   $("bossProgressStatus").textContent = message;
   $("bossProgressRetry").hidden = !retry;
   $("bossProgressList").replaceChildren();
+  $("explorationStatus").textContent = message;
+  $("explorationRetry").hidden = !retry;
+  $("explorationList").replaceChildren();
   $("achievementStatus").textContent = message;
   renderAchievementCollections();
   $("achievementContext").hidden = true;
@@ -593,6 +616,7 @@ function formatSummaryValue(value) {
 
 function renderSaveSlot(slot) {
   renderAchievementCollections(slot.achievement_collections);
+  renderExploration(slot.exploration_collections);
   $("achievementContext").textContent = slot.achievement_context || "";
   $("achievementContext").hidden = !slot.achievement_context;
   const label = (key, fallback) => escapeHtml(supportText(summaryLayout?.labels, key, fallback));
@@ -1481,7 +1505,7 @@ $("btnBossProgress").onclick = async () => {
   activateSaveTab("tabBossProgress");
   $("tabBossProgress").focus();
 };
-$("saveSummaryRetry").onclick = $("bossProgressRetry").onclick = $("achievementRetry").onclick = () => {
+$("saveSummaryRetry").onclick = $("bossProgressRetry").onclick = $("explorationRetry").onclick = $("achievementRetry").onclick = () => {
   if (!graphData) return;
   summaryKey = "";
   loadSaveSummary(graphData);

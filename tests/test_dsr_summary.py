@@ -13,17 +13,22 @@ from bundled_support.dark_souls.steam_stats import achievement_rows
 from game_support import GameSupportRegistry
 
 
+def character_bytes():
+    data = bytearray(0x60000)
+    anchor = 0x203
+    data[anchor:anchor + len(_ANCHOR)] = _ANCHOR
+    data[anchor - 271:anchor - 269] = "A".encode("utf-16-le")
+    struct.pack_into("<H", data, anchor - 295, 1)
+    for offset_from_anchor in _STATS.values():
+        data[anchor + offset_from_anchor] = 10
+    return data
+
+
 class DarkSoulsSummaryTests(unittest.TestCase):
     def test_character_reads_deaths_as_the_record_moves(self):
         for offset, deaths in ((0x1F1AC, 0), (0x1F1AC, 3), (0x1F1B8, 12), (0x1F2D8, 39)):
             with self.subTest(offset=hex(offset), deaths=deaths):
-                data = bytearray(0x60000)
-                anchor = 0x203
-                data[anchor:anchor + len(_ANCHOR)] = _ANCHOR
-                data[anchor - 271:anchor - 269] = "A".encode("utf-16-le")
-                struct.pack_into("<H", data, anchor - 295, 1)
-                for offset_from_anchor in _STATS.values():
-                    data[anchor + offset_from_anchor] = 10
+                data = character_bytes()
                 self.assertNotIn("死亡次数", _character(data, 0)["facts"])
                 struct.pack_into("<4I", data, offset, deaths, 0xFFFFFFFF, 1812960, 2048)
                 self.assertEqual(_character(data, 0)["facts"]["死亡次数"], deaths)
@@ -32,6 +37,32 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertNotIn("死亡次数", _character(data, 0)["facts"])
                 struct.pack_into("<I", data, second_offset + 12, 0)
                 self.assertEqual(_character(data, 0)["facts"]["死亡次数"], deaths)
+
+    def test_world_progress_and_pickups_follow_the_moving_flag_region(self):
+        data = character_bytes()
+        unrecognized = _character(data, 0)
+        self.assertIsNone(unrecognized["boss_progress"])
+        self.assertNotIn("觉醒之钟", unrecognized["facts"])
+        self.assertIsNone(unrecognized["exploration_collections"])
+        for offset in (0x1F1AC, 0x1F1B8, 0x1F2D8):
+            with self.subTest(offset=hex(offset)):
+                data = character_bytes()
+                struct.pack_into("<4I", data, offset, 12, 0xFFFFFFFF, 1012962, 2048)
+                base = offset + 17
+                struct.pack_into("<I", data, base, 0x80008000)
+                struct.pack_into("<I", data, base + 3924, 8)
+                struct.pack_into("<I", data, base + 14104, 0x800000)
+                struct.pack_into("<I", data, base + 24328, 0x20)
+                struct.pack_into("<I", data, base + 28160, 0x80000000)
+                slot = _character(data, 0)
+                self.assertEqual([b["name"] for b in slot["boss_progress"] if b["unlocked"]], ["不死院恶魔"])
+                self.assertEqual(slot["facts"]["觉醒之钟"], "2/2")
+                self.assertEqual(slot["facts"]["王器"], "已取得")
+                areas = slot["exploration_collections"]
+                self.assertEqual(len(areas), 19)
+                self.assertEqual(sum(area["target"] for area in areas), 375)
+                self.assertEqual([(area["name"], area["value"]) for area in areas if area["value"]],
+                                 [("传火祭祀场", 1)])
 
     def test_collection_counts_inventory_storage_and_upgraded_variants(self):
         data = bytearray(0x60000)
@@ -64,9 +95,8 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         before = _bosses(data)
         self.assertEqual(len(before), 26)
         self.assertFalse(any(boss["unlocked"] for boss in before))
-        base = 127721
-        data[base:base + 4] = (0x80000000 >> 16).to_bytes(4, "little")
-        data[base + 3952:base + 3956] = (0x04000000).to_bytes(4, "little")
+        struct.pack_into("<I", data, 0, 0x80000000 >> 16)
+        struct.pack_into("<I", data, 3952, 0x04000000)
         after = _bosses(data)
         self.assertEqual([boss["name"] for boss in after if boss["unlocked"]], ["不死院恶魔", "牛头恶魔"])
         old = {"facts": {"当前周目": 1}, "play_time": "0:00:10", "boss_progress": before}
