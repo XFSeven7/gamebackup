@@ -296,6 +296,10 @@ li.line.current { font-weight: 700; color: var(--current); }
 }
 .collection-navigation button:hover { background: var(--panel); }
 .collection-navigation button[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
+.collection-navigation button:has(> .collection-subtitle) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px;
+}
+.collection-subtitle { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
 .collection-count { color: var(--muted); white-space: nowrap; font-size: 12px; }
 .collection-highlight { display: block; color: var(--milestone-mark); }
 .collection-pane h2 { margin: 2px 0 8px; color: var(--text); font-size: 15px; letter-spacing: normal; }

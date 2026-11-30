@@ -684,6 +684,7 @@ function renderNpcQuests(slot) {
     ...quest,
     badge: quest.supported === false ? "暂不支持" : quest.status ? "" : "未确认",
     highlight: quest.dialogue ? "已对话" : "",
+    subtitle: quest.current_location ? quest.location : "",
   }));
   renderCollectionNavigation(list, entries, details.id, ({name, status, location, current_location, badge, dialogue}) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
@@ -725,7 +726,7 @@ function renderNpcQuests(slot) {
 
 function renderCollectionNavigation(list, entries, controls, onSelect) {
   const selected = list.querySelector('[aria-pressed="true"]')?.dataset.key;
-  const buttons = entries.map(({id, name, value, target, badge, highlight}) => {
+  const buttons = entries.map(({id, name, value, target, badge, highlight, subtitle}) => {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.key = id || name;
@@ -733,7 +734,8 @@ function renderCollectionNavigation(list, entries, controls, onSelect) {
     const meta = badge || (Number.isFinite(target) ? `${value}/${target}` : "");
     const marker = highlight ? `<span class="collection-highlight">${escapeHtml(highlight)}</span>` : "";
     button.innerHTML = `<span>${escapeHtml(name)}</span>${marker || meta
-      ? `<span class="collection-count">${marker}${escapeHtml(meta)}</span>` : ""}`;
+      ? `<span class="collection-count">${marker}${escapeHtml(meta)}</span>` : ""}
+      ${subtitle ? `<span class="collection-subtitle">${escapeHtml(subtitle)}</span>` : ""}`;
     return button;
   });
   const select = (index) => {
