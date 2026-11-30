@@ -14,7 +14,7 @@
     "sections": ["facts", "changes", "boss"],
     "labels": {
       "boss": "本周目 Boss 进度",
-      "bossOrder": "本周目",
+      "bossOrder": "本周目 · 按区域",
       "bossCompleted": "已击败",
       "bossPending": "未击败",
       "achievementScope": "Steam 账号",

@@ -99,6 +99,13 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         before = _bosses(data)
         self.assertEqual(len(before), 26)
         self.assertFalse(any(boss["unlocked"] for boss in before))
+        areas = {boss["name"]: boss["group"] for boss in before}
+        self.assertEqual(areas["不死院恶魔"], "北方不死院")
+        self.assertEqual(areas["离群恶魔"], "北方不死院")
+        self.assertEqual(areas["钟之石像鬼"], "不死教区")
+        self.assertEqual(areas["羊头恶魔"], "城外不死镇（下层）")
+        self.assertEqual(areas["白龙希斯"], "结晶洞穴")
+        self.assertEqual(areas["深渊之主马努斯"], "深渊洞穴（DLC）")
         struct.pack_into("<I", data, 0, 0x80000000 >> 16)
         struct.pack_into("<I", data, 3952, 0x04000000)
         after = _bosses(data)
