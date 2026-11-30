@@ -280,7 +280,7 @@ li.line.current { font-weight: 700; color: var(--current); }
   display: grid; grid-template-columns: minmax(112px, 30%) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; gap: 14px;
 }
-#explorationLayout > * { min-height: 0; overflow: auto; overscroll-behavior-y: contain; }
+#explorationAreas, .collection-table-scroll { min-height: 0; overflow: auto; overscroll-behavior-y: contain; }
 #explorationAreas {
   list-style: none; padding: 0 8px 0 0; margin: 0; border-right: 1px solid var(--line);
 }
@@ -292,13 +292,17 @@ li.line.current { font-weight: 700; color: var(--current); }
 #explorationAreas button[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
 .exploration-count { color: var(--muted); white-space: nowrap; font-size: 12px; }
 #explorationAreaHeading { margin: 2px 0 8px; font-size: 15px; }
-#explorationItems { padding-inline-end: 4px; }
+#explorationItems { display: flex; flex-direction: column; min-height: 0; }
+#explorationItems > :not(.collection-table-scroll) { flex: none; }
 #explorationItems .collection-filter { margin-left: 0; }
 #explorationItems .collection-filter span { padding-inline: 6px; }
+.collection-table-scroll { flex: 1; padding-inline-end: 4px; }
 .collection-filter { width: max-content; max-width: 100%; margin: 7px 0 7px auto; }
 .collection-items { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
 .collection-items :is(th, td) { padding: 6px 5px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .collection-items th { color: var(--muted); font-size: 12px; font-weight: 600; }
+.collection-table-scroll .collection-items { border-collapse: separate; border-spacing: 0; }
+.collection-table-scroll th { position: sticky; top: 0; z-index: 1; background: var(--bg); }
 .collection-items :is(th, td):first-child { padding-left: 0; }
 .collection-items th:nth-child(2) { width: 5.4em; }
 .collection-items th:last-child { width: 4.4em; }

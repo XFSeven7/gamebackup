@@ -545,7 +545,6 @@ function renderExploration(areas) {
     checklist.innerHTML = `<h2 id="explorationAreaHeading">${escapeHtml(area.name)}</h2>
       ${renderCollectionChecklist(area, "exploration-filter", filter, true)}`;
     applyCollectionFilter(checklist);
-    checklist.scrollTop = 0;
   };
   regions.replaceChildren(...buttons.map((button, index) => {
     const row = document.createElement("li");
@@ -587,6 +586,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
       ${[["all", "全部"], ["missing", missing], ["owned", owned]].map(([key, label]) =>
         `<label><input type="radio" name="${filterName}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
     </div>
+    ${exploration ? `<div class="collection-table-scroll" role="region" aria-label="${title}拾取列表" tabindex="0">` : ""}
     <table class="collection-items" aria-label="${title}道具清单">
       <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
       <tbody>${items.map((item) => `
@@ -596,7 +596,8 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
           <td>${item.owned ? owned : missing}</td>
         </tr>`).join("")}</tbody>
     </table>
-    <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>`;
+    <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>
+    ${exploration ? "</div>" : ""}`;
 }
 
 function applyCollectionFilter(detail) {
