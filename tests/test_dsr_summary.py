@@ -149,9 +149,11 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertEqual(lautrec.netloc, "leminerva.github.io")
         self.assertEqual(parse_qs(lautrec.query)["type"], ["lautrec"])
         self.assertIn("牢房", unquote(lautrec.fragment))
+        self.assertTrue(rows["卡利姆的罗特雷克"]["portrait_url"].endswith("/icons/dialogue1/lautrec.webp"))
         self.assertIn("书库塔", unquote(urlsplit(rows["大帽子罗根"]["dialogue_url"]).fragment))
         self.assertFalse(urlsplit(rows["索拉尔"]["dialogue_url"]).fragment)
         self.assertIsNone(rows["黑铁的塔尔卡斯"]["dialogue_url"])
+        self.assertIsNone(rows["黑铁的塔尔卡斯"]["portrait_url"])
 
     def test_npc_location_distinguishes_a_current_placement_from_a_past_event(self):
         from bundled_support.dark_souls.quests import quest_progress

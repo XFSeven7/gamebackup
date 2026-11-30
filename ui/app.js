@@ -712,14 +712,19 @@ function renderNpcQuests(slot) {
     highlight: quest.dialogue ? "已对话" : "",
     subtitle: quest.current_location ? quest.location : "",
   }));
-  const showDetails = ({name, description, status, location, current_location, badge, dialogue, dialogue_url}) => {
+  const showDetails = ({name, description, status, location, current_location, badge, dialogue, dialogue_url, portrait_url}) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
     const route = routes.find(({names}) => names.includes(name));
     const reference = typeof dialogue_url === "string" &&
       dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?")
       ? `<a href="${escapeHtml(dialogue_url)}" target="_blank" rel="noopener noreferrer">查看台词</a>` : "";
-    details.innerHTML = `<div class="npc-quest-title"><h2 id="npcQuestHeading">${escapeHtml(name)}</h2>${reference}</div>
+    const portrait = typeof portrait_url === "string" &&
+      /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/[a-z0-9_-]+\.webp$/.test(portrait_url)
+      ? `<img src="${escapeHtml(portrait_url)}" alt="" width="52" height="52" referrerpolicy="no-referrer" hidden>` : "";
+    details.innerHTML = `<div class="npc-quest-title">
+      <span class="npc-quest-portrait" aria-hidden="true">${portrait}</span>
+      <h2 id="npcQuestHeading">${escapeHtml(name)}</h2>${reference}</div>
       ${description ? `<p class="npc-quest-bio">${escapeHtml(description)}</p>` : ""}
       <dl class="save-summary-facts">
         <div><dt>存档状态</dt><dd>${escapeHtml(status || badge)}</dd></div>
@@ -740,6 +745,12 @@ function renderNpcQuests(slot) {
             ${step.done || (step.missed && !done) ? "disabled" : ""}><span>${escapeHtml(step.text)}
             <small>${state}</small></span></label></li>`;
         }).join("")}</ol>` : ""}`;
+    const image = details.querySelector(".npc-quest-portrait img");
+    if (image) {
+      const showPortrait = () => { image.hidden = !image.naturalWidth; };
+      if (image.complete) showPortrait();
+      else image.addEventListener("load", showPortrait, {once: true});
+    }
     details.scrollTop = 0;
     details.onchange = (event) => {
       const input = event.target.closest("input[data-step]");

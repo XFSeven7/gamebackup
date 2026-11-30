@@ -315,8 +315,15 @@ li.line.current { font-weight: 700; color: var(--current); }
 #npcQuestPriorities button { margin-inline-end: 6px; padding: 2px 5px; }
 #npcQuestDetails { overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
 #npcQuestDetails h3 { margin-top: 10px; }
-.npc-quest-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
+.npc-quest-title { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 8px; }
+.npc-quest-title h2 { margin: 0; }
 .npc-quest-title a { color: var(--milestone-mark); font-size: 12px; white-space: nowrap; }
+.npc-quest-portrait { position: relative; width: 52px; height: 52px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.npc-quest-portrait:not(:has(img:not([hidden])))::before,
+.npc-quest-portrait:not(:has(img:not([hidden])))::after { content: ""; position: absolute; left: 50%; translate: -50% 0; background: var(--muted); opacity: .55; }
+.npc-quest-portrait::before { top: 10px; width: 12px; height: 12px; border-radius: 50%; }
+.npc-quest-portrait::after { top: 26px; width: 26px; height: 15px; border-radius: 14px 14px 5px 5px; }
+.npc-quest-portrait img { width: 100%; height: 100%; object-fit: contain; }
 .npc-quest-bio { margin: 0 0 6px; line-height: 1.6; }
 .npc-dialogue-evidence { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .npc-quest-steps { margin: 0; padding-inline-start: 20px; }

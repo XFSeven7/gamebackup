@@ -4,7 +4,7 @@ from urllib.parse import quote, urlencode
 
 # Page identifiers and line counts from the archive's Dark Souls 1 index.
 # https://leminerva.github.io/Dark-Souls-Documents/dialogue1.html
-_ARCHIVE = "https://leminerva.github.io/Dark-Souls-Documents/dialogue.html"
+_ARCHIVE_ROOT = "https://leminerva.github.io/Dark-Souls-Documents"
 _PAGES = {
     "亚斯特拉的上级骑士奥斯卡": ("oscar", 92),
     "灰心的战士": ("crestfallen", 185),
@@ -123,4 +123,9 @@ def dialogue_url(name, stage=None):
     query = urlencode({"rmk": 2, "game": 1, "type": kind, "lines": lines, "title": title})
     section = _STAGE_HEADINGS.get(stage)
     fragment = f"#:~:text={quote(section, safe='')}" if section else ""
-    return f"{_ARCHIVE}?{query}{fragment}"
+    return f"{_ARCHIVE_ROOT}/dialogue.html?{query}{fragment}"
+
+
+def portrait_url(name):
+    page = _PAGES.get(name)
+    return f"{_ARCHIVE_ROOT}/icons/dialogue1/{page[0]}.webp" if page else None

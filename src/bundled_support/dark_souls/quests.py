@@ -1,6 +1,6 @@
 """Dark Souls Remastered NPC roster and supported save-state checks."""
 
-from .dialogue_links import dialogue_url
+from .dialogue_links import dialogue_url, portrait_url
 
 # State IDs cross-checked against vanilla DSR map scripts and the save research.
 # Rows are ordered by precedence. A fourth field describes a current placement.
@@ -454,4 +454,5 @@ def quest_progress(is_set):
     for row in result:
         row["description"] = _NPC_PROFILES[row["name"]]
         row["kaathe_order"] = _KAATHE_ORDER[row["name"]]
+        row["portrait_url"] = portrait_url(row["name"])
     return sorted(result, key=lambda row: _ENCOUNTER_ORDER[row["name"]])
