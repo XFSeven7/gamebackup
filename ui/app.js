@@ -661,7 +661,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
       <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
       <tbody>${items.map((item) => `
         <tr data-ownership="${item.owned ? "owned" : "missing"}">
-          <td>${escapeHtml(item.name)}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
+          <td>${escapeHtml(item.name)}${item.achievement ? `<span title="${escapeHtml(item.achievement)}">（成就）</span>` : ""}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
           ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
           <td>${item.owned ? owned : missing}</td>
         </tr>`).join("")}</tbody>

@@ -76,6 +76,14 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual([(area["name"], area["value"]) for area in areas if area["value"]],
                                  [("传火祭祀场", 1)])
                 self.assertEqual(areas[1]["items"][0], {"name": "人性（祭祀场水井）", "owned": True})
+                marked = {item["name"]: item["achievement"] for area in areas for item in area["items"]
+                          if item.get("achievement")}
+                self.assertEqual(len(marked), 21)
+                self.assertEqual(marked["龙纹盾（飞龙之谷）"], "骑士的荣誉")
+                self.assertEqual(marked["魔法：疗愈（宝箱）"], "贤者的智慧")
+                self.assertEqual(marked["咒术：混沌火焰鞭（宝箱）"], "咒术师的连结")
+                self.assertEqual(marked["奇迹：阳光之剑（葛温德林区域）"], "圣女的祈祷")
+                self.assertNotIn("魔法：黑暗雾", marked)
                 for area in areas:
                     for item in area["items"]:
                         self.assertNotRegex(item["name"], r"[A-Za-z]")

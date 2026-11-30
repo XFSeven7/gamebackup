@@ -117,7 +117,12 @@ def _pickup_flag(flags, flag_id):
 def _exploration(flags):
     areas = []
     for area in _EXPLORATION_AREAS:
-        items = [{"name": name, "owned": _pickup_flag(flags, flag_id)} for name, flag_id in area["items"]]
+        items = []
+        for name, flag_id, *achievement in area["items"]:
+            item = {"name": name, "owned": _pickup_flag(flags, flag_id)}
+            if achievement:
+                item["achievement"] = achievement[0]
+            items.append(item)
         areas.append({"name": area["name"], "value": sum(item["owned"] for item in items),
                       "target": len(items), "items": items})
     return areas
