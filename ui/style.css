@@ -321,7 +321,16 @@ li.line.current { font-weight: 700; color: var(--current); }
 #npcQuestDetails h3 { margin-top: 10px; }
 .npc-quest-title { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 8px; }
 .npc-quest-title h2 { margin: 0; }
-.npc-quest-title a { color: var(--milestone-mark); font-size: 12px; white-space: nowrap; }
+.npc-dialogue-open { font-size: 12px; white-space: nowrap; }
+#npcDialoguePanel[open] { display: flex; flex-direction: column; gap: 12px; width: min(640px, calc(100% - 32px)); }
+.npc-dialogue-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.npc-dialogue-header h2 { flex: 1; margin: 0; }
+#npcDialogueLines { min-height: 0; overflow: auto; padding-inline-end: 8px; }
+#npcDialogueLines :is(h3, p) { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+#npcDialogueLines h3 { margin-top: 12px; color: var(--milestone-mark); font-size: 14px; }
+#npcDialogueLines p { padding: 3px 6px; }
+#npcDialogueLines .npc-dialogue-stage { background: var(--panel); border-inline-start: 2px solid var(--milestone-mark); padding-inline-start: 6px; }
+.npc-dialogue-unused, #npcDialoguePanel footer a { color: var(--muted); font-size: 12px; }
 .npc-quest-portrait { position: relative; width: 52px; height: 52px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .npc-quest-portrait:not(:has(img.loaded))::before,
 .npc-quest-portrait:not(:has(img.loaded))::after { content: ""; position: absolute; left: 50%; translate: -50% 0; background: var(--muted); opacity: .55; }

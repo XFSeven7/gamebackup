@@ -21,6 +21,7 @@ from backup import add_folder, backup_once, dir_nbytes, fork_branch, format_byte
 from config import AppConfig, find_item, load, save
 from fingerprint import folder_revision
 from game_support import GameSupport, GameSupportRegistry
+from npc_archive import NpcArchive
 from paths import WEBVIEW2_HELP, ui_index, webview2_installed
 from scheduler import Scheduler
 from steam import _steam_root, scan_installed_games, steam_display_name, steam_game_icon
@@ -68,6 +69,17 @@ class Api:
         self._update_status = {"phase": "idle", "received": 0}
         self._boss_indexing: set[tuple[Path, str, str]] = set()
         self._boss_index_failed: dict[tuple[Path, str, str], set[str]] = {}
+        self._npc_archive = NpcArchive(DEFAULT_ROOT.with_name(DEFAULT_ROOT.name + "-cache") / "dark-souls-npc",
+                                       exiting=self._exiting)
+
+    def npc_portraits(self) -> dict:
+        return self._npc_archive.portraits()
+
+    def download_npc_archive(self) -> dict:
+        return self._npc_archive.download()
+
+    def npc_dialogue(self, url, language) -> dict | None:
+        return self._npc_archive.dialogue(url, language)
 
     def check_update(self) -> dict:
         if (self._quit_app is None or not getattr(sys, "frozen", False)

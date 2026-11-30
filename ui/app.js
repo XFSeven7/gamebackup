@@ -718,7 +718,7 @@ function renderNpcQuests(slot) {
     const route = routes.find(({names}) => names.includes(name));
     const reference = typeof dialogue_url === "string" &&
       dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?")
-      ? `<a href="${escapeHtml(dialogue_url)}" target="_blank" rel="noopener noreferrer">查看台词</a>` : "";
+      ? '<button type="button" class="npc-dialogue-open">查看台词</button>' : "";
     details.innerHTML = `<div class="npc-quest-title">
       <h2 id="npcQuestHeading">${escapeHtml(name)}</h2>${reference}</div>
       ${description ? `<p class="npc-quest-bio">${escapeHtml(description)}</p>` : ""}
@@ -742,6 +742,7 @@ function renderNpcQuests(slot) {
             <small>${state}</small></span></label></li>`;
         }).join("")}</ol>` : ""}`;
     details.firstElementChild.prepend(createNpcPortrait(portrait_url));
+    if (reference) details.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(name, dialogue_url);
     details.scrollTop = 0;
     details.onchange = (event) => {
       const input = event.target.closest("input[data-step]");
@@ -769,21 +770,65 @@ function renderNpcQuests(slot) {
   renderList();
 }
 
+let cachedNpcPortraits;
+let downloadingNpcArchive;
+
 function createNpcPortrait(url, loading = "eager") {
   const portrait = document.createElement("span");
   portrait.className = "npc-quest-portrait";
   portrait.setAttribute("aria-hidden", "true");
-  if (typeof url === "string" &&
-      /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/[a-z0-9_-]+\.webp$/.test(url)) {
+  const kind = typeof url === "string" &&
+    /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/([a-z0-9_-]+)\.webp$/.exec(url)?.[1];
+  if (kind) {
     const image = document.createElement("img");
     image.alt = "";
     image.loading = loading;
-    image.referrerPolicy = "no-referrer";
     image.addEventListener("load", () => image.classList.add("loaded"), {once: true});
-    image.src = url;
     portrait.append(image);
+    cachedNpcPortraits ??= api().npc_portraits().catch(() => ({}));
+    downloadingNpcArchive ??= cachedNpcPortraits.then(() => api().download_npc_archive()).catch(() => ({}));
+    cachedNpcPortraits.then(async (local) => {
+      const source = local[kind] || (await downloadingNpcArchive)[kind];
+      if (portrait.isConnected && source) image.src = source;
+    });
   }
   return portrait;
+}
+
+let npcDialogueRequest = 0;
+
+function showNpcDialogue(name, url) {
+  const panel = $("npcDialoguePanel");
+  const language = $("npcDialogueLanguage");
+  const lines = $("npcDialogueLines");
+  $("npcDialogueHeading").textContent = name;
+  language.value = "chn";
+  const load = async () => {
+    const request = ++npcDialogueRequest;
+    lines.textContent = "正在读取台词…";
+    lines.scrollTop = 0;
+    const result = await api().npc_dialogue(url, language.value).catch(() => null);
+    if (request !== npcDialogueRequest || !panel.open) return;
+    if (!result) {
+      lines.textContent = "本地还没有这份台词，请联网后重试。";
+      return;
+    }
+    let stage;
+    lines.replaceChildren(...result.lines.map((line) => {
+      const row = document.createElement(line.heading ? "h3" : "p");
+      row.textContent = line.text;
+      row.classList.toggle("npc-dialogue-unused", line.unused);
+      if (line.index === result.stage_index) {
+        row.classList.add("npc-dialogue-stage");
+        stage = row;
+      }
+      return row;
+    }));
+    stage?.scrollIntoView({block: "start"});
+  };
+  language.onchange = load;
+  panel.showModal();
+  load();
 }
 
 function renderCollectionNavigation(list, entries, controls, onSelect, renderLeading) {
