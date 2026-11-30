@@ -1,4 +1,4 @@
-"""NPC stages identifiable from the current Dark Souls Remastered journey."""
+"""Dark Souls Remastered NPC roster and supported save-state checks."""
 
 # Verified stages in DSRSave's npc_state_machine.json and game-script evidence
 # in its quest-siegmeyer-sieglinde.md and quest-griggs-logan-rickert.md.
@@ -41,6 +41,74 @@ _QUESTS = (
         ("已到达巨人墓地", "巨人墓地", (1623,)),
         ("出现在地下墓地", "地下墓地", (1621,)),
     )),
+    ("乌拉席露的幽暗", (
+        ("出现在深渊洞穴", "深渊洞穴", (1128, 11200800)),
+        ("已召唤交谈", "黑森林庭院（夹缝森林）", (1123, 11200800)),
+        ("已获救", "黑森林庭院（夹缝森林）", (1121, 11200800)),
+        ("被困在结晶魔像中", "黑森林庭院（夹缝森林）", (1120,)),
+    )),
+    ("背蛋者恩吉", (
+        ("已同意成为仆人，可以交谈", "克拉格的住处", (1280, 11400593)),
+    )),
+    ("东国的芝", (
+        ("已在病村现身", "病村", (1600, 1601, 11400582)),
+    )),
+)
+
+# Interactable characters, notable hostile NPCs, summons and scripted invaders.
+# Names cross-checked against the Chinese game text and the NPC index:
+# https://leminerva.github.io/Dark-Souls-Documents/npc.html
+# https://darksouls.wikidot.com/npcs
+_ROSTER_ONLY = (
+    "亚斯特拉的上级骑士奥斯卡",
+    "灰心的战士",
+    "索尔隆德的佩特鲁斯",
+    "索尔隆德的圣女蕾亚",
+    "索尔隆德的文斯",
+    "索尔隆德的尼可",
+    "卡塔利纳的吉克琳德",
+    "卡利姆的罗特雷克",
+    "大沼咒术师劳伦迪斯",
+    "杰纳的德纳尔",
+    "疗伤圣手英果德",
+    "寻找王者的芙拉姆特",
+    "平抚黑暗的卡斯",
+    "传火祭祀场的巨鸦",
+    "鸟巢女孩（交换乌鸦）",
+    "铁匠安德烈",
+    "彼海姆的李凯尔特",
+    "巨人铁匠",
+    "铁匠巴摩斯",
+    "城外不死镇的商人（男）",
+    "城外不死镇的商人（女）",
+    "灰心的商人",
+    "卡利姆的欧兹华德",
+    "白猫雅薇娜",
+    "芝的护卫",
+    "混沌的女儿",
+    "石身古龙",
+    "墓王尼特",
+    "阳光公主葛维艾薇雅",
+    "黯影太阳葛温德林",
+    "暗月女骑士",
+    "半龙普莉希拉",
+    "巨狼希夫",
+    "哈维尔战士",
+    "不死人王子里卡尔",
+    "结晶骑士",
+    "罗特雷克的助手（封印者）",
+    "罗特雷克的助手（战士）",
+    "黑铁的塔尔卡斯",
+    "异端魔女比阿特丽斯",
+    "圣骑士里罗伊",
+    "吃人的米鲁德雷特",
+    "刺针骑士寇克",
+    "黄王杰雷麦亚",
+    # Artorias of the Abyss
+    "灵庙看守者伊丽莎白",
+    "伟哉切斯特",
+    "鹰眼戈夫",
+    "王的先锋基亚蓝",
 )
 
 
@@ -49,8 +117,9 @@ def quest_progress(is_set):
     for name, stages in _QUESTS:
         status, location = next(
             ((status, location) for status, location, flags in stages
-             if all(is_set(flag) for flag in flags)),
+             if is_set is not None and all(is_set(flag) for flag in flags)),
             (None, None),
         )
-        result.append({"name": name, "status": status, "location": location})
+        result.append({"name": name, "status": status, "location": location, "supported": True})
+    result.extend({"name": name, "status": None, "location": None, "supported": False} for name in _ROSTER_ONLY)
     return result

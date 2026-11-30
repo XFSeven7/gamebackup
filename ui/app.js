@@ -632,21 +632,26 @@ function renderExploration(areas) {
 
 function renderNpcQuests(quests) {
   $("npcQuestStatus").textContent = quests?.length
-    ? `本周目 · 已确认 ${quests.filter(({status}) => status).length}/${quests.length} 位 NPC 的状态`
+    ? `共 ${quests.length} 位 NPC · 本周目已确认 ${quests.filter(({status}) => status).length} 位的状态`
     : "这份存档没有可读取的 NPC 支线进度。";
   $("npcQuestRetry").hidden = true;
   $("npcQuestLayout").hidden = !quests?.length;
   if (!quests?.length) return;
 
   const details = $("npcQuestDetails");
-  const entries = quests.map((quest) => ({...quest, badge: quest.status ? "" : "未确认"}));
-  renderCollectionNavigation($("npcQuestList"), entries, details.id, ({name, status, location}) => {
+  const entries = quests.map((quest) => ({
+    ...quest,
+    badge: quest.supported === false ? "暂不支持" : quest.status ? "" : "未确认",
+  }));
+  renderCollectionNavigation($("npcQuestList"), entries, details.id, ({name, status, location, badge}) => {
+    const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
+      : "这份存档没有可以确认该 NPC 阶段的记录。";
     details.innerHTML = `<h2 id="npcQuestHeading">${escapeHtml(name)}</h2>
       <dl class="save-summary-facts">
-        <div><dt>支线状态</dt><dd>${escapeHtml(status || "未确认")}</dd></div>
+        <div><dt>存档状态</dt><dd>${escapeHtml(status || badge)}</dd></div>
         ${location ? `<div><dt>相关区域</dt><dd>${escapeHtml(location)}</dd></div>` : ""}
       </dl>
-      ${status ? "" : '<p class="save-summary-meta">这份存档没有可以确认该 NPC 阶段的记录。</p>'}`;
+      ${status ? "" : `<p class="save-summary-meta">${note}</p>`}`;
   });
 }
 

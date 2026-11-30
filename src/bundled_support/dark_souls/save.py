@@ -169,11 +169,12 @@ def _character(data, index):
         facts["觉醒之钟"] = f"{int(_flag(flags, 3924, 8)) + int(_flag(flags, 14104, 0x800000))}/2"
         facts["王器"] = "已取得" if _flag(flags, 24328, 0x20) else "未取得"
     facts.update(stats)
+    is_event_set = (lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None
     return {"index": index, "label": f"存档槽 {index + 1} · {name}", "seconds": seconds,
             "play_time": f"{hours}:{minutes:02d}:{secs:02d}", "facts": facts,
             "boss_progress": _bosses(flags) if flags is not None else None,
             "exploration_collections": _exploration(flags) if flags is not None else None,
-            "npc_quests": quest_progress(lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None,
+            "npc_quests": quest_progress(is_event_set),
             "achievement_collections": collection_progress(data)}
 
 

@@ -90,7 +90,12 @@ class DarkSoulsSummaryTests(unittest.TestCase):
 
     def test_npc_quests_follow_the_character_flags(self):
         data = character_bytes()
-        self.assertIsNone(_character(data, 0)["npc_quests"])
+        roster = {row["name"]: row for row in _character(data, 0)["npc_quests"]}
+        self.assertTrue(roster["索拉尔"]["supported"])
+        self.assertFalse(roster["巨人铁匠"]["supported"])
+        for name in ("灵庙看守者伊丽莎白", "鹰眼戈夫", "黑铁的塔尔卡斯", "黄王杰雷麦亚"):
+            self.assertIn(name, roster)
+        self.assertTrue(all(row["status"] is None for row in roster.values()))
         for offset in (0x1F1AC, 0x1F2D8):
             with self.subTest(offset=hex(offset)):
                 data = character_bytes()
@@ -100,6 +105,7 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 struct.pack_into("<I", data, base + 164, 0x20000000)  # Quelana has not appeared (1290)
                 struct.pack_into("<I", data, base + 204, 0x8000)  # Patches has pushed the player (1624)
                 rows = {row["name"]: row for row in _character(data, 0)["npc_quests"]}
+                self.assertEqual(rows.keys(), roster.keys())
                 self.assertEqual(rows["彼海姆的格里格斯"]["location"], "传火祭祀场")
                 self.assertEqual(rows["克拉娜"]["status"], "尚未出现")
                 self.assertEqual(rows["帕奇"]["status"], "已把玩家推下坑")
