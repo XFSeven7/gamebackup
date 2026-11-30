@@ -80,6 +80,8 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         results = collection_progress(data)
         self.assertEqual([(row["value"], row["target"]) for row in results], [(2, 47), (1, 24), (0, 19), (1, 23)])
         self.assertEqual(results[0]["name"], "骑士的荣誉")
+        self.assertEqual([group["achievement_id"] for group in results],
+                         [f"ACHIEVEMENT_FRPG_ACHIEVEMENTS_{index:02}" for index in range(3, 7)])
         self.assertEqual([item["name"] for item in results[1]["items"] if item["owned"]], ["灵魂箭"])
         self.assertEqual(sum(not item["owned"] for item in results[0]["items"]), 45)
 

@@ -1,6 +1,7 @@
 [
   {
     "name": "骑士的荣誉",
+    "achievement_id": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_03",
     "category": 0,
     "completion_journey": 3,
     "items": [
@@ -55,6 +56,7 @@
   },
   {
     "name": "贤者的智慧",
+    "achievement_id": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_04",
     "category": 4,
     "completion_journey": 1,
     "items": [
@@ -86,6 +88,7 @@
   },
   {
     "name": "咒术师的连结",
+    "achievement_id": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_05",
     "category": 4,
     "completion_journey": 1,
     "items": [
@@ -112,6 +115,7 @@
   },
   {
     "name": "圣女的祈祷",
+    "achievement_id": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_06",
     "category": 4,
     "completion_journey": 2,
     "items": [

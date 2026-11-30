@@ -63,7 +63,8 @@ def collection_progress(data):
                 "earliest_journey": 2 if key in _NG_PLUS_ITEMS else 1,
                 "journey_note": _JOURNEY_NOTES.get(key, ""),
             })
-        progress.append({"name": group["name"], "value": sum(item["owned"] for item in items),
+        progress.append({"name": group["name"], "achievement_id": group["achievement_id"],
+                         "value": sum(item["owned"] for item in items),
                          "target": len(items), "completion_journey": group["completion_journey"],
                          "items": items})
     return progress

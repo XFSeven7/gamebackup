@@ -12,6 +12,8 @@ let graphLoadId = 0;
 let summaryKey = "";
 let summaryLoadId = 0;
 let summarySlots = [];
+let summaryAchievements = [];
+let summaryCollections = [];
 let summarySlotIndex = null;
 let summaryLayout = {};
 let hideAuto = localStorage.getItem("gb-auto-notes") === "0";
@@ -482,6 +484,7 @@ function renderBossProgress(bosses, unlockedCount) {
 }
 
 function renderAchievements(achievements) {
+  summaryAchievements = achievements;
   const labels = summaryLayout?.labels;
   const unlocked = achievements.filter((entry) => entry.unlocked).length;
   const unknown = achievements.filter((entry) => entry.unlocked === null).length;
@@ -491,24 +494,30 @@ function renderAchievements(achievements) {
     : supportText(labels, "achievementUnavailable", "这份存档没有可读取的成就进度。");
   $("achievementRetry").hidden = true;
   $("achievementFilters").hidden = !readable;
-  $("achievementList").innerHTML = achievements.map(({name, description, target, value, unlocked, unlocked_at}) => {
-    const status = unlocked ? "已解锁" : value === null ? "无进度记录" :
-      target === 1 ? "未解锁" : `${value}/${target}`;
-    const bar = value === null
-      ? '<span class="achievement-track" aria-hidden="true"></span>'
-      : `<progress class="achievement-track" aria-label="${escapeHtml(name)}" value="${value}" max="${target}"></progress>`;
-    return `
-      <li class="achievement-row" data-completion="${unlocked === null ? "unknown" : unlocked ? "complete" : "incomplete"}">
-        <div class="achievement-title"><strong>${escapeHtml(name)}</strong><span>${status}</span></div>
-        <p>${escapeHtml(description)}</p>
-        ${unlocked_at && !description.includes(unlocked_at) ? `<p>解锁于 ${escapeHtml(unlocked_at)}</p>` : ""}
-        ${bar}
-      </li>`;
-  }).join("");
+  $("achievementList").innerHTML = achievements.map(renderAchievementRow).join("");
   applyAchievementFilter();
 }
 
+function renderAchievementRow({name, description, target, value, unlocked, unlocked_at}) {
+  const status = unlocked ? "已解锁" : value === null ? "无进度记录" :
+    target === 1 ? "未解锁" : `${value}/${target}`;
+  const bar = value === null
+    ? '<span class="achievement-track" aria-hidden="true"></span>'
+    : `<progress class="achievement-track" aria-label="${escapeHtml(name)}" value="${value}" max="${target}"></progress>`;
+  return `
+    <li class="achievement-row" data-completion="${unlocked === null ? "unknown" : unlocked ? "complete" : "incomplete"}">
+      <div class="achievement-title"><strong>${escapeHtml(name)}</strong><span>${status}</span></div>
+      <p>${escapeHtml(description)}</p>
+      ${unlocked_at && !description.includes(unlocked_at) ? `<p>解锁于 ${escapeHtml(unlocked_at)}</p>` : ""}
+      ${bar}
+    </li>`;
+}
+
 function applyAchievementFilter() {
+  if (summaryCollections.length) {
+    renderAchievementCollections(summaryCollections);
+    return;
+  }
   const filters = $("achievementFilters");
   const filter = filters.hidden ? "all" : filters.querySelector("input:checked").value;
   let visible = 0;
@@ -522,35 +531,64 @@ function applyAchievementFilter() {
 }
 
 function renderAchievementCollections(collections = []) {
+  summaryCollections = collections;
   const layout = $("achievementLayout");
   const navigation = $("achievementCategories");
+  const sidebar = $("achievementNavigation");
   const checklist = $("collectionList");
   const account = $("achievementAccount");
+  const filters = $("achievementFilters");
   const split = collections.length > 0;
   layout.classList.toggle("collection-split", split);
-  navigation.hidden = $("steamAchievementHeading").hidden = !split;
+  sidebar.hidden = !split;
+  account.hidden = split;
   if (!split) {
+    if (filters.parentElement !== account) account.insertBefore(filters, $("achievementResults"));
     checklist.hidden = true;
-    account.hidden = false;
     return;
   }
 
-  const categories = [...collections, {name: "Steam 成就"}];
-  renderCollectionNavigation(navigation, categories, "collectionList achievementAccount", (category) => {
-    const isAccount = category === categories.at(-1);
-    account.hidden = !isAccount;
-    checklist.hidden = isAccount;
-    if (isAccount) {
-      $("achievementResults").scrollTop = 0;
+  if (filters.parentElement !== sidebar) sidebar.prepend(filters);
+  filters.hidden = false;
+  const filter = filters.querySelector("input:checked").value;
+  const matched = new Set();
+  const categories = collections.map((collection) => {
+    const steam = summaryAchievements.find((entry) =>
+      (collection.achievement_id && entry.id === collection.achievement_id) || entry.name === collection.name);
+    if (steam) matched.add(steam);
+    return {...collection, id: steam?.id || collection.achievement_id, steam,
+      unlocked: steam?.unlocked ?? collection.value >= collection.target};
+  });
+  categories.push(...summaryAchievements.filter((entry) => !matched.has(entry))
+    .map((entry) => ({id: entry.id, name: entry.name, unlocked: entry.unlocked,
+      steam: entry, badge: entry.unlocked ? "已完成" : ""})));
+  const visible = categories.filter(({unlocked}) =>
+    filter === "all" || unlocked === (filter === "complete"));
+  $("achievementNavigationEmpty").hidden = visible.length > 0;
+  checklist.hidden = !visible.length;
+  if (!visible.length) {
+    navigation.replaceChildren();
+    return;
+  }
+  renderCollectionNavigation(navigation, visible, checklist.id, (category) => {
+    checklist.classList.toggle("is-character-collection", Boolean(category.items));
+    if (!category.items) {
+      checklist.innerHTML = `<ul>${renderAchievementRow(category.steam)}</ul>`;
       return;
     }
-    const filter = checklist.querySelector("input:checked")?.value ?? "all";
+    const ownership = checklist.querySelector("input:checked")?.value ?? "all";
     const journey = category.completion_journey
       ? `最早第 ${category.completion_journey} 周目收齐。 `
       : "";
+    const steam = category.steam;
+    const status = steam?.unlocked === true ? "Steam 已解锁" :
+      steam?.unlocked === false ? "Steam 未解锁" : steam ? "Steam 解锁状态未读取" : "";
+    const date = steam?.unlocked_at ? ` · ${escapeHtml(steam.unlocked_at)}` : "";
     checklist.innerHTML = `<h2 id="collectionHeading">${escapeHtml(category.name)}</h2>
+      ${steam?.description ? `<p class="save-summary-meta">${escapeHtml(steam.description)}</p>` : ""}
       <p class="save-summary-meta">${journey}按背包和无底箱统计。</p>
-      ${renderCollectionChecklist(category, "achievement-collection-filter", filter)}`;
+      ${status ? `<p class="save-summary-meta">${status}${date}</p>` : ""}
+      ${renderCollectionChecklist(category, "achievement-collection-filter", ownership)}`;
     applyCollectionFilter(checklist);
   });
 }
@@ -576,14 +614,14 @@ function renderExploration(areas) {
 }
 
 function renderCollectionNavigation(list, entries, controls, onSelect) {
-  const selected = list.querySelector('[aria-pressed="true"]')?.dataset.name;
-  const buttons = entries.map(({name, value, target}) => {
+  const selected = list.querySelector('[aria-pressed="true"]')?.dataset.key;
+  const buttons = entries.map(({id, name, value, target, badge}) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.dataset.name = name;
+    button.dataset.key = id || name;
     button.setAttribute("aria-controls", controls);
-    const count = Number.isFinite(target) ? `<span class="collection-count">${value}/${target}</span>` : "";
-    button.innerHTML = `<span>${escapeHtml(name)}</span>${count}`;
+    const meta = badge || (Number.isFinite(target) ? `${value}/${target}` : "");
+    button.innerHTML = `<span>${escapeHtml(name)}</span>${meta ? `<span class="collection-count">${escapeHtml(meta)}</span>` : ""}`;
     return button;
   });
   const select = (index) => {
@@ -598,7 +636,7 @@ function renderCollectionNavigation(list, entries, controls, onSelect) {
     button.onclick = () => select(index);
     return row;
   }));
-  select(Math.max(0, entries.findIndex(({name}) => name === selected)));
+  select(Math.max(0, buttons.findIndex((button) => button.dataset.key === selected)));
 }
 
 function renderCollectionChecklist({name, value, target, items}, filterName, filter, exploration = false) {
@@ -657,6 +695,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("explorationRetry").hidden = !retry;
   $("explorationLayout").hidden = true;
   $("achievementStatus").textContent = message;
+  summaryAchievements = [];
   renderAchievementCollections();
   $("achievementContext").hidden = true;
   $("achievementRetry").hidden = !retry;

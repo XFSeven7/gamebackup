@@ -95,10 +95,12 @@
           </div>
           <div id="achievements" class="save-summary-content" role="tabpanel" aria-labelledby="tabAchievements" tabindex="0" hidden>
             <div id="achievementLayout">
-              <ul id="achievementCategories" class="collection-navigation" aria-label="成就类别" hidden></ul>
-              <section id="collectionList" class="collection-pane" aria-labelledby="collectionHeading" hidden></section>
+              <div id="achievementNavigation" hidden>
+                <ul id="achievementCategories" class="collection-navigation" aria-label="成就列表"></ul>
+                <p id="achievementNavigationEmpty" class="save-summary-meta" role="status" hidden>没有符合筛选条件的成就。</p>
+              </div>
+              <section id="collectionList" class="collection-pane" aria-label="成就详情" hidden></section>
               <div id="achievementAccount" class="collection-pane">
-                <h2 id="steamAchievementHeading" hidden>Steam 成就</h2>
                 <p id="achievementContext" class="save-summary-meta" hidden></p>
                 <p id="achievementStatus" role="status"></p>
                 <button type="button" id="achievementRetry" hidden>重新读取</button>

@@ -204,7 +204,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 #saveSummarySlotLabel:not([hidden]) {
   display: flex; flex: none; gap: 8px; align-items: center; margin: 0 22px 12px;
 }
-#saveSummary:has(#tabAchievements[aria-selected="true"]):not(:has(#collectionList:not([hidden]))) #saveSummarySlotLabel { display: none; }
+#saveSummary:has(#tabAchievements[aria-selected="true"]):not(:has(#collectionList.is-character-collection:not([hidden]))) #saveSummarySlotLabel { display: none; }
 #saveSummarySlot {
   min-width: 0; max-width: min(300px, 75%); padding: 4px; border: 1px solid var(--line);
   border-radius: 6px; background: var(--bg); color: var(--text);
@@ -282,7 +282,7 @@ li.line.current { font-weight: 700; color: var(--current); }
   display: grid; grid-template-columns: minmax(112px, 30%) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; gap: 14px;
 }
-.collection-navigation, .collection-table-scroll, .collection-split #achievementResults {
+.collection-navigation, .collection-table-scroll {
   min-height: 0; overflow: auto; overscroll-behavior-y: contain;
 }
 .collection-navigation {
@@ -297,10 +297,13 @@ li.line.current { font-weight: 700; color: var(--current); }
 .collection-count { color: var(--muted); white-space: nowrap; font-size: 12px; }
 .collection-pane h2 { margin: 2px 0 8px; color: var(--text); font-size: 15px; letter-spacing: normal; }
 .collection-split .collection-pane:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
-.collection-split .collection-pane > :not(.collection-table-scroll, #achievementResults) { flex: none; }
+.collection-split .collection-pane > :not(.collection-table-scroll) { flex: none; }
 .collection-pane .collection-filter { margin-left: 0; }
 .collection-pane .collection-filter span { padding-inline: 6px; }
-.collection-table-scroll, .collection-split #achievementResults { flex: 1; padding-inline-end: 4px; }
+.collection-table-scroll { flex: 1; padding-inline-end: 4px; }
+#achievementNavigation:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
+#achievementNavigation #achievementFilters { flex: none; }
+#achievementCategories { flex: 1; }
 .collection-filter { width: max-content; max-width: 100%; margin: 7px 0 7px auto; }
 .collection-items { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
 .collection-items :is(th, td) { padding: 6px 5px; border-bottom: 1px solid var(--line); vertical-align: top; }
