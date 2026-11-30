@@ -69,7 +69,8 @@ def _changes(slot, old):
         before = old["play_time"] if label == "游玩时长" else old["facts"].get(label)
         if before is not None and before != after:
             changes.append({"label": label, "before": before, "after": after})
-    if slot["facts"]["当前周目"] == old["facts"]["当前周目"]:
+    journey = slot["facts"].get("当前周目")
+    if journey is not None and journey == old["facts"].get("当前周目"):
         alive = {row["name"] for row in old["boss_progress"] or [] if not row["unlocked"]}
         defeated = [row["name"] for row in slot["boss_progress"] or []
                     if row["unlocked"] and row["name"] in alive]

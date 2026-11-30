@@ -22,6 +22,9 @@ _STATS = {"体力": -375, "记忆力": -367, "持久力": -359, "力量": -351, 
 _DEATH_RECORD = re.compile(rb"\xff{4}.{4}\x00\x08\x00\x00", re.DOTALL)
 _FLAG_TABLE_SIZE = 0x16D00
 _WORLD_FLAG_SPAN = 24332
+# The clear count is a u32 before the variable-position flag table.
+# https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/games/DSR/save.py
+_CYCLE_BEFORE_FLAGS = 0xC13
 _FLAG_GROUP_OFFSETS = {0: 0, 1: 0x500, 5: 0x5F00, 6: 0xB900, 7: 0x11300}
 _FLAG_AREAS = (0, 100, 101, 102, 110, 120, 121, 130, 131, 132, 140, 141, 150, 151, 160, 170, 180, 181)
 _EXPLORATION_AREAS = json.loads(Path(__file__).with_name("exploration.json").read_text(encoding="utf-8"))["areas"]
@@ -87,9 +90,7 @@ def _flag(flags, offset, mask):
     return bool(_u32(flags, offset) & mask)
 
 
-def _world_flags(data, record):
-    # After the marker, location and 2048 word comes a single byte before the flags.
-    start = record.end() + 1
+def _world_flags(data, start):
     flags = memoryview(data)[start:start + _FLAG_TABLE_SIZE]
     if len(flags) != _FLAG_TABLE_SIZE or sum(byte.bit_count() for byte in flags[:_WORLD_FLAG_SPAN]) * 20 > _WORLD_FLAG_SPAN * 8:
         return None
@@ -138,20 +139,26 @@ def _character(data, index):
     seconds = _u32(data, 8) // 1000
     hours, remainder = divmod(seconds, 3600)
     minutes, secs = divmod(remainder, 60)
-    facts = {"角色": name, "等级": level, "当前周目": data[anchor + 0x1E3A7] + 1,
-             "持有灵魂": _u32(data, anchor - 291), "人性": data[anchor - 307],
-             "生命": _u32(data, anchor - 419), "精力": _u32(data, anchor - 391)}
+    facts = {"角色": name, "等级": level}
+    records = list(_DEATH_RECORD.finditer(data, 0x1E004, 0x23000))
+    flags = None
+    if len(records) == 1:
+        record = records[0]
+        # One byte separates the death record from the event flag table.
+        flags_start = record.end() + 1
+        flags = _world_flags(data, flags_start)
+        if flags is not None:
+            clears, ending = struct.unpack_from("<II", data, flags_start - _CYCLE_BEFORE_FLAGS)
+            if clears != 0xFFFFFFFF and ending in (0, 1, 2):
+                facts["当前周目"] = clears + 1
+    facts.update({"持有灵魂": _u32(data, anchor - 291), "人性": data[anchor - 307],
+                  "生命": _u32(data, anchor - 419), "精力": _u32(data, anchor - 391)})
     if job < len(_CLASSES):
         facts["职业"] = _CLASSES[job]
     if sex:
         facts["性别"] = sex
-    # The record moves as the save changes. Read the count only when the
-    # marker and the following 2048 word identify one record near the flags.
-    records = list(_DEATH_RECORD.finditer(data, 0x1E004, 0x23000))
-    flags = None
     if len(records) == 1:
         facts["死亡次数"] = _u32(data, records[0].start() - 4)
-        flags = _world_flags(data, records[0])
     if flags is not None:
         facts["觉醒之钟"] = f"{int(_flag(flags, 3924, 8)) + int(_flag(flags, 14104, 0x800000))}/2"
         facts["王器"] = "已取得" if _flag(flags, 24328, 0x20) else "未取得"

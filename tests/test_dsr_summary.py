@@ -25,6 +25,18 @@ def character_bytes():
 
 
 class DarkSoulsSummaryTests(unittest.TestCase):
+    def test_journey_follows_the_event_flags_instead_of_a_fixed_byte(self):
+        for offset, clears, ending in ((0x1F1AC, 0, 0), (0x1F1B8, 2, 1), (0x1F2D8, 258, 2)):
+            with self.subTest(offset=hex(offset), clears=clears):
+                data = character_bytes()
+                data[0x203 + 0x1E3A7] = 0xFF
+                self.assertNotIn("当前周目", _character(data, 0)["facts"])
+                struct.pack_into("<4I", data, offset, 12, 0xFFFFFFFF, 1012962, 2048)
+                struct.pack_into("<2I", data, offset + 17 - 0xC13, clears, ending)
+                self.assertEqual(_character(data, 0)["facts"]["当前周目"], clears + 1)
+                struct.pack_into("<I", data, offset + 17 - 0xC13 + 4, 0xFFFFFFFF)
+                self.assertNotIn("当前周目", _character(data, 0)["facts"])
+
     def test_character_reads_deaths_as_the_record_moves(self):
         for offset, deaths in ((0x1F1AC, 0), (0x1F1AC, 3), (0x1F1B8, 12), (0x1F2D8, 39)):
             with self.subTest(offset=hex(offset), deaths=deaths):
@@ -119,6 +131,7 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         new = {**old, "boss_progress": after}
         self.assertEqual(_changes(new, old)[-1]["after"], "不死院恶魔、牛头恶魔")
         self.assertEqual(len(_changes({**new, "facts": {"当前周目": 2}}, old)), 1)
+        self.assertEqual(_changes({**new, "facts": {}}, old), [])
 
     def test_missing_achievement_state_is_unknown(self):
         schema = {"4": {"bits": {"0": {"name": "tutorial"}}}}
