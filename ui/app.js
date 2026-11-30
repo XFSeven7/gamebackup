@@ -719,11 +719,7 @@ function renderNpcQuests(slot) {
     const reference = typeof dialogue_url === "string" &&
       dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?")
       ? `<a href="${escapeHtml(dialogue_url)}" target="_blank" rel="noopener noreferrer">查看台词</a>` : "";
-    const portrait = typeof portrait_url === "string" &&
-      /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/[a-z0-9_-]+\.webp$/.test(portrait_url)
-      ? `<img src="${escapeHtml(portrait_url)}" alt="" width="52" height="52" referrerpolicy="no-referrer" hidden>` : "";
     details.innerHTML = `<div class="npc-quest-title">
-      <span class="npc-quest-portrait" aria-hidden="true">${portrait}</span>
       <h2 id="npcQuestHeading">${escapeHtml(name)}</h2>${reference}</div>
       ${description ? `<p class="npc-quest-bio">${escapeHtml(description)}</p>` : ""}
       <dl class="save-summary-facts">
@@ -745,12 +741,7 @@ function renderNpcQuests(slot) {
             ${step.done || (step.missed && !done) ? "disabled" : ""}><span>${escapeHtml(step.text)}
             <small>${state}</small></span></label></li>`;
         }).join("")}</ol>` : ""}`;
-    const image = details.querySelector(".npc-quest-portrait img");
-    if (image) {
-      const showPortrait = () => { image.hidden = !image.naturalWidth; };
-      if (image.complete) showPortrait();
-      else image.addEventListener("load", showPortrait, {once: true});
-    }
+    details.firstElementChild.prepend(createNpcPortrait(portrait_url));
     details.scrollTop = 0;
     details.onchange = (event) => {
       const input = event.target.closest("input[data-step]");
@@ -767,7 +758,8 @@ function renderNpcQuests(slot) {
     const ordered = track.value === "kaathe" && entries[0].kaathe_order !== undefined
       ? [...entries].sort((a, b) => a.kaathe_order - b.kaathe_order)
       : entries;
-    renderCollectionNavigation(list, ordered, details.id, showDetails);
+    renderCollectionNavigation(list, ordered, details.id, showDetails,
+      ({portrait_url}) => createNpcPortrait(portrait_url, "lazy"));
   };
   track.onchange = () => {
     localStorage.setItem("gb-npc-track", track.value);
@@ -777,9 +769,27 @@ function renderNpcQuests(slot) {
   renderList();
 }
 
-function renderCollectionNavigation(list, entries, controls, onSelect) {
+function createNpcPortrait(url, loading = "eager") {
+  const portrait = document.createElement("span");
+  portrait.className = "npc-quest-portrait";
+  portrait.setAttribute("aria-hidden", "true");
+  if (typeof url === "string" &&
+      /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/[a-z0-9_-]+\.webp$/.test(url)) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.loading = loading;
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("load", () => image.classList.add("loaded"), {once: true});
+    image.src = url;
+    portrait.append(image);
+  }
+  return portrait;
+}
+
+function renderCollectionNavigation(list, entries, controls, onSelect, renderLeading) {
   const selected = list.querySelector('[aria-pressed="true"]')?.dataset.key;
-  const buttons = entries.map(({id, name, value, target, badge, highlight, subtitle}) => {
+  const buttons = entries.map((entry) => {
+    const {id, name, value, target, badge, highlight, subtitle} = entry;
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.key = id || name;
@@ -789,6 +799,7 @@ function renderCollectionNavigation(list, entries, controls, onSelect) {
     button.innerHTML = `<span>${escapeHtml(name)}</span>${marker || meta
       ? `<span class="collection-count">${marker}${escapeHtml(meta)}</span>` : ""}
       ${subtitle ? `<span class="collection-subtitle">${escapeHtml(subtitle)}</span>` : ""}`;
+    if (renderLeading) button.prepend(renderLeading(entry));
     return button;
   });
   const select = (index) => {
