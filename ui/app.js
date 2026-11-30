@@ -630,28 +630,91 @@ function renderExploration(areas) {
   });
 }
 
-function renderNpcQuests(quests) {
+function renderNpcQuests(slot) {
+  const quests = slot.npc_quests;
+  const routes = slot.npc_quest_routes || [];
   $("npcQuestStatus").textContent = quests?.length
     ? `共 ${quests.length} 位 NPC · 本周目已确认 ${quests.filter(({status}) => status).length} 位的状态`
     : "这份存档没有可读取的 NPC 支线进度。";
   $("npcQuestRetry").hidden = true;
+  $("npcQuestGuide").hidden = !routes.length;
   $("npcQuestLayout").hidden = !quests?.length;
   if (!quests?.length) return;
 
   const details = $("npcQuestDetails");
+  const list = $("npcQuestList");
+  const track = $("npcQuestTrack");
+  const key = "gb-npc-steps:" + JSON.stringify([
+    ...JSON.parse(summaryKey || "[]").slice(0, 2), slot.index, slot.facts?.角色, slot.facts?.当前周目,
+  ]);
+  const checked = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+  const stepKey = (route, step) => route.id + "/" + step.id;
+  const complete = (route, step) => step.done || checked.has(stepKey(route, step));
+  track.value = localStorage.getItem("gb-npc-track") === "kaathe" ? "kaathe" : "sif";
+
+  const renderPriorities = () => {
+    const next = routes.filter((route) => !route.blocked && (!route.track || route.track === track.value))
+      .map((route) => ({route, step: route.steps.find((step) => step.priority > 0 && !step.missed && !complete(route, step))}))
+      .filter(({step}) => step)
+      .sort((a, b) => b.step.priority - a.step.priority)
+      .slice(0, 3);
+    const rows = next.map(({route, step}) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = route.names[0];
+      button.onclick = () => {
+        const entry = [...list.querySelectorAll("button")].find(({dataset}) => dataset.key === route.names[0]);
+        entry?.click();
+        entry?.focus();
+      };
+      item.append(button, document.createTextNode(step.text));
+      return item;
+    });
+    $("npcQuestPriorities").replaceChildren(...rows);
+    $("npcQuestPriorityEmpty").hidden = rows.length > 0;
+  };
+  track.onchange = () => {
+    localStorage.setItem("gb-npc-track", track.value);
+    renderPriorities();
+  };
+  renderPriorities();
+
   const entries = quests.map((quest) => ({
     ...quest,
     badge: quest.supported === false ? "暂不支持" : quest.status ? "" : "未确认",
   }));
-  renderCollectionNavigation($("npcQuestList"), entries, details.id, ({name, status, location, badge}) => {
+  renderCollectionNavigation(list, entries, details.id, ({name, status, location, badge}) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
+    const route = routes.find(({names}) => names.includes(name));
     details.innerHTML = `<h2 id="npcQuestHeading">${escapeHtml(name)}</h2>
       <dl class="save-summary-facts">
         <div><dt>存档状态</dt><dd>${escapeHtml(status || badge)}</dd></div>
         ${location ? `<div><dt>相关区域</dt><dd>${escapeHtml(location)}</dd></div>` : ""}
       </dl>
-      ${status ? "" : `<p class="save-summary-meta">${note}</p>`}`;
+      ${status ? "" : `<p class="save-summary-meta">${note}</p>`}
+      ${route ? `<h3>${escapeHtml(route.goal)}</h3>
+        <p class="save-summary-meta">${escapeHtml(route.note)}</p>
+        ${route.blocked ? '<p class="npc-quest-blocked">存档显示这条推荐路线已中断。</p>' : ""}
+        <ol class="npc-quest-steps">${route.steps.map((step, index) => {
+          const done = complete(route, step);
+          const state = step.done ? "存档确认" : step.missed && !done ? "窗口已过" : "手动标记";
+          return `<li><label><input type="checkbox" data-step="${index}" ${done ? "checked" : ""}
+            ${step.done || (step.missed && !done) ? "disabled" : ""}><span>${escapeHtml(step.text)}
+            <small>${state}</small></span></label></li>`;
+        }).join("")}</ol>` : ""}`;
+    details.scrollTop = 0;
+    details.onchange = (event) => {
+      const input = event.target.closest("input[data-step]");
+      const step = route?.steps[Number(input?.dataset.step)];
+      if (!step) return;
+      if (input.checked) checked.add(stepKey(route, step));
+      else checked.delete(stepKey(route, step));
+      if (checked.size) localStorage.setItem(key, JSON.stringify([...checked]));
+      else localStorage.removeItem(key);
+      renderPriorities();
+    };
   });
 }
 
@@ -741,6 +804,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("npcQuestStatus").textContent = message;
   $("npcQuestRetry").hidden = !retry;
   $("npcQuestLayout").hidden = true;
+  $("npcQuestGuide").hidden = true;
   $("achievementStatus").textContent = message;
   summaryAchievements = [];
   renderAchievementCollections();
@@ -764,7 +828,7 @@ function formatSummaryValue(value) {
 function renderSaveSlot(slot) {
   renderAchievementCollections(slot.achievement_collections);
   renderExploration(slot.exploration_collections);
-  renderNpcQuests(slot.npc_quests);
+  renderNpcQuests(slot);
   $("achievementContext").textContent = slot.achievement_context || "";
   $("achievementContext").hidden = !slot.achievement_context;
   const label = (key, fallback) => escapeHtml(supportText(summaryLayout?.labels, key, fallback));

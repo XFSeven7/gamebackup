@@ -9,6 +9,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from .collections import collection_progress
+from .quest_routes import quest_routes
 from .quests import quest_progress
 
 # Character offsets and the area-specific flag words:
@@ -175,6 +176,7 @@ def _character(data, index):
             "boss_progress": _bosses(flags) if flags is not None else None,
             "exploration_collections": _exploration(flags) if flags is not None else None,
             "npc_quests": quest_progress(is_event_set),
+            "npc_quest_routes": quest_routes(is_event_set),
             "achievement_collections": collection_progress(data)}
 
 

@@ -101,6 +101,19 @@
           <div id="npcQuests" class="save-summary-content" role="tabpanel" aria-labelledby="tabNpcQuests" tabindex="0" hidden>
             <p id="npcQuestStatus" class="save-summary-meta" role="status"></p>
             <button type="button" id="npcQuestRetry" hidden>重新读取</button>
+            <section id="npcQuestGuide" aria-labelledby="npcQuestPriorityHeading" hidden>
+              <div class="npc-quest-guide-heading">
+                <h2 id="npcQuestPriorityHeading">现在优先做</h2>
+                <label>路线取舍
+                  <select id="npcQuestTrack">
+                    <option value="sif">优先希夫特殊开场</option>
+                    <option value="kaathe">优先卡斯与吸魂鬼誓约</option>
+                  </select>
+                </label>
+              </div>
+              <ol id="npcQuestPriorities"></ol>
+              <p id="npcQuestPriorityEmpty" class="save-summary-meta" role="status" hidden>当前存档没有可确认的优先步骤。各 NPC 的完整路线仍可查看。</p>
+            </section>
             <div id="npcQuestLayout" class="collection-split" hidden>
               <ul id="npcQuestList" class="collection-navigation" aria-label="NPC 列表"></ul>
               <section id="npcQuestDetails" class="collection-pane" aria-labelledby="npcQuestHeading"></section>

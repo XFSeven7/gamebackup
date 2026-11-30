@@ -207,7 +207,7 @@ li.line.current { font-weight: 700; color: var(--current); }
   display: flex; flex: none; gap: 8px; align-items: center; margin: 0 22px 12px;
 }
 #saveSummary:has(#tabAchievements[aria-selected="true"]):not(:has(#collectionList.is-character-collection:not([hidden]))) #saveSummarySlotLabel { display: none; }
-#saveSummarySlot {
+#saveSummarySlot, #npcQuestTrack {
   min-width: 0; max-width: min(300px, 75%); padding: 4px; border: 1px solid var(--line);
   border-radius: 6px; background: var(--bg); color: var(--text);
 }
@@ -298,6 +298,22 @@ li.line.current { font-weight: 700; color: var(--current); }
 .collection-navigation button[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
 .collection-count { color: var(--muted); white-space: nowrap; font-size: 12px; }
 .collection-pane h2 { margin: 2px 0 8px; color: var(--text); font-size: 15px; letter-spacing: normal; }
+#npcQuestGuide { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.npc-quest-guide-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.npc-quest-guide-heading h2, #npcQuestDetails h3 { margin: 0; font-size: 14px; color: var(--text); }
+.npc-quest-guide-heading label { color: var(--muted); font-size: 12px; }
+.npc-quest-guide-heading select { margin-inline-start: 4px; }
+#npcQuestPriorities { margin: 4px 0 0; padding-inline-start: 20px; font-size: 12px; }
+#npcQuestPriorities li { margin: 2px 0; }
+#npcQuestPriorities button { margin-inline-end: 6px; padding: 2px 5px; }
+#npcQuestDetails { overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
+#npcQuestDetails h3 { margin-top: 10px; }
+.npc-quest-steps { margin: 0; padding-inline-start: 20px; }
+.npc-quest-steps li { margin-block: 6px; }
+.npc-quest-steps label { display: flex; gap: 6px; align-items: start; }
+.npc-quest-steps input { margin-top: 3px; accent-color: var(--accent); }
+.npc-quest-steps small { display: block; color: var(--muted); }
+.npc-quest-blocked { margin: 0; color: var(--accent); font-size: 12px; }
 .collection-split .collection-pane:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
 .collection-split .collection-pane > :not(.collection-table-scroll) { flex: none; }
 .collection-pane .collection-filter { margin-left: 0; }

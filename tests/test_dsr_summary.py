@@ -121,6 +121,21 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertIsNone(rows["索拉尔"]["status"])
                 self.assertIsNone(rows["索拉尔"]["location"])
 
+    def test_npc_route_checks_preserve_irreversible_choices(self):
+        from bundled_support.dark_souls.quest_routes import quest_routes
+
+        routes = {row["id"]: row for row in quest_routes({1570, 11800100, 5, 1505}.__contains__)}
+        self.assertGreater(routes["lautrec"]["steps"][0]["priority"], 0)
+        self.assertFalse(routes["lautrec"]["steps"][0]["done"])
+        self.assertTrue(routes["kaathe"]["blocked"])
+        self.assertTrue(routes["sif"]["blocked"])
+        self.assertTrue(routes["siegmeyer"]["blocked"])
+
+        routes = {row["id"]: row for row in quest_routes({11215042, 11200000, 5, 1673, 11800100}.__contains__)}
+        self.assertFalse(routes["sif"]["blocked"])
+        self.assertTrue(routes["sif"]["steps"][0]["done"])
+        self.assertFalse(routes["kaathe"]["blocked"])
+
     def test_collection_counts_inventory_storage_and_upgraded_variants(self):
         data = bytearray(0x60000)
         struct.pack_into("<IIIII", data, 0x378, 0, 209003, 1, 0, 1)
