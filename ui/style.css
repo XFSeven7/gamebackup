@@ -297,6 +297,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 .collection-navigation button:hover { background: var(--panel); }
 .collection-navigation button[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
 .collection-count { color: var(--muted); white-space: nowrap; font-size: 12px; }
+.collection-highlight { display: block; color: var(--milestone-mark); }
 .collection-pane h2 { margin: 2px 0 8px; color: var(--text); font-size: 15px; letter-spacing: normal; }
 #npcQuestGuide { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .npc-quest-guide-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
