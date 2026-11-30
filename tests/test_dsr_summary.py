@@ -121,6 +121,16 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertIsNone(rows["索拉尔"]["status"])
                 self.assertIsNone(rows["索拉尔"]["location"])
 
+    def test_npc_location_distinguishes_a_current_placement_from_a_past_event(self):
+        from bundled_support.dark_souls.quests import quest_progress
+
+        rows = {row["name"]: row for row in quest_progress({1570, 1090, 1322, 1012}.__contains__)}
+        self.assertEqual(rows["卡利姆的罗特雷克"]["current_location"], "不死教区 · 教堂楼上尽头的牢房")
+        self.assertEqual(rows["大帽子罗根"]["current_location"], "塞恩古城 · 滚石机关附近暗室的吊笼")
+        self.assertEqual(rows["铁匠安德烈"]["location"], "不死教区")
+        self.assertIsNone(rows["铁匠安德烈"]["current_location"])
+        self.assertIsNone(rows["索拉尔"]["current_location"])
+
     def test_npc_dialogue_requires_evidence_separate_from_quest_stage(self):
         data = character_bytes()
         offset = 0x1F1AC
