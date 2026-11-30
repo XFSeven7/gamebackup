@@ -36,7 +36,7 @@ button, .header-link {
   border-radius: 6px; padding: 6px 12px; cursor: pointer;
 }
 button:hover, .header-link:hover { background: #3d3d3d; }
-.header-link { font-size: 13px; line-height: normal; text-decoration: none; }
+.header-link { display: inline-grid; place-items: center; padding: 5px 7px; flex: none; }
 .header-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #btnAdd, #btnAddBig, #btnSaveNow { background: var(--accent); border-color: #2d6fd0; color: #101e34; }
 body { display: flex; flex-direction: column; }
@@ -237,7 +237,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 }
 @media (max-width: 690px) {
   header { height: auto; min-height: 48px; gap: 5px; padding: 6px 8px; flex-wrap: wrap; }
-  header button, .header-link { padding: 4px 6px; }
+  header button { padding: 4px 6px; }
   main { --side-default: 143px; }
   #workspaceHeader:not([hidden]) { padding: 10px 12px; align-items: flex-start; flex-wrap: wrap; }
   #workspaceBody:has(#saveSummary:not([hidden])) {
