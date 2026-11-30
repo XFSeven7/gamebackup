@@ -88,7 +88,10 @@
           <div id="exploration" class="save-summary-content" role="tabpanel" aria-labelledby="tabExploration" tabindex="0" hidden>
             <p id="explorationStatus" class="save-summary-meta" role="status"></p>
             <button type="button" id="explorationRetry" hidden>重新读取</button>
-            <div id="explorationList"></div>
+            <div id="explorationLayout" hidden>
+              <ul id="explorationAreas" aria-label="探索区域"></ul>
+              <section id="explorationItems" aria-labelledby="explorationAreaHeading"></section>
+            </div>
           </div>
           <div id="achievements" class="save-summary-content" role="tabpanel" aria-labelledby="tabAchievements" tabindex="0" hidden>
             <section id="achievementCollections" aria-labelledby="collectionHeading" hidden>

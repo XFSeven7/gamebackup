@@ -522,16 +522,45 @@ function renderExploration(areas) {
     ? `本周目 · 已拾取 ${pickedUp}/${locations} 处`
     : "这份存档没有可读取的探索收集进度。";
   $("explorationRetry").hidden = true;
-  renderCollections($("explorationList"), areas || [], true);
+  $("explorationLayout").hidden = !locations;
+  if (!locations) return;
+
+  const regions = $("explorationAreas");
+  const checklist = $("explorationItems");
+  const selected = regions.querySelector('[aria-pressed="true"]')?.dataset.area;
+  const buttons = areas.map(({name, value, target}) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.area = name;
+    button.setAttribute("aria-controls", checklist.id);
+    button.innerHTML = `<span>${escapeHtml(name)}</span><span class="exploration-count">${value}/${target}</span>`;
+    return button;
+  });
+  const select = (index) => {
+    const area = areas[index];
+    const filter = checklist.querySelector("input:checked")?.value ?? "all";
+    for (const [position, button] of buttons.entries()) {
+      button.setAttribute("aria-pressed", String(position === index));
+    }
+    checklist.innerHTML = `<h2 id="explorationAreaHeading">${escapeHtml(area.name)}</h2>
+      ${renderCollectionChecklist(area, "exploration-filter", filter, true)}`;
+    applyCollectionFilter(checklist);
+  };
+  regions.replaceChildren(...buttons.map((button, index) => {
+    const row = document.createElement("li");
+    row.append(button);
+    button.onclick = () => select(index);
+    return row;
+  }));
+  select(Math.max(0, areas.findIndex(({name}) => name === selected)));
 }
 
-function renderCollections(list, collections, exploration = false) {
-  const owned = exploration ? "已拾取" : "已取得";
-  const missing = exploration ? "未拾取" : "缺少";
+function renderCollections(list, collections) {
   const previous = new Map(Array.from(list.querySelectorAll("details"), (detail) => [
     detail.dataset.name, {open: detail.open, filter: detail.querySelector("input:checked").value},
   ]));
-  list.innerHTML = collections.map(({name, value, target, items, completion_journey}, index) => {
+  list.innerHTML = collections.map((collection, index) => {
+    const {name, value, target, completion_journey} = collection;
     const title = escapeHtml(name);
     const state = previous.get(name);
     const filter = state?.filter ?? "all";
@@ -541,24 +570,32 @@ function renderCollections(list, collections, exploration = false) {
           <strong>${title}</strong><span class="muted-count">${value}/${target}</span>
           ${completion_journey ? `<small>最早第 ${completion_journey} 周目收齐</small>` : ""}
         </summary>
-        <progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress>
-        <div class="collection-filter achievement-filters" role="radiogroup" aria-label="按${exploration ? "拾取" : "拥有"}状态筛选${title}道具">
-          ${[["all", "全部"], ["missing", missing], ["owned", owned]].map(([key, label]) =>
-            `<label><input type="radio" name="${list.id}-filter-${index}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
-        </div>
-        <table class="collection-items" aria-label="${title}道具清单">
-          <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
-          <tbody>${items.map((item) => `
-            <tr data-ownership="${item.owned ? "owned" : "missing"}">
-              <td>${escapeHtml(item.name)}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
-              ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
-              <td>${item.owned ? owned : missing}</td>
-            </tr>`).join("")}</tbody>
-        </table>
-        <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>
+        ${renderCollectionChecklist(collection, `${list.id}-filter-${index}`, filter)}
       </details>`;
   }).join("");
   for (const detail of list.children) applyCollectionFilter(detail);
+}
+
+function renderCollectionChecklist({name, value, target, items}, filterName, filter, exploration = false) {
+  const owned = exploration ? "已拾取" : "已取得";
+  const missing = exploration ? "未拾取" : "缺少";
+  const title = escapeHtml(name);
+  return `
+    <progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress>
+    <div class="collection-filter achievement-filters" role="radiogroup" aria-label="按${exploration ? "拾取" : "拥有"}状态筛选${title}道具">
+      ${[["all", "全部"], ["missing", missing], ["owned", owned]].map(([key, label]) =>
+        `<label><input type="radio" name="${filterName}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
+    </div>
+    <table class="collection-items" aria-label="${title}道具清单">
+      <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
+      <tbody>${items.map((item) => `
+        <tr data-ownership="${item.owned ? "owned" : "missing"}">
+          <td>${escapeHtml(item.name)}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
+          ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
+          <td>${item.owned ? owned : missing}</td>
+        </tr>`).join("")}</tbody>
+    </table>
+    <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>`;
 }
 
 function applyCollectionFilter(detail) {
@@ -572,12 +609,11 @@ function applyCollectionFilter(detail) {
   detail.querySelector(".collection-empty").hidden = visible;
 }
 
-for (const id of ["collectionList", "explorationList"]) {
-  $(id).addEventListener("change", (event) => {
-    const detail = event.target.closest(".achievement-collection");
-    if (detail) applyCollectionFilter(detail);
-  });
-}
+$("collectionList").addEventListener("change", (event) => {
+  const detail = event.target.closest(".achievement-collection");
+  if (detail) applyCollectionFilter(detail);
+});
+$("explorationItems").addEventListener("change", () => applyCollectionFilter($("explorationItems")));
 
 function hideSaveSummary() {
   $("saveSummary").hidden = true;
@@ -594,7 +630,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("bossProgressList").replaceChildren();
   $("explorationStatus").textContent = message;
   $("explorationRetry").hidden = !retry;
-  $("explorationList").replaceChildren();
+  $("explorationLayout").hidden = true;
   $("achievementStatus").textContent = message;
   renderAchievementCollections();
   $("achievementContext").hidden = true;

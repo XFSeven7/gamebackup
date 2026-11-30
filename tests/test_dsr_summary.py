@@ -63,6 +63,10 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual(sum(area["target"] for area in areas), 375)
                 self.assertEqual([(area["name"], area["value"]) for area in areas if area["value"]],
                                  [("传火祭祀场", 1)])
+                self.assertEqual(areas[1]["items"][0], {"name": "人性（祭祀场水井）", "owned": True})
+                for area in areas:
+                    for item in area["items"]:
+                        self.assertNotRegex(item["name"], r"[A-Za-z]")
 
     def test_collection_counts_inventory_storage_and_upgraded_variants(self):
         data = bytearray(0x60000)
