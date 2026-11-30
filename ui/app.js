@@ -1022,13 +1022,25 @@ function renderSaveInventory(inventory, message = "这份存档没有可读取�
     ["saveInventoryPouch", inventory?.pouch, "背包里没有物品。"],
     ["saveInventoryBox", inventory?.box, "木箱里没有物品。"],
   ]) {
-    $(id).innerHTML = groups?.length ? `<table class="collection-items" aria-label="${$(id).getAttribute("aria-label")}">
+    const container = $(id);
+    container.innerHTML = groups?.length ? `
+      <div class="achievement-filters inventory-categories" role="radiogroup" aria-label="物品类别">
+        <label><input type="radio" name="${id}Category" value="all" checked><span>全部</span></label>
+        ${groups.map(({name}, index) => `<label><input type="radio" name="${id}Category" value="${index}"><span>${escapeHtml(name)}</span></label>`).join("")}
+      </div>
+      <table class="collection-items" aria-label="${container.getAttribute("aria-label")}">
       <thead><tr><th scope="col">物品</th><th scope="col">数量</th></tr></thead>
-      ${groups.map(({name, items}) => `<tbody>
+      ${groups.map(({name, items}, index) => `<tbody data-category="${index}">
         <tr class="inventory-category"><th scope="rowgroup" colspan="2">${escapeHtml(name)}</th></tr>
         ${items.map(({name, quantity}) => `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(formatSummaryValue(quantity))}</td></tr>`).join("")}
       </tbody>`).join("")}
     </table>` : groups ? `<p class="save-summary-meta">${empty}</p>` : "";
+    container.onchange = (event) => {
+      const category = event.target.value;
+      for (const group of container.querySelectorAll("tbody[data-category]")) {
+        group.hidden = category !== "all" && group.dataset.category !== category;
+      }
+    };
   }
   switchInventoryPlace();
 }
