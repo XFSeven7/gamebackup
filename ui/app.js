@@ -545,6 +545,7 @@ function renderExploration(areas) {
     checklist.innerHTML = `<h2 id="explorationAreaHeading">${escapeHtml(area.name)}</h2>
       ${renderCollectionChecklist(area, "exploration-filter", filter, true)}`;
     applyCollectionFilter(checklist);
+    checklist.scrollTop = 0;
   };
   regions.replaceChildren(...buttons.map((button, index) => {
     const row = document.createElement("li");

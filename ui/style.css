@@ -178,7 +178,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 }
 #saveSummaryTabs:not([hidden]) {
   display: flex; position: sticky; top: 0; z-index: 1; background: var(--bg);
-  flex-wrap: wrap; row-gap: 0;
+  flex: none; flex-wrap: wrap; row-gap: 0;
   gap: 12px; margin: 0 0 16px; padding: 0 22px; border-bottom: 1px solid var(--line);
 }
 #saveSummaryTabs button {
@@ -194,7 +194,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 #saveSummaryTabs[hidden] ~ .save-summary-content { padding-top: 16px; }
 .save-summary-meta { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 #saveSummarySlotLabel:not([hidden]) {
-  display: flex; gap: 8px; align-items: center; margin: 0 22px 12px;
+  display: flex; flex: none; gap: 8px; align-items: center; margin: 0 22px 12px;
 }
 #saveSummary:has(#tabAchievements[aria-selected="true"]):not(:has(#achievementCollections:not([hidden]))) #saveSummarySlotLabel { display: none; }
 #saveSummarySlot {
@@ -271,10 +271,16 @@ li.line.current { font-weight: 700; color: var(--current); }
 .achievement-collection summary small { display: block; padding-left: 14px; color: var(--muted); }
 .achievement-collection .muted-count { float: right; color: var(--muted); }
 .achievement-collection .achievement-track { margin: 6px 0 4px; }
+#saveSummary:not([hidden]):has(#exploration:not([hidden])),
+#exploration:not([hidden]) { display: flex; flex-direction: column; }
+#saveSummary:has(#exploration:not([hidden])) { overflow: hidden; }
+#exploration:not([hidden]) { flex: 1; min-height: 0; }
+#explorationRetry { align-self: start; }
 #explorationLayout:not([hidden]) {
   display: grid; grid-template-columns: minmax(112px, 30%) minmax(0, 1fr);
-  align-items: start; gap: 14px;
+  grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; gap: 14px;
 }
+#explorationLayout > * { min-height: 0; overflow: auto; overscroll-behavior-y: contain; }
 #explorationAreas {
   list-style: none; padding: 0 8px 0 0; margin: 0; border-right: 1px solid var(--line);
 }
@@ -286,6 +292,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 #explorationAreas button[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
 .exploration-count { color: var(--muted); white-space: nowrap; font-size: 12px; }
 #explorationAreaHeading { margin: 2px 0 8px; font-size: 15px; }
+#explorationItems { padding-inline-end: 4px; }
 #explorationItems .collection-filter { margin-left: 0; }
 #explorationItems .collection-filter span { padding-inline: 6px; }
 .collection-filter { width: max-content; max-width: 100%; margin: 7px 0 7px auto; }
