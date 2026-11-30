@@ -661,7 +661,10 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
       <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
       <tbody>${items.map((item) => `
         <tr data-ownership="${item.owned ? "owned" : "missing"}">
-          <td>${escapeHtml(item.name)}${item.achievement ? `<span title="${escapeHtml(item.achievement)}">（成就）</span>` : ""}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
+          <td>${escapeHtml(item.name)}${item.achievement ? `
+            <span class="pickup-achievement" role="img" aria-label="成就：${escapeHtml(item.achievement)}" title="${escapeHtml(item.achievement)}">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 1 2.12 4.31 4.76.69-3.44 3.35.81 4.74L8 11.85l-4.25 2.24.81-4.74L1.12 6l4.76-.69z"/></svg>
+            </span>` : ""}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
           ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
           <td>${item.owned ? owned : missing}</td>
         </tr>`).join("")}</tbody>
