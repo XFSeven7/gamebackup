@@ -28,10 +28,6 @@ let graphSize = { w: 1, h: 1 };
 let nodePos = {};
 let lastFitItem = null;
 let startIds = new Set();
-let spaceDown = false;
-let panning = false;
-let didPan = false;
-let panLast = { x: 0, y: 0 };
 
 const $ = (id) => document.getElementById(id);
 
@@ -1355,50 +1351,42 @@ function panToNode(id) {
 
 function bindCanvas() {
   const pane = $("graphPane");
-  pane.title = "按住空格拖动，滚轮缩放";
-
-  window.addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || pane.hidden) return;
-    const t = e.target;
-    if (t?.closest?.("button, input, select, textarea, [contenteditable], .app-dialog, #dlg")) return;
-    e.preventDefault();
-    spaceDown = true;
-    pane.classList.add("pan");
-  });
-  window.addEventListener("keyup", (e) => {
-    if (e.code !== "Space") return;
-    spaceDown = false;
-    pane.classList.remove("pan");
-    if (!panning) pane.classList.remove("panning");
-  });
+  pane.title = "拖动空白处移动分支树，滚轮缩放";
+  let panStart = null;
+  let didPan = false;
 
   pane.addEventListener("mousedown", (e) => {
-    if (e.target.closest?.("button, label, input")) return;
-    const wantPan = spaceDown || e.button === 1;
-    if (!wantPan) return;
+    if (e.target.closest?.(".graph-tools, button")) return;
+    if (e.button !== 1 && (e.button !== 0 || e.target.closest?.(".node"))) return;
     e.preventDefault();
-    panning = true;
     didPan = false;
-    panLast = { x: e.clientX, y: e.clientY };
-    pane.classList.add("panning");
+    panStart = { x: e.clientX, y: e.clientY, camX: cam.x, camY: cam.y, buttonMask: e.button === 0 ? 1 : 4 };
   });
   window.addEventListener("mousemove", (e) => {
-    if (!panning) return;
-    const dx = e.clientX - panLast.x;
-    const dy = e.clientY - panLast.y;
-    if (Math.abs(dx) + Math.abs(dy) > 2) didPan = true;
-    cam.x += dx;
-    cam.y += dy;
-    panLast = { x: e.clientX, y: e.clientY };
+    if (!panStart) return;
+    if (!(e.buttons & panStart.buttonMask)) {
+      stopPan();
+      return;
+    }
+    const dx = e.clientX - panStart.x;
+    const dy = e.clientY - panStart.y;
+    if (!didPan && Math.abs(dx) + Math.abs(dy) <= 2) return;
+    didPan = true;
+    pane.classList.add("panning");
+    cam.x = panStart.camX + dx;
+    cam.y = panStart.camY + dy;
     applyCam();
   });
-  window.addEventListener("mouseup", () => {
-    panning = false;
+  const stopPan = () => {
+    if (!panStart) return;
+    panStart = null;
     pane.classList.remove("panning");
     setTimeout(() => {
       didPan = false;
     }, 0);
-  });
+  };
+  window.addEventListener("mouseup", stopPan);
+  window.addEventListener("blur", stopPan);
   pane.addEventListener("wheel", (e) => {
     if ($("graphWrap").hidden) return;
     e.preventDefault();
@@ -1418,9 +1406,8 @@ function bindCanvas() {
     e.stopPropagation();
     fitView();
   };
-  $("btnFit").addEventListener("mousedown", (e) => e.stopPropagation());
   pane.addEventListener("click", (e) => {
-    if (e.target.closest?.(".graph-tools, button") || didPan || spaceDown || !selectedNode || !graphData) return;
+    if (e.target.closest?.(".graph-tools, button") || didPan || !selectedNode || !graphData) return;
     selectedNode = null;
     renderWorkspace();
   });
@@ -1550,12 +1537,10 @@ function renderGraph(g) {
   svg.querySelectorAll("g.node").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (didPan || spaceDown) return;
       selectedNode = nodes.find((n) => n.id === el.dataset.id);
       renderWorkspace();
     });
     el.addEventListener("dblclick", () => {
-      if (didPan || spaceDown) return;
       restore();
     });
     el.addEventListener("contextmenu", (e) => {

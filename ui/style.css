@@ -156,12 +156,12 @@ li.line.current { font-weight: 700; color: var(--current); }
 #graphPane {
   position: relative;
   overflow: hidden;
+  cursor: grab;
   background-color: #1c1c1c;
   background-image: radial-gradient(circle, #3a3a3a 1.1px, transparent 1.2px);
   background-size: 22px 22px;
 }
-#graphPane.pan { cursor: grab; }
-#graphPane.panning { cursor: grabbing; }
+#graphPane.panning, #graphPane.panning .node { cursor: grabbing; }
 .graph-tools {
   position: absolute; top: 12px; right: 12px; z-index: 6; display: flex; gap: 8px; align-items: center;
   flex-wrap: wrap; padding: 5px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
