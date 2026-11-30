@@ -204,7 +204,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 #saveSummarySlotLabel:not([hidden]) {
   display: flex; flex: none; gap: 8px; align-items: center; margin: 0 22px 12px;
 }
-#saveSummary:has(#tabAchievements[aria-selected="true"]):not(:has(#achievementCollections:not([hidden]))) #saveSummarySlotLabel { display: none; }
+#saveSummary:has(#tabAchievements[aria-selected="true"]):not(:has(#collectionList:not([hidden]))) #saveSummarySlotLabel { display: none; }
 #saveSummarySlot {
   min-width: 0; max-width: min(300px, 75%); padding: 4px; border: 1px solid var(--line);
   border-radius: 6px; background: var(--bg); color: var(--text);
@@ -271,40 +271,36 @@ li.line.current { font-weight: 700; color: var(--current); }
 .boss-timeline-state { white-space: nowrap; color: var(--muted); font-size: 12px; }
 .boss-timeline-detail { white-space: pre-line; text-align: right; font-variant-numeric: tabular-nums; }
 #achievementStatus { margin: 0 0 8px; color: var(--muted); }
-#collectionHeading, #steamAchievementHeading { margin: 0 0 7px; color: var(--text); font-size: 15px; letter-spacing: normal; }
-#achievementCollections { margin-bottom: 20px; }
-#steamAchievementHeading { padding-top: 12px; border-top: 1px solid var(--line); }
-.achievement-collection { padding: 8px 0; border-top: 1px solid var(--line); }
-.achievement-collection summary { cursor: pointer; padding: 4px 0; }
-.achievement-collection summary small { display: block; padding-left: 14px; color: var(--muted); }
-.achievement-collection .muted-count { float: right; color: var(--muted); }
-.achievement-collection .achievement-track { margin: 6px 0 4px; }
-#saveSummary:not([hidden]):has(#exploration:not([hidden])),
-#exploration:not([hidden]) { display: flex; flex-direction: column; }
-#saveSummary:has(#exploration:not([hidden])) { overflow: hidden; }
-#exploration:not([hidden]) { flex: 1; min-height: 0; }
+#saveSummary:not([hidden]):has(.save-summary-content:not([hidden]) > .collection-split:not([hidden])) {
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.save-summary-content:not([hidden]):has(> .collection-split:not([hidden])) {
+  display: flex; flex-direction: column; flex: 1; min-height: 0;
+}
 #explorationRetry { align-self: start; }
-#explorationLayout:not([hidden]) {
+.collection-split:not([hidden]) {
   display: grid; grid-template-columns: minmax(112px, 30%) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; gap: 14px;
 }
-#explorationAreas, .collection-table-scroll { min-height: 0; overflow: auto; overscroll-behavior-y: contain; }
-#explorationAreas {
+.collection-navigation, .collection-table-scroll, .collection-split #achievementResults {
+  min-height: 0; overflow: auto; overscroll-behavior-y: contain;
+}
+.collection-navigation {
   list-style: none; padding: 0 8px 0 0; margin: 0; border-right: 1px solid var(--line);
 }
-#explorationAreas button {
+.collection-navigation button {
   width: 100%; display: flex; justify-content: space-between; align-items: baseline;
   gap: 6px; padding: 7px 8px; text-align: left; background: transparent; border-color: transparent;
 }
-#explorationAreas button:hover { background: var(--panel); }
-#explorationAreas button[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
-.exploration-count { color: var(--muted); white-space: nowrap; font-size: 12px; }
-#explorationAreaHeading { margin: 2px 0 8px; font-size: 15px; }
-#explorationItems { display: flex; flex-direction: column; min-height: 0; }
-#explorationItems > :not(.collection-table-scroll) { flex: none; }
-#explorationItems .collection-filter { margin-left: 0; }
-#explorationItems .collection-filter span { padding-inline: 6px; }
-.collection-table-scroll { flex: 1; padding-inline-end: 4px; }
+.collection-navigation button:hover { background: var(--panel); }
+.collection-navigation button[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
+.collection-count { color: var(--muted); white-space: nowrap; font-size: 12px; }
+.collection-pane h2 { margin: 2px 0 8px; color: var(--text); font-size: 15px; letter-spacing: normal; }
+.collection-split .collection-pane:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
+.collection-split .collection-pane > :not(.collection-table-scroll, #achievementResults) { flex: none; }
+.collection-pane .collection-filter { margin-left: 0; }
+.collection-pane .collection-filter span { padding-inline: 6px; }
+.collection-table-scroll, .collection-split #achievementResults { flex: 1; padding-inline-end: 4px; }
 .collection-filter { width: max-content; max-width: 100%; margin: 7px 0 7px auto; }
 .collection-items { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
 .collection-items :is(th, td) { padding: 6px 5px; border-bottom: 1px solid var(--line); vertical-align: top; }

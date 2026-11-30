@@ -88,28 +88,31 @@
           <div id="exploration" class="save-summary-content" role="tabpanel" aria-labelledby="tabExploration" tabindex="0" hidden>
             <p id="explorationStatus" class="save-summary-meta" role="status"></p>
             <button type="button" id="explorationRetry" hidden>重新读取</button>
-            <div id="explorationLayout" hidden>
-              <ul id="explorationAreas" aria-label="探索区域"></ul>
-              <section id="explorationItems" aria-labelledby="explorationAreaHeading"></section>
+            <div id="explorationLayout" class="collection-split" hidden>
+              <ul id="explorationAreas" class="collection-navigation" aria-label="探索区域"></ul>
+              <section id="explorationItems" class="collection-pane" aria-labelledby="explorationAreaHeading"></section>
             </div>
           </div>
           <div id="achievements" class="save-summary-content" role="tabpanel" aria-labelledby="tabAchievements" tabindex="0" hidden>
-            <section id="achievementCollections" aria-labelledby="collectionHeading" hidden>
-              <h2 id="collectionHeading">角色收集进度</h2>
-              <p class="save-summary-meta">持有状态按背包和无底箱统计。周目按同一角色单人流程计算。</p>
-              <div id="collectionList"></div>
-            </section>
-            <h2 id="steamAchievementHeading" hidden>Steam 成就</h2>
-            <p id="achievementContext" class="save-summary-meta" hidden></p>
-            <p id="achievementStatus" role="status"></p>
-            <button type="button" id="achievementRetry" hidden>重新读取</button>
-            <div id="achievementFilters" class="achievement-filters" role="radiogroup" aria-label="按完成状态筛选成就" hidden>
-              <label><input type="radio" name="achievementFilter" value="all" checked><span>全部</span></label>
-              <label><input type="radio" name="achievementFilter" value="complete"><span>已完成</span></label>
-              <label><input type="radio" name="achievementFilter" value="incomplete"><span>未完成</span></label>
+            <div id="achievementLayout">
+              <ul id="achievementCategories" class="collection-navigation" aria-label="成就类别" hidden></ul>
+              <section id="collectionList" class="collection-pane" aria-labelledby="collectionHeading" hidden></section>
+              <div id="achievementAccount" class="collection-pane">
+                <h2 id="steamAchievementHeading" hidden>Steam 成就</h2>
+                <p id="achievementContext" class="save-summary-meta" hidden></p>
+                <p id="achievementStatus" role="status"></p>
+                <button type="button" id="achievementRetry" hidden>重新读取</button>
+                <div id="achievementFilters" class="achievement-filters" role="radiogroup" aria-label="按完成状态筛选成就" hidden>
+                  <label><input type="radio" name="achievementFilter" value="all" checked><span>全部</span></label>
+                  <label><input type="radio" name="achievementFilter" value="complete"><span>已完成</span></label>
+                  <label><input type="radio" name="achievementFilter" value="incomplete"><span>未完成</span></label>
+                </div>
+                <div id="achievementResults">
+                  <p id="achievementEmpty" class="save-summary-meta" role="status" hidden></p>
+                  <ul id="achievementList" aria-label="存档成就"></ul>
+                </div>
+              </div>
             </div>
-            <p id="achievementEmpty" class="save-summary-meta" role="status" hidden></p>
-            <ul id="achievementList" aria-label="存档成就"></ul>
           </div>
         </section>
         <section id="recentHistory" aria-labelledby="historyHeading" hidden>

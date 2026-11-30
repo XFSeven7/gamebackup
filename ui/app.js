@@ -522,8 +522,37 @@ function applyAchievementFilter() {
 }
 
 function renderAchievementCollections(collections = []) {
-  $("achievementCollections").hidden = $("steamAchievementHeading").hidden = !collections.length;
-  renderCollections($("collectionList"), collections);
+  const layout = $("achievementLayout");
+  const navigation = $("achievementCategories");
+  const checklist = $("collectionList");
+  const account = $("achievementAccount");
+  const split = collections.length > 0;
+  layout.classList.toggle("collection-split", split);
+  navigation.hidden = $("steamAchievementHeading").hidden = !split;
+  if (!split) {
+    checklist.hidden = true;
+    account.hidden = false;
+    return;
+  }
+
+  const categories = [...collections, {name: "Steam 成就"}];
+  renderCollectionNavigation(navigation, categories, "collectionList achievementAccount", (category) => {
+    const isAccount = category === categories.at(-1);
+    account.hidden = !isAccount;
+    checklist.hidden = isAccount;
+    if (isAccount) {
+      $("achievementResults").scrollTop = 0;
+      return;
+    }
+    const filter = checklist.querySelector("input:checked")?.value ?? "all";
+    const journey = category.completion_journey
+      ? `最早第 ${category.completion_journey} 周目收齐。 `
+      : "";
+    checklist.innerHTML = `<h2 id="collectionHeading">${escapeHtml(category.name)}</h2>
+      <p class="save-summary-meta">${journey}按背包和无底箱统计。</p>
+      ${renderCollectionChecklist(category, "achievement-collection-filter", filter)}`;
+    applyCollectionFilter(checklist);
+  });
 }
 
 function renderExploration(areas) {
@@ -538,53 +567,38 @@ function renderExploration(areas) {
 
   const regions = $("explorationAreas");
   const checklist = $("explorationItems");
-  const selected = regions.querySelector('[aria-pressed="true"]')?.dataset.area;
-  const buttons = areas.map(({name, value, target}) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.area = name;
-    button.setAttribute("aria-controls", checklist.id);
-    button.innerHTML = `<span>${escapeHtml(name)}</span><span class="exploration-count">${value}/${target}</span>`;
-    return button;
-  });
-  const select = (index) => {
-    const area = areas[index];
+  renderCollectionNavigation(regions, areas, checklist.id, (area) => {
     const filter = checklist.querySelector("input:checked")?.value ?? "all";
-    for (const [position, button] of buttons.entries()) {
-      button.setAttribute("aria-pressed", String(position === index));
-    }
     checklist.innerHTML = `<h2 id="explorationAreaHeading">${escapeHtml(area.name)}</h2>
       ${renderCollectionChecklist(area, "exploration-filter", filter, true)}`;
     applyCollectionFilter(checklist);
+  });
+}
+
+function renderCollectionNavigation(list, entries, controls, onSelect) {
+  const selected = list.querySelector('[aria-pressed="true"]')?.dataset.name;
+  const buttons = entries.map(({name, value, target}) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.name = name;
+    button.setAttribute("aria-controls", controls);
+    const count = Number.isFinite(target) ? `<span class="collection-count">${value}/${target}</span>` : "";
+    button.innerHTML = `<span>${escapeHtml(name)}</span>${count}`;
+    return button;
+  });
+  const select = (index) => {
+    for (const [position, button] of buttons.entries()) {
+      button.setAttribute("aria-pressed", String(position === index));
+    }
+    onSelect(entries[index]);
   };
-  regions.replaceChildren(...buttons.map((button, index) => {
+  list.replaceChildren(...buttons.map((button, index) => {
     const row = document.createElement("li");
     row.append(button);
     button.onclick = () => select(index);
     return row;
   }));
-  select(Math.max(0, areas.findIndex(({name}) => name === selected)));
-}
-
-function renderCollections(list, collections) {
-  const previous = new Map(Array.from(list.querySelectorAll("details"), (detail) => [
-    detail.dataset.name, {open: detail.open, filter: detail.querySelector("input:checked").value},
-  ]));
-  list.innerHTML = collections.map((collection, index) => {
-    const {name, value, target, completion_journey} = collection;
-    const title = escapeHtml(name);
-    const state = previous.get(name);
-    const filter = state?.filter ?? "all";
-    return `
-      <details class="achievement-collection" data-name="${title}"${state?.open ? " open" : ""}>
-        <summary>
-          <strong>${title}</strong><span class="muted-count">${value}/${target}</span>
-          ${completion_journey ? `<small>最早第 ${completion_journey} 周目收齐</small>` : ""}
-        </summary>
-        ${renderCollectionChecklist(collection, `${list.id}-filter-${index}`, filter)}
-      </details>`;
-  }).join("");
-  for (const detail of list.children) applyCollectionFilter(detail);
+  select(Math.max(0, entries.findIndex(({name}) => name === selected)));
 }
 
 function renderCollectionChecklist({name, value, target, items}, filterName, filter, exploration = false) {
@@ -597,7 +611,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
       ${[["all", "全部"], ["missing", missing], ["owned", owned]].map(([key, label]) =>
         `<label><input type="radio" name="${filterName}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
     </div>
-    ${exploration ? `<div class="collection-table-scroll" role="region" aria-label="${title}拾取列表" tabindex="0">` : ""}
+    <div class="collection-table-scroll" role="region" aria-label="${title}${exploration ? "拾取列表" : "道具列表"}" tabindex="0">
     <table class="collection-items" aria-label="${title}道具清单">
       <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
       <tbody>${items.map((item) => `
@@ -608,7 +622,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
         </tr>`).join("")}</tbody>
     </table>
     <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>
-    ${exploration ? "</div>" : ""}`;
+    </div>`;
 }
 
 function applyCollectionFilter(detail) {
@@ -622,11 +636,9 @@ function applyCollectionFilter(detail) {
   detail.querySelector(".collection-empty").hidden = visible;
 }
 
-$("collectionList").addEventListener("change", (event) => {
-  const detail = event.target.closest(".achievement-collection");
-  if (detail) applyCollectionFilter(detail);
-});
-$("explorationItems").addEventListener("change", () => applyCollectionFilter($("explorationItems")));
+for (const id of ["collectionList", "explorationItems"]) {
+  $(id).addEventListener("change", () => applyCollectionFilter($(id)));
+}
 
 function hideSaveSummary() {
   $("saveSummary").hidden = true;
