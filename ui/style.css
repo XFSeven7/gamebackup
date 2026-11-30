@@ -292,11 +292,11 @@ li.line.current { font-weight: 700; color: var(--current); }
 .collection-navigation {
   list-style: none; padding: 0 8px 0 0; margin: 0; border-right: 1px solid var(--line);
 }
-.collection-navigation button {
+.collection-navigation button:not(.npc-quest-portrait) {
   width: 100%; display: flex; justify-content: space-between; align-items: baseline;
   gap: 6px; padding: 7px 8px; text-align: left; background: transparent; border-color: transparent;
 }
-.collection-navigation button:hover { background: var(--panel); }
+.collection-navigation button:not(.npc-quest-portrait):hover { background: var(--panel); }
 .collection-navigation button[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
 .collection-navigation button:has(> .collection-subtitle) {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px;
@@ -313,16 +313,19 @@ li.line.current { font-weight: 700; color: var(--current); }
 #npcQuestPriorities { margin: 4px 0 0; padding-inline-start: 20px; font-size: 12px; }
 #npcQuestPriorities li { margin: 2px 0; }
 #npcQuestPriorities button { margin-inline-end: 6px; padding: 2px 5px; }
-#npcQuestList button { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; }
+#npcQuestList li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; padding-inline-start: 8px; border: 1px solid transparent; border-radius: 6px; }
+#npcQuestList li:hover, #npcQuestList li:has([aria-pressed="true"]) { background: var(--panel); }
+#npcQuestList li:has([aria-pressed="true"]) { border-color: var(--accent); }
+#npcQuestList button[data-key] { align-items: center; min-height: 44px; border-color: transparent; }
 #npcQuestList .npc-quest-portrait { width: 32px; height: 32px; border-radius: 6px; }
-#npcQuestList button:has(> .collection-subtitle) .npc-quest-portrait { grid-row: span 2; }
-#npcQuestList .collection-subtitle { grid-column: 2 / -1; }
 #npcQuestDetails { overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
 #npcQuestDetails h3 { margin-top: 10px; }
 .npc-quest-title { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 8px; }
 .npc-quest-title h2 { margin: 0; }
 .npc-dialogue-open { font-size: 12px; white-space: nowrap; }
 #npcDialoguePanel[open] { display: flex; flex-direction: column; gap: 12px; width: min(640px, calc(100% - 32px)); }
+#npcPortraitPanel { width: min(360px, calc(100% - 32px)); }
+#npcPortraitImage { display: block; width: 100%; height: min(280px, max(100px, 65vh)); object-fit: contain; margin-top: 12px; background: var(--panel); border-radius: 8px; }
 .npc-dialogue-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .npc-dialogue-header h2 { flex: 1; margin: 0; }
 #npcDialogueLines { min-height: 0; overflow: auto; padding-inline-end: 8px; }
@@ -331,7 +334,10 @@ li.line.current { font-weight: 700; color: var(--current); }
 #npcDialogueLines p { padding: 3px 6px; }
 #npcDialogueLines .npc-dialogue-stage { background: var(--panel); border-inline-start: 2px solid var(--milestone-mark); padding-inline-start: 6px; }
 .npc-dialogue-unused, #npcDialoguePanel footer a { color: var(--muted); font-size: 12px; }
-.npc-quest-portrait { position: relative; width: 52px; height: 52px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.npc-quest-portrait { position: relative; width: 52px; height: 52px; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+button.npc-quest-portrait:enabled { cursor: zoom-in; }
+button.npc-quest-portrait:enabled:is(:hover, :focus-visible) { border-color: var(--accent); }
+button.npc-quest-portrait:disabled { cursor: default; }
 .npc-quest-portrait:not(:has(img.loaded))::before,
 .npc-quest-portrait:not(:has(img.loaded))::after { content: ""; position: absolute; left: 50%; translate: -50% 0; background: var(--muted); opacity: .55; }
 .npc-quest-portrait::before { top: 20%; width: 24%; height: 24%; border-radius: 50%; }

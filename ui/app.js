@@ -741,7 +741,7 @@ function renderNpcQuests(slot) {
             ${step.done || (step.missed && !done) ? "disabled" : ""}><span>${escapeHtml(step.text)}
             <small>${state}</small></span></label></li>`;
         }).join("")}</ol>` : ""}`;
-    details.firstElementChild.prepend(createNpcPortrait(portrait_url));
+    details.firstElementChild.prepend(createNpcPortrait(name, portrait_url));
     if (reference) details.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(name, dialogue_url);
     details.scrollTop = 0;
     details.onchange = (event) => {
@@ -760,7 +760,7 @@ function renderNpcQuests(slot) {
       ? [...entries].sort((a, b) => a.kaathe_order - b.kaathe_order)
       : entries;
     renderCollectionNavigation(list, ordered, details.id, showDetails,
-      ({portrait_url}) => createNpcPortrait(portrait_url, "lazy"));
+      ({name, portrait_url}) => createNpcPortrait(name, portrait_url, "lazy"));
   };
   track.onchange = () => {
     localStorage.setItem("gb-npc-track", track.value);
@@ -773,17 +773,29 @@ function renderNpcQuests(slot) {
 let cachedNpcPortraits;
 let downloadingNpcArchive;
 
-function createNpcPortrait(url, loading = "eager") {
-  const portrait = document.createElement("span");
-  portrait.className = "npc-quest-portrait";
-  portrait.setAttribute("aria-hidden", "true");
+function createNpcPortrait(name, url, loading = "eager") {
   const kind = typeof url === "string" &&
     /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/([a-z0-9_-]+)\.webp$/.exec(url)?.[1];
+  const portrait = document.createElement(kind ? "button" : "span");
+  portrait.className = "npc-quest-portrait";
   if (kind) {
+    portrait.type = "button";
+    portrait.disabled = true;
+    portrait.setAttribute("aria-label", `放大${name}的头像`);
+    portrait.setAttribute("aria-haspopup", "dialog");
     const image = document.createElement("img");
     image.alt = "";
     image.loading = loading;
-    image.addEventListener("load", () => image.classList.add("loaded"), {once: true});
+    image.addEventListener("load", () => {
+      image.classList.add("loaded");
+      portrait.disabled = false;
+      portrait.title = "放大头像";
+    }, {once: true});
+    portrait.onclick = () => {
+      $("npcPortraitHeading").textContent = name;
+      $("npcPortraitImage").src = image.src;
+      $("npcPortraitPanel").showModal();
+    };
     portrait.append(image);
     cachedNpcPortraits ??= api().npc_portraits().catch(() => ({}));
     downloadingNpcArchive ??= cachedNpcPortraits.then(() => api().download_npc_archive()).catch(() => ({}));
@@ -844,7 +856,6 @@ function renderCollectionNavigation(list, entries, controls, onSelect, renderLea
     button.innerHTML = `<span>${escapeHtml(name)}</span>${marker || meta
       ? `<span class="collection-count">${marker}${escapeHtml(meta)}</span>` : ""}
       ${subtitle ? `<span class="collection-subtitle">${escapeHtml(subtitle)}</span>` : ""}`;
-    if (renderLeading) button.prepend(renderLeading(entry));
     return button;
   });
   const select = (index) => {
@@ -855,6 +866,7 @@ function renderCollectionNavigation(list, entries, controls, onSelect, renderLea
   };
   list.replaceChildren(...buttons.map((button, index) => {
     const row = document.createElement("li");
+    if (renderLeading) row.append(renderLeading(entries[index]));
     row.append(button);
     button.onclick = () => select(index);
     return row;
