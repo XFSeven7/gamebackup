@@ -21,7 +21,7 @@ from config import find_item, load, save
 from game_support import GameSupport, GameSupportRegistry
 from paths import WEBVIEW2_HELP, ui_index, webview2_installed
 from scheduler import Scheduler
-from steam import scan_installed_games
+from steam import _steam_root, scan_installed_games, steam_display_name, steam_game_icon
 from storage import backup_root, default_backup_root, lock_backup_instance, migrate_backup
 from store import add_tag, branch_exists, delete_line, delete_node as drop_node, filter_auto_nodes, graph, put_note, rename_line
 from updater import check_release, stage_release, start_installer
@@ -180,11 +180,19 @@ class Api:
     @_data_operation
     def list_items(self) -> list[dict]:
         cfg = load(ROOT)
+        steam_root = _steam_root() if cfg.items else None
         out = []
         for it in cfg.items:
             row = asdict(it)
-            row["available"] = Path(it.path).is_dir()
-            row["summary_supported"] = self._scheduler.support.for_item(it) is not None
+            path = Path(it.path)
+            support = self._scheduler.support.for_item(it)
+            app_id = it.steam_app_id
+            if not app_id and support:
+                app_id = next(iter(support.steam_app_ids), "2584270" if support.id == "mortal_shell" else "")
+            row["available"] = path.is_dir()
+            row["summary_supported"] = support is not None
+            row["display_name"] = support.name if support and it.name == path.name else steam_display_name(app_id, it.name)
+            row["icon"] = steam_game_icon(steam_root, app_id)
             row["path_short"] = _short_path(it.path)
             nbytes = dir_nbytes(repo_dir(ROOT, it.id))
             row["size_bytes"] = nbytes
@@ -193,7 +201,12 @@ class Api:
         return out
 
     def scan_steam_games(self) -> list[dict[str, str]]:
-        return scan_installed_games()
+        games = scan_installed_games()
+        steam_root = _steam_root() if games else None
+        for game in games:
+            game["display_name"] = steam_display_name(game["app_id"], game["name"])
+            game["icon"] = steam_game_icon(steam_root, game["app_id"])
+        return games
 
     def pick_folder(self, directory: str = "") -> str:
         wins = webview.windows

@@ -237,20 +237,25 @@ async function refreshItems() {
   items = await api().list_items();
   renderSteamGames();
   const ul = $("itemList");
+  const focusedId = ul.contains(document.activeElement) ? document.activeElement.dataset.itemId : null;
   ul.innerHTML = "";
   items.forEach((it) => {
     const li = document.createElement("li");
-    li.className = "item" + (it.id === selectedId ? " active" : "") + (it.available ? "" : " missing");
+    li.className = "item";
+    const name = it.display_name || it.name;
     const size = it.size_text || formatBytes(it.size_bytes);
-    const sub = it.available ? it.path_short : "找不到这个文件夹了";
+    const detail = !it.available ? "找不到存档文件夹" : it.paused ? `已暂停 · ${size}` : `备份 ${size}`;
     const summaryIcon = it.summary_supported ? `
       <svg class="item-summary-icon" viewBox="0 0 16 16" role="img" aria-label="支持存档摘要">
         <title>支持存档摘要</title>
         <path d="M4 1.75h5l3 3v9.5H4z M9 1.75v3h3 M6 7h4 M6 9.5h4 M6 12h3" />
       </svg>` : "";
-    li.innerHTML = `<div class="item-name"><span>${escapeHtml(it.name)}</span>${summaryIcon}</div>
-      <div class="size">占用 ${escapeHtml(size)}</div><div class="sub">${escapeHtml(sub)}</div>`;
-    li.onclick = () => selectItem(it.id);
+    const button = gameCard(name, it.icon, detail, summaryIcon);
+    button.dataset.itemId = it.id;
+    button.title = [name, name !== it.name ? it.name : "", it.path].filter(Boolean).join("\n");
+    if (it.id === selectedId) button.setAttribute("aria-current", "true");
+    button.onclick = () => selectItem(it.id);
+    li.append(button);
     li.oncontextmenu = (e) => {
       e.preventDefault();
       showMenu(e.clientX, e.clientY, [
@@ -258,12 +263,18 @@ async function refreshItems() {
           const r = await api().open_item_folder(it.id);
           if (!r.ok) await askOk(r.error);
         } },
-        { label: "改名字", run: () => renameItem(it.id, it.name) },
-        { label: it.paused ? "继续自动备份" : "暂停自动备份", run: () => api().pause_item(it.id, !it.paused).then(loadGraph) },
-        { label: "删除", run: () => removeItem(it.id, it.name) },
+        { label: "改名字", run: () => renameItem(it.id, name) },
+        { label: it.paused ? "继续自动备份" : "暂停自动备份", run: async () => {
+          const r = await api().pause_item(it.id, !it.paused);
+          if (!r.ok) return askOk(r.error);
+          await refreshItems();
+          await loadGraph();
+        } },
+        { label: "删除", run: () => removeItem(it.id, name) },
       ]);
     };
     ul.appendChild(li);
+    if (it.id === focusedId) button.focus({preventScroll: true});
   });
   const totalEl = $("sideTotal");
   if (totalEl) {
@@ -346,7 +357,7 @@ function renderWorkspace() {
   const node = currentPreview(g);
   const history = node && node.id !== g.current_id;
   $("workspaceHeader").hidden = false;
-  $("workspaceTitle").textContent = g.item_name;
+  $("workspaceTitle").textContent = items.find((it) => it.id === selectedId)?.display_name || g.item_name;
   $("saveSummaryNode").textContent = node
     ? [history ? "历史备份" : "当前备份", formatTime(node.time)].filter(Boolean).join(" · ")
     : "";
@@ -1212,19 +1223,32 @@ function formatBossMilestone({names, defeated}, reasons) {
   ].filter(Boolean).join(" · ");
 }
 
+function gameCard(name, icon, detail, badge = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "game-card";
+  button.innerHTML = `
+    <span class="game-card-art" aria-hidden="true">
+      ${escapeHtml(Array.from(name.trim())[0] || "存")}
+      ${icon ? `<img src="${escapeHtml(icon)}" alt="" width="32" height="32">` : ""}
+    </span>
+    <span class="game-card-content">
+      <span class="item-name"><span>${escapeHtml(name)}</span>${badge}</span>
+      <span class="game-card-detail">${escapeHtml(detail)}</span>
+    </span>`;
+  button.querySelector("img")?.addEventListener("error", (event) => event.currentTarget.remove());
+  return button;
+}
+
 function renderSteamGames() {
   const list = $("steamGameList");
   list.replaceChildren();
   for (const game of steamGames) {
     const item = items.find((it) => it.steam_app_id === game.app_id);
     const row = document.createElement("li");
-    const shortcut = document.createElement("button");
-    shortcut.type = "button";
-    shortcut.textContent = game.name;
-    const action = document.createElement("span");
-    action.textContent = item ? "查看存档" : game.save_path ? "跟踪存档" : "手动选存档";
-    shortcut.appendChild(action);
-    shortcut.title = item ? "打开已有存档跟踪" : game.save_path || "未找到可确认的本地存档目录";
+    const shortcut = gameCard(game.display_name || game.name, game.icon,
+      item ? "查看存档" : game.save_path ? "跟踪存档" : "手动选存档");
+    shortcut.title = [game.name, item ? "打开已有存档跟踪" : game.save_path || "未找到可确认的本地存档目录"].join("\n");
     shortcut.onclick = () => item ? selectItem(item.id) : addFolder(game);
     row.appendChild(shortcut);
     list.appendChild(row);
@@ -1256,11 +1280,11 @@ async function addFolder(game) {
     let path = game?.save_path || await api().pick_folder();
     if (!path) return;
     if (game) {
-      path = (await askText(`确认「${game.name}」的存档文件夹`, path))?.trim();
+      path = (await askText(`确认「${game.display_name || game.name}」的存档文件夹`, path))?.trim();
       if (!path) return;
     }
     const base = path.split(/[/\\]/).filter(Boolean).pop() || "存档";
-    const name = game?.name || await askText("给这个游戏起个名字，方便以后找", base);
+    const name = game?.display_name || game?.name || await askText("给这个游戏起个名字，方便以后找", base);
     if (name === null) return;
     setBusy(true, "正在准备首次备份…");
     const r = await api().add_folder(path, name, game?.app_id || "");

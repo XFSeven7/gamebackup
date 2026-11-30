@@ -7,13 +7,28 @@ from unittest.mock import patch
 import vdf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from steam import scan_installed_games
+from steam import scan_installed_games, steam_game_icon, steam_display_name
 from app import Api
 from config import load
 from scheduler import Scheduler
 
 
 class SteamScanTest(unittest.TestCase):
+    def test_localizes_known_steam_title_without_replacing_custom_name(self):
+        self.assertEqual(steam_display_name("570940", "DARK SOULS™: REMASTERED"), "黑暗之魂：重制版")
+        self.assertEqual(steam_display_name("570940", "No Death Run"), "No Death Run")
+        self.assertEqual(steam_display_name("100", "Game"), "Game")
+
+    def test_reads_small_cached_steam_game_icon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache = root / "appcache" / "librarycache" / "570940"
+            cache.mkdir(parents=True)
+            (cache / ("a" * 40 + ".jpg")).write_bytes(bytes.fromhex("ffd8ffe0"))
+            self.assertEqual(steam_game_icon(root, "570940"), "data:image/jpeg;base64,/9j/4A==")
+            self.assertEqual(steam_game_icon(root, "0"), "")
+            self.assertEqual(steam_game_icon(root, ".."), "")
+
     def test_tracking_rejects_installation_and_other_games_saves(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "backup"

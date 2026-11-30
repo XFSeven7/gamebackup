@@ -3,11 +3,60 @@
 from __future__ import annotations
 
 import os
+import re
 import winreg
+from base64 import b64encode
 from collections import Counter
 from pathlib import Path
 
 import vdf
+
+
+_DISPLAY_NAMES = {
+    "335300": ("Dark Souls II: Scholar of the First Sin", "黑暗之魂 2：原罪学者"),
+    "374320": ("Dark Souls III", "黑暗之魂 3"),
+    "570940": ("Dark Souls: Remastered", "黑暗之魂：重制版"),
+    "814380": ("Sekiro: Shadows Die Twice", "只狼：影逝二度"),
+    "1245620": ("Elden Ring", "艾尔登法环"),
+    "1340990": ("Rise of the Ronin", "浪人崛起"),
+    "2246340": ("Monster Hunter Wilds", "怪物猎人：荒野"),
+    "2584270": ("Mortal Shell II", "致命躯壳 2"),
+    "2638890": ("Onimusha: Way of the Sword", "鬼武者：剑之道"),
+    "3419430": ("Bongo Cat", "邦戈猫"),
+    "5160800": ("Find The Needle", "大海捞针"),
+}
+
+
+def _title_key(title: str) -> str:
+    return "".join(char for char in title.casefold() if char.isalnum())
+
+
+def steam_display_name(app_id: str, name: str) -> str:
+    default = _DISPLAY_NAMES.get(app_id)
+    if default and _title_key(name) == _title_key(default[0]):
+        return default[1]
+    return name
+
+
+def steam_game_icon(root: Path | None, app_id: str) -> str:
+    if root is None or not re.fullmatch(r"[0-9]{1,10}", app_id):
+        return ""
+    cache = root / "appcache" / "librarycache"
+    candidates = [cache / f"{app_id}_icon.jpg"]
+    try:
+        candidates.extend(path for path in sorted((cache / app_id).glob("*.jpg"))
+                          if re.fullmatch(r"[0-9a-f]{40}", path.stem))
+        for path in candidates:
+            try:
+                with path.open("rb") as stream:
+                    data = stream.read(65_537)
+            except OSError:
+                continue
+            if len(data) <= 65_536 and data.startswith(b"\xff\xd8\xff"):
+                return "data:image/jpeg;base64," + b64encode(data).decode("ascii")
+    except OSError:
+        pass
+    return ""
 
 
 def _steam_root() -> Path | None:
