@@ -80,6 +80,7 @@
             <button type="button" id="tabExploration" role="tab" aria-selected="false" aria-controls="exploration" tabindex="-1" hidden>探索收集</button>
             <button type="button" id="tabNpcQuests" role="tab" aria-selected="false" aria-controls="npcQuests" tabindex="-1" hidden>NPC 支线</button>
             <button type="button" id="tabAchievements" role="tab" aria-selected="false" aria-controls="achievements" tabindex="-1">成就</button>
+            <button type="button" id="tabSaveInventory" role="tab" aria-selected="false" aria-controls="saveInventory" tabindex="-1" hidden>背包</button>
           </div>
           <label id="saveSummarySlotLabel" hidden>
             存档槽
@@ -123,6 +124,15 @@
               <ul id="npcQuestList" class="collection-navigation" aria-label="NPC 列表"></ul>
               <section id="npcQuestDetails" class="collection-pane" aria-labelledby="npcQuestHeading"></section>
             </div>
+          </div>
+          <div id="saveInventory" class="save-summary-content" role="tabpanel" aria-labelledby="tabSaveInventory" tabindex="0" hidden>
+            <p id="saveInventoryStatus" class="save-summary-meta" role="status"></p>
+            <div id="saveInventoryPlaces" class="achievement-filters" role="radiogroup" aria-label="物品存放位置" hidden>
+              <label><input type="radio" name="saveInventoryPlace" value="pouch" checked><span>随身背包</span></label>
+              <label><input type="radio" name="saveInventoryPlace" value="box"><span>无底木箱</span></label>
+            </div>
+            <section id="saveInventoryPouch" aria-label="随身背包" hidden></section>
+            <section id="saveInventoryBox" aria-label="无底木箱" hidden></section>
           </div>
           <div id="achievements" class="save-summary-content" role="tabpanel" aria-labelledby="tabAchievements" tabindex="0" hidden>
             <div id="achievementLayout">

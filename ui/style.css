@@ -380,6 +380,9 @@ button.npc-quest-portrait:disabled { cursor: default; }
 .collection-items td:not(:first-child) { color: var(--muted); font-size: 12px; }
 .collection-items tr[data-ownership="owned"] td:last-child { color: var(--milestone-mark); }
 .collection-items small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+#saveInventoryPlaces { margin: 0 0 12px; }
+#saveInventory .inventory-category th { padding-top: 12px; color: var(--text); font-size: 13px; }
+#saveInventory .collection-items :is(th[scope="col"], td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .achievement-star {
   display: inline-block; width: 14px; height: 14px; margin-inline-start: 4px;
   color: var(--current); vertical-align: -2px;

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-from .collections import collection_progress
+from .collections import collection_progress, inventory_sections
 from .quest_routes import quest_routes
 from .quests import quest_progress
 
@@ -179,7 +179,7 @@ def _character(data, index, *, boss_only=False):
             "exploration_collections": _exploration(flags) if flags is not None else None,
             "npc_quests": quest_progress(is_event_set),
             "npc_quest_routes": quest_routes(is_event_set),
-            "achievement_collections": collection_progress(data)}
+            "achievement_collections": collection_progress(data), "inventory": inventory_sections(data)}
 
 
 def read_save(raw: bytes, *, boss_only=False) -> list[dict]:

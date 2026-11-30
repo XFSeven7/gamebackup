@@ -486,15 +486,18 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
     ((graph.achievement_progress_supported ?? legacy) || supportText(tabs, "achievements", "")));
   const exploration = graph.current_id && supportText(tabs, "exploration", "");
   const quests = graph.current_id && supportText(tabs, "quests", "");
-  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests;
+  const inventory = graph.current_id && supportText(tabs, "inventory", "");
+  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests && !inventory;
   $("btnBossProgress").hidden = $("tabBossProgress").hidden = !boss;
   $("tabExploration").hidden = !exploration;
   $("tabNpcQuests").hidden = !quests;
   $("tabAchievements").hidden = !achievements;
+  $("tabSaveInventory").hidden = !inventory;
   $("tabSaveOverview").textContent = supportText(tabs, "overview", "概览");
   $("btnBossProgress").textContent = $("tabBossProgress").textContent = supportText(tabs, "boss", "Boss 进度");
   if (exploration) $("tabExploration").textContent = exploration;
   if (quests) $("tabNpcQuests").textContent = quests;
+  if (inventory) $("tabSaveInventory").textContent = inventory;
   $("tabAchievements").textContent = supportText(tabs, "achievements", "成就");
   $("saveSummary").setAttribute("aria-label", supportText(layout?.labels, "heading", "游戏进度"));
   activateSaveTab(saveTabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.id || "tabSaveOverview");
@@ -992,6 +995,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("achievementList").replaceChildren();
   $("saveSummarySlotLabel").hidden = true;
   $("saveSummaryBody").replaceChildren();
+  renderSaveInventory(null, message);
 }
 
 function formatSummaryDelta(delta) {
@@ -1002,10 +1006,38 @@ function formatSummaryValue(value) {
   return typeof value === "number" ? value.toLocaleString() : value;
 }
 
+function switchInventoryPlace() {
+  const places = $("saveInventoryPlaces");
+  const pouch = places.querySelector("input:checked").value === "pouch";
+  $("saveInventoryPouch").hidden = places.hidden || !pouch;
+  $("saveInventoryBox").hidden = places.hidden || pouch;
+}
+
+function renderSaveInventory(inventory, message = "这份存档没有可读取的物品清单。") {
+  const status = $("saveInventoryStatus");
+  status.textContent = inventory ? "" : message;
+  status.hidden = Boolean(inventory);
+  $("saveInventoryPlaces").hidden = !inventory;
+  for (const [id, groups, empty] of [
+    ["saveInventoryPouch", inventory?.pouch, "背包里没有物品。"],
+    ["saveInventoryBox", inventory?.box, "木箱里没有物品。"],
+  ]) {
+    $(id).innerHTML = groups?.length ? `<table class="collection-items" aria-label="${$(id).getAttribute("aria-label")}">
+      <thead><tr><th scope="col">物品</th><th scope="col">数量</th></tr></thead>
+      ${groups.map(({name, items}) => `<tbody>
+        <tr class="inventory-category"><th scope="rowgroup" colspan="2">${escapeHtml(name)}</th></tr>
+        ${items.map(({name, quantity}) => `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(formatSummaryValue(quantity))}</td></tr>`).join("")}
+      </tbody>`).join("")}
+    </table>` : groups ? `<p class="save-summary-meta">${empty}</p>` : "";
+  }
+  switchInventoryPlace();
+}
+
 function renderSaveSlot(slot) {
   renderAchievementCollections(slot.achievement_collections);
   renderExploration(slot.exploration_collections);
   renderNpcQuests(slot);
+  renderSaveInventory(slot.inventory);
   $("achievementContext").textContent = slot.achievement_context || "";
   $("achievementContext").hidden = !slot.achievement_context;
   const label = (key, fallback) => escapeHtml(supportText(summaryLayout?.labels, key, fallback));
@@ -1892,6 +1924,10 @@ $("settingsCheckUpdate").onclick = () => showAvailableUpdate(true);
 $("settingsClose").onclick = () => $("settingsPanel").close();
 $("settingsPanel").addEventListener("close", presentUpdatePrompt);
 for (const tab of saveTabs) tab.onclick = () => activateSaveTab(tab.id);
+$("saveInventoryPlaces").onchange = () => {
+  switchInventoryPlace();
+  $("saveSummary").scrollTop = 0;
+};
 $("achievementFilters").addEventListener("change", applyAchievementFilter);
 $("saveSummaryTabs").addEventListener("keydown", (e) => {
   const visible = saveTabs.filter((tab) => !tab.hidden);

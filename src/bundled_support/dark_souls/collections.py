@@ -2,6 +2,7 @@
 
 import json
 import struct
+from collections import Counter
 from pathlib import Path
 
 # Entry fields: https://github.com/Piroshkiv/DSRSave/blob/master/ds1-save-editor/src/apps/ds1/lib/Inventory.ts
@@ -10,6 +11,9 @@ from pathlib import Path
 # IDs: https://github.com/darthdemono/sl2-analyzer/tree/main/db_ds1
 # Chinese names: https://github.com/Piroshkiv/DSRSave/blob/master/ds1-save-editor/public/json/item_names_zh.json
 _CATALOG = json.loads(Path(__file__).with_name("collections.json").read_text(encoding="utf-8"))
+_ITEM_GROUPS = json.loads(Path(__file__).with_name("inventory_names.json").read_text(encoding="utf-8"))["groups"]
+_ITEMS = {(group["type"], int(item_id)): (group["name"], name)
+          for group in _ITEM_GROUPS for item_id, name in group["items"].items()}
 _POUCH_START, _POUCH_STRIDE = 0x378, 28
 _BOX_START, _BOX_STRIDE = 0xE490, 32
 _SLOT_COUNT = 2048
@@ -26,27 +30,66 @@ _JOURNEY_NOTES = {
     (4, 5520): "消耗通关继承的葛温灵魂，需满足太阳战士誓约条件。若先做大王大剑，最早第三周目取得。",
 }
 _NG_PLUS_ITEMS = {(0, 314000), (4, 5520)}
+_ITEM_TYPES = (0, 1, 2, 4)
+_EMPTY_EQUIPMENT = {(0, 900000), *((1, item_id) for item_id in range(900000, 904000, 1000))}
+_UPGRADE_PATHS = ("", "结晶", "雷电", "粗制", "魔法", "魔力", "神圣", "邪教", "火焰", "混沌")
 
 
 def _pouch(data):
     for offset in range(_POUCH_START, _POUCH_START + _SLOT_COUNT * _POUCH_STRIDE, _POUCH_STRIDE):
-        kind, item_id, count, _, exists = struct.unpack_from("<5I", data, offset)
-        if exists == 1 and count and kind in (0, 0x40000000):
-            yield kind >> 28, item_id
+        kind, item_id, count, _, exists = struct.unpack_from("<IIiII", data, offset)
+        if exists == 1 and count > 0 and kind in (0, 0x10000000, 0x20000000, 0x40000000):
+            yield kind >> 28, item_id, count
 
 
 def _box(data):
     for offset in range(_BOX_START, _BOX_START + _SLOT_COUNT * _BOX_STRIDE, _BOX_STRIDE):
         key, _, count, flags = struct.unpack_from("<IIHB", data, offset)
         category = key >> 28
-        if flags & 1 and count and category in (0, 4):
-            yield category, key & 0x0FFFFFFF
+        if flags & 1 and count and category in _ITEM_TYPES:
+            yield category, key & 0x0FFFFFFF, count
+
+
+def _item_label(category, item_id):
+    if entry := _ITEMS.get((category, item_id)):
+        return entry
+    if category in (0, 1):
+        base = item_id // 1000 * 1000
+        path, level = divmod(item_id - base, 100)
+        if category == 0 and 312700 <= item_id <= 312705:
+            base, path, level = 311000, 0, item_id - 312700
+        elif category == 0 and 1330000 <= item_id <= 1332500 and item_id % 100 == 0:
+            base = 1332000 if item_id >= 1332000 else 1330000
+            path, level = 0, (item_id - base) // 100
+        if (entry := _ITEMS.get((category, base))) and level <= 15 and (category == 0 or path == 0):
+            group, name = entry
+            suffix = f" +{level}" if level else ""
+            return group, f"{_UPGRADE_PATHS[path]}{name}{suffix}"
+    return "其他", f"未知物品 #{item_id}"
+
+
+def inventory_sections(data):
+    if len(data) < _BOX_START + _SLOT_COUNT * _BOX_STRIDE:
+        return None
+    inventory = {}
+    for place, entries in (("pouch", _pouch(data)), ("box", _box(data))):
+        quantities = Counter()
+        for kind, item_id, quantity in entries:
+            if (kind, item_id) not in _EMPTY_EQUIPMENT:
+                quantities[kind, item_id] += quantity
+        groups = {group["name"]: [] for group in _ITEM_GROUPS}
+        groups["其他"] = []
+        for (kind, item_id), quantity in sorted(quantities.items()):
+            group, name = _item_label(kind, item_id)
+            groups[group].append({"name": name, "quantity": quantity})
+        inventory[place] = [{"name": name, "items": rows} for name, rows in groups.items() if rows]
+    return inventory
 
 
 def collection_progress(data):
     if len(data) < _BOX_START + _SLOT_COUNT * _BOX_STRIDE:
         return []
-    owned = set(_pouch(data)) | set(_box(data))
+    owned = {(kind, item_id) for entries in (_pouch(data), _box(data)) for kind, item_id, _ in entries}
     weapons = {item_id // 100 * 100 for category, item_id in owned
                if category == 0 and item_id % 100 <= 15}
     spells = {item_id for category, item_id in owned if category == 4}

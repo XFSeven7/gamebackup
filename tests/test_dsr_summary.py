@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from bundled_support.dark_souls import _changes, annotate_nodes, load_index, save_index, scan_index
-from bundled_support.dark_souls.collections import collection_progress
+from bundled_support.dark_souls.collections import collection_progress, inventory_sections
 from bundled_support.dark_souls.save import _ANCHOR, _STATS, _bosses, _character, read_save
 from bundled_support.dark_souls.steam_stats import achievement_rows
 from game_support import GameSupportRegistry
@@ -225,6 +225,23 @@ class DarkSoulsSummaryTests(unittest.TestCase):
             self.assertEqual(items[name]["earliest_journey"], 1)
             self.assertIn("希夫", items[name]["journey_note"])
         self.assertIn("葛温", items["阳光之枪"]["journey_note"])
+
+    def test_inventory_separates_storage_and_preserves_quantities_and_upgrades(self):
+        data = character_bytes()
+        for i, (kind, item, count, exists) in enumerate((
+            (0, 301004, 1, 1), (0, 301000, 1, 1), (0, 900000, 3, 1),
+            (0x40000000, 500, 2, 1), (0x40000000, 500, 4, 1), (0x40000000, 500, 10, 0),
+        )):
+            struct.pack_into("<IIiII", data, 0x378 + i * 28, kind, item, count, 0, exists)
+        struct.pack_into("<IIHB", data, 0xE490, 0x40000000 | 500, 0, 9, 1)
+        struct.pack_into("<IIHB", data, 0xE490 + 32, 0x20000000 | 100, 0, 1, 1)
+        inventory = _character(data, 0)["inventory"]
+        places = {place: {group["name"]: {row["name"]: row["quantity"] for row in group["items"]}
+                          for group in groups} for place, groups in inventory.items()}
+        self.assertEqual(places["pouch"], {"武器与盾牌": {"大剑": 1, "大剑 +4": 1}, "消耗品与道具": {"人性": 6}})
+        self.assertEqual(places["box"], {"戒指": {"哈维尔戒指": 1}, "消耗品与道具": {"人性": 9}})
+        self.assertIsNone(inventory_sections(b""))
+        self.assertNotIn("inventory", _character(data, 0, boss_only=True))
 
     def test_common_and_area_flags(self):
         data = bytearray(0x60000)

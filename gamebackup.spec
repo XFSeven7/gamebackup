@@ -17,7 +17,7 @@ hidden += ["pystray._win32", "pystray._util.win32"]
 datas += [(str(root / "ui"), "ui")]
 support_root = root / "src" / "bundled_support"
 datas += [(str(path), str(path.parent.relative_to(support_root.parent)))
-          for path in support_root.rglob("*") if path.suffix in (".py", ".json")]
+          for path in support_root.rglob("*") if path.suffix in (".py", ".json") or path.name.endswith(".LICENSE.txt")]
 datas += [(str(root / "scripts" / "install-update.ps1"), "scripts")]
 
 a = Analysis(
