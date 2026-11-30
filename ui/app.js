@@ -506,7 +506,7 @@ function renderAchievements(achievements) {
 }
 
 function renderAchievementRow({name, description, target, value, unlocked, unlocked_at}) {
-  const status = unlocked ? "已解锁" : value === null ? "无进度记录" :
+  const status = unlocked ? "已解锁" : unlocked === null ? "状态未读取" : value === null ? "无进度记录" :
     target === 1 ? "未解锁" : `${value}/${target}`;
   const bar = value === null
     ? '<span class="achievement-track" aria-hidden="true"></span>'
@@ -568,7 +568,7 @@ function renderAchievementCollections(collections = []) {
   });
   categories.push(...summaryAchievements.filter((entry) => !matched.has(entry))
     .map((entry) => ({id: entry.id, name: entry.name, unlocked: entry.unlocked,
-      steam: entry, badge: entry.unlocked ? "已完成" : ""})));
+      steam: entry, badge: entry.unlocked ? "已完成" : entry.unlocked === null ? "未读取" : ""})));
   const visible = categories.filter(({unlocked}) =>
     filter === "all" || unlocked === (filter === "complete"));
   $("achievementNavigationEmpty").hidden = visible.length > 0;
