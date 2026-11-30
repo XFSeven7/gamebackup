@@ -459,13 +459,16 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
   const achievements = Boolean(graph.current_id &&
     ((graph.achievement_progress_supported ?? legacy) || supportText(tabs, "achievements", "")));
   const exploration = graph.current_id && supportText(tabs, "exploration", "");
-  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration;
+  const quests = graph.current_id && supportText(tabs, "quests", "");
+  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests;
   $("btnBossProgress").hidden = $("tabBossProgress").hidden = !boss;
   $("tabExploration").hidden = !exploration;
+  $("tabNpcQuests").hidden = !quests;
   $("tabAchievements").hidden = !achievements;
   $("tabSaveOverview").textContent = supportText(tabs, "overview", "概览");
   $("btnBossProgress").textContent = $("tabBossProgress").textContent = supportText(tabs, "boss", "Boss 进度");
   if (exploration) $("tabExploration").textContent = exploration;
+  if (quests) $("tabNpcQuests").textContent = quests;
   $("tabAchievements").textContent = supportText(tabs, "achievements", "成就");
   $("saveSummary").setAttribute("aria-label", supportText(layout?.labels, "heading", "游戏进度"));
   activateSaveTab(saveTabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.id || "tabSaveOverview");
@@ -627,6 +630,26 @@ function renderExploration(areas) {
   });
 }
 
+function renderNpcQuests(quests) {
+  $("npcQuestStatus").textContent = quests?.length
+    ? `本周目 · 已确认 ${quests.filter(({status}) => status).length}/${quests.length} 位 NPC 的状态`
+    : "这份存档没有可读取的 NPC 支线进度。";
+  $("npcQuestRetry").hidden = true;
+  $("npcQuestLayout").hidden = !quests?.length;
+  if (!quests?.length) return;
+
+  const details = $("npcQuestDetails");
+  const entries = quests.map((quest) => ({...quest, badge: quest.status ? "" : "未确认"}));
+  renderCollectionNavigation($("npcQuestList"), entries, details.id, ({name, status, location}) => {
+    details.innerHTML = `<h2 id="npcQuestHeading">${escapeHtml(name)}</h2>
+      <dl class="save-summary-facts">
+        <div><dt>支线状态</dt><dd>${escapeHtml(status || "未确认")}</dd></div>
+        ${location ? `<div><dt>相关区域</dt><dd>${escapeHtml(location)}</dd></div>` : ""}
+      </dl>
+      ${status ? "" : '<p class="save-summary-meta">这份存档没有可以确认该 NPC 阶段的记录。</p>'}`;
+  });
+}
+
 function renderCollectionNavigation(list, entries, controls, onSelect) {
   const selected = list.querySelector('[aria-pressed="true"]')?.dataset.key;
   const buttons = entries.map(({id, name, value, target, badge}) => {
@@ -710,6 +733,9 @@ function showSaveSummaryMessage(message, retry = false) {
   $("explorationStatus").textContent = message;
   $("explorationRetry").hidden = !retry;
   $("explorationLayout").hidden = true;
+  $("npcQuestStatus").textContent = message;
+  $("npcQuestRetry").hidden = !retry;
+  $("npcQuestLayout").hidden = true;
   $("achievementStatus").textContent = message;
   summaryAchievements = [];
   renderAchievementCollections();
@@ -733,6 +759,7 @@ function formatSummaryValue(value) {
 function renderSaveSlot(slot) {
   renderAchievementCollections(slot.achievement_collections);
   renderExploration(slot.exploration_collections);
+  renderNpcQuests(slot.npc_quests);
   $("achievementContext").textContent = slot.achievement_context || "";
   $("achievementContext").hidden = !slot.achievement_context;
   const label = (key, fallback) => escapeHtml(supportText(summaryLayout?.labels, key, fallback));
@@ -1658,7 +1685,8 @@ $("btnBossProgress").onclick = async () => {
   activateSaveTab("tabBossProgress");
   $("tabBossProgress").focus();
 };
-$("saveSummaryRetry").onclick = $("bossProgressRetry").onclick = $("explorationRetry").onclick = $("achievementRetry").onclick = () => {
+$("saveSummaryRetry").onclick = $("bossProgressRetry").onclick = $("explorationRetry").onclick =
+  $("npcQuestRetry").onclick = $("achievementRetry").onclick = () => {
   if (!graphData) return;
   summaryKey = "";
   loadSaveSummary(graphData);

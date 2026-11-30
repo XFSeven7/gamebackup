@@ -73,6 +73,7 @@
             <button type="button" id="tabSaveOverview" role="tab" aria-selected="true" aria-controls="saveSummaryOverview">概览</button>
             <button type="button" id="tabBossProgress" role="tab" aria-selected="false" aria-controls="bossProgress" tabindex="-1">Boss 进度</button>
             <button type="button" id="tabExploration" role="tab" aria-selected="false" aria-controls="exploration" tabindex="-1" hidden>探索收集</button>
+            <button type="button" id="tabNpcQuests" role="tab" aria-selected="false" aria-controls="npcQuests" tabindex="-1" hidden>NPC 支线</button>
             <button type="button" id="tabAchievements" role="tab" aria-selected="false" aria-controls="achievements" tabindex="-1">成就</button>
           </div>
           <label id="saveSummarySlotLabel" hidden>
@@ -95,6 +96,14 @@
             <div id="explorationLayout" class="collection-split" hidden>
               <ul id="explorationAreas" class="collection-navigation" aria-label="探索区域"></ul>
               <section id="explorationItems" class="collection-pane" aria-labelledby="explorationAreaHeading"></section>
+            </div>
+          </div>
+          <div id="npcQuests" class="save-summary-content" role="tabpanel" aria-labelledby="tabNpcQuests" tabindex="0" hidden>
+            <p id="npcQuestStatus" class="save-summary-meta" role="status"></p>
+            <button type="button" id="npcQuestRetry" hidden>重新读取</button>
+            <div id="npcQuestLayout" class="collection-split" hidden>
+              <ul id="npcQuestList" class="collection-navigation" aria-label="NPC 列表"></ul>
+              <section id="npcQuestDetails" class="collection-pane" aria-labelledby="npcQuestHeading"></section>
             </div>
           </div>
           <div id="achievements" class="save-summary-content" role="tabpanel" aria-labelledby="tabAchievements" tabindex="0" hidden>

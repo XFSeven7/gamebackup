@@ -9,6 +9,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from .collections import collection_progress
+from .quests import quest_progress
 
 # Character offsets and the area-specific flag words:
 # https://github.com/darthdemono/sl2-analyzer/blob/main/sl2/ds1.py
@@ -105,7 +106,7 @@ def _bosses(flags):
     ]
 
 
-def _pickup_flag(flags, flag_id):
+def _event_flag(flags, flag_id):
     # Flag ID layout from DSAP, as documented in Ds1ItemTracker's GameFlagService.
     group, remainder = divmod(flag_id, 10_000_000)
     area, remainder = divmod(remainder, 10_000)
@@ -119,7 +120,7 @@ def _exploration(flags):
     for area in _EXPLORATION_AREAS:
         items = []
         for name, flag_id, *achievement in area["items"]:
-            item = {"name": name, "owned": _pickup_flag(flags, flag_id)}
+            item = {"name": name, "owned": _event_flag(flags, flag_id)}
             if achievement:
                 item["achievement"] = achievement[0]
             items.append(item)
@@ -172,6 +173,7 @@ def _character(data, index):
             "play_time": f"{hours}:{minutes:02d}:{secs:02d}", "facts": facts,
             "boss_progress": _bosses(flags) if flags is not None else None,
             "exploration_collections": _exploration(flags) if flags is not None else None,
+            "npc_quests": quest_progress(lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None,
             "achievement_collections": collection_progress(data)}
 
 

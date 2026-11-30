@@ -88,6 +88,24 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                     for item in area["items"]:
                         self.assertNotRegex(item["name"], r"[A-Za-z]")
 
+    def test_npc_quests_follow_the_character_flags(self):
+        data = character_bytes()
+        self.assertIsNone(_character(data, 0)["npc_quests"])
+        for offset in (0x1F1AC, 0x1F2D8):
+            with self.subTest(offset=hex(offset)):
+                data = character_bytes()
+                struct.pack_into("<4I", data, offset, 12, 0xFFFFFFFF, 1012962, 2048)
+                base = offset + 17
+                struct.pack_into("<I", data, base + 140, 0x8000)  # Griggs is a merchant (1112)
+                struct.pack_into("<I", data, base + 164, 0x20000000)  # Quelana has not appeared (1290)
+                struct.pack_into("<I", data, base + 204, 0x8000)  # Patches has pushed the player (1624)
+                rows = {row["name"]: row for row in _character(data, 0)["npc_quests"]}
+                self.assertEqual(rows["彼海姆的格里格斯"]["location"], "传火祭祀场")
+                self.assertEqual(rows["克拉娜"]["status"], "尚未出现")
+                self.assertEqual(rows["帕奇"]["status"], "已把玩家推下坑")
+                self.assertIsNone(rows["索拉尔"]["status"])
+                self.assertIsNone(rows["索拉尔"]["location"])
+
     def test_collection_counts_inventory_storage_and_upgraded_variants(self):
         data = bytearray(0x60000)
         struct.pack_into("<IIIII", data, 0x378, 0, 209003, 1, 0, 1)
