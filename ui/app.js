@@ -684,7 +684,7 @@ function renderNpcQuests(slot) {
     ...quest,
     badge: quest.supported === false ? "暂不支持" : quest.status ? "" : "未确认",
   }));
-  renderCollectionNavigation(list, entries, details.id, ({name, status, location, badge}) => {
+  renderCollectionNavigation(list, entries, details.id, ({name, status, location, badge, dialogue}) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
     const route = routes.find(({names}) => names.includes(name));
@@ -692,6 +692,9 @@ function renderNpcQuests(slot) {
       <dl class="save-summary-facts">
         <div><dt>存档状态</dt><dd>${escapeHtml(status || badge)}</dd></div>
         ${location ? `<div><dt>相关区域</dt><dd>${escapeHtml(location)}</dd></div>` : ""}
+        ${dialogue === undefined ? "" : `<div><dt>对话记录</dt>
+          <dd>${dialogue ? "已确认对话" : dialogue === null ? "暂不支持判断" : "没有可确认的记录"}
+            ${dialogue ? `<small class="npc-dialogue-evidence">${escapeHtml(dialogue)}</small>` : ""}</dd></div>`}
       </dl>
       ${status ? "" : `<p class="save-summary-meta">${note}</p>`}
       ${route ? `<h3>${escapeHtml(route.goal)}</h3>

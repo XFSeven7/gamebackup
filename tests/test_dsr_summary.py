@@ -121,6 +121,21 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertIsNone(rows["索拉尔"]["status"])
                 self.assertIsNone(rows["索拉尔"]["location"])
 
+    def test_npc_dialogue_requires_evidence_separate_from_quest_stage(self):
+        data = character_bytes()
+        offset = 0x1F1AC
+        struct.pack_into("<4I", data, offset, 12, 0xFFFFFFFF, 1012962, 2048)
+        base = offset + 17
+        struct.pack_into("<I", data, base + 196, 0x00000020)  # Lautrec's initial cell stage (1570)
+        rows = {row["name"]: row for row in _character(data, 0)["npc_quests"]}
+        self.assertEqual(rows["卡利姆的罗特雷克"]["status"], "仍在牢房")
+        self.assertEqual(rows["卡利姆的罗特雷克"]["dialogue"], "")
+        self.assertIsNone(rows["黑铁的塔尔卡斯"]["dialogue"])
+
+        struct.pack_into("<I", data, base + 5192, 1)  # Lautrec's conversation reward (11020607)
+        rows = {row["name"]: row for row in _character(data, 0)["npc_quests"]}
+        self.assertEqual(rows["卡利姆的罗特雷克"]["dialogue"], "在传火祭祀场交谈并获赠太阳徽章")
+
     def test_npc_route_checks_preserve_irreversible_choices(self):
         from bundled_support.dark_souls.quest_routes import quest_routes
 

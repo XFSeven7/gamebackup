@@ -285,6 +285,58 @@ _ROSTER_ONLY = (
 )
 
 
+# Dialogue choices and NPC-exclusive rewards. Initial stages, appearance,
+# kills and rewards that can carry over from inventory do not prove a chat.
+# https://github.com/LukeLavan/dark-souls-refactored/blob/main/events/constants/FLAGS.py
+_DIALOGUE_MARKERS = {
+    "索拉尔": (
+        (11410595, "在废都伊札里斯与救下的索拉尔交谈"),
+        (11010591, "在城外不死镇接受索拉尔的白标记蜡石"),
+    ),
+    "洋葱骑士杰克麦雅": (
+        (11410593, "在废都伊札里斯战后与杰克麦雅交谈"),
+        (11400590, "在病村交谈并给了他苔藓"),
+        (11020592, "在传火祭祀场与杰克麦雅交谈"),
+        (11510590, "在亚诺尔隆德交谈并获得戒指"),
+        (11500592, "在塞恩古城聊过滚石机关"),
+        (11500591, "在塞恩古城门外完成首次对话"),
+    ),
+    "亚斯特拉的上级骑士奥斯卡": ((11810591, "在北方不死院交谈并获得巡礼者大钥匙"),),
+    "索尔隆德的佩特鲁斯": ((11020599, "在传火祭祀场交谈并获赠铜币"),),
+    "索尔隆德的圣女蕾亚": ((11310590, "在巨人墓地交谈并获赠奇迹"),),
+    "卡塔利纳的吉克琳德": (
+        (11320590, "在灰烬湖交谈并获赠楔形石原盘"),
+        (11020606, "在传火祭祀场听她说找到父亲"),
+        (11020605, "在传火祭祀场进行过首次对话"),
+        (11700593, "在公爵书库救出她后进行了对话"),
+    ),
+    "卡利姆的罗特雷克": ((11020607, "在传火祭祀场交谈并获赠太阳徽章"),),
+    "大沼咒术师劳伦迪斯": ((11020602, "在传火祭祀场交谈并接过咒术之火"),),
+    "疗伤圣手英果德": ((11600592, "在小隆德遗迹交谈并取得封印钥匙"),),
+    "乌拉席露的幽暗": (
+        (11200590, "救出幽暗后接受了她的提议"),
+        (11200591, "救出幽暗后拒绝了她的提议"),
+    ),
+    "背蛋者恩吉": (
+        (11400592, "在克拉格的住处交谈并接过咒术之火"),
+        (11400593, "在克拉格的住处回答了恩吉的问题"),
+    ),
+    "克拉娜": ((11400594, "击败混沌的温床后交谈并获赠咒术"),),
+    "帕奇": (
+        (11310594, "在巨人墓地回答了帕奇的道歉"),
+        (11300591, "在地下墓地回答了帕奇的问题"),
+    ),
+    "白猫雅薇娜": ((71200035, "在黑森林庭院回答了雅薇娜的第一个问题"),),
+    "阳光公主葛维艾薇雅": ((11510592, "在亚诺尔隆德交谈并取得王器"),),
+    "灵庙看守者伊丽莎白": ((11210594, "击败马努斯后交谈并获赠蘑菇"),),
+    "鹰眼戈夫": (
+        (11210593, "击败黑龙后交谈并获赠戈夫的大弓"),
+        (11210592, "在塔楼请戈夫出手对付黑龙"),
+    ),
+    "王的先锋基亚蓝": ((11210590, "在纪念碑旁交谈并交出亚尔特留斯的灵魂"),),
+}
+
+
 def quest_progress(is_set):
     result = []
     for name, stages in _QUESTS:
@@ -293,6 +345,12 @@ def quest_progress(is_set):
              if is_set is not None and all(is_set(flag) for flag in flags)),
             (None, None),
         )
-        result.append({"name": name, "status": status, "location": location, "supported": True})
-    result.extend({"name": name, "status": None, "location": None, "supported": False} for name in _ROSTER_ONLY)
+        dialogue = None
+        if name in _DIALOGUE_MARKERS:
+            dialogue = next((label for flag, label in _DIALOGUE_MARKERS[name]
+                             if is_set is not None and is_set(flag)), "")
+        result.append({"name": name, "status": status, "location": location,
+                       "supported": True, "dialogue": dialogue})
+    result.extend({"name": name, "status": None, "location": None, "supported": False, "dialogue": None}
+                  for name in _ROSTER_ONLY)
     return result
