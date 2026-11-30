@@ -1,8 +1,10 @@
 """Summarize a Dark Souls Remastered backup without opening the live save."""
 
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from dulwich.errors import NotGitRepository
 from dulwich.objects import Blob, Commit, Tree
@@ -69,14 +71,21 @@ def _changes(slot, old):
         before = old["play_time"] if label == "游玩时长" else old["facts"].get(label)
         if before is not None and before != after:
             changes.append({"label": label, "before": before, "after": after})
-    journey = slot["facts"].get("当前周目")
-    if journey is not None and journey == old["facts"].get("当前周目"):
-        alive = {row["name"] for row in old["boss_progress"] or [] if not row["unlocked"]}
-        defeated = [row["name"] for row in slot["boss_progress"] or []
-                    if row["unlocked"] and row["name"] in alive]
-        if defeated:
-            changes.append({"label": "新击败 Boss", "before": "无", "after": "、".join(defeated)})
+    if defeated := _new_bosses(slot, old):
+        changes.append({"label": "新击败 Boss", "before": "无", "after": "、".join(defeated)})
     return changes
+
+
+def _new_bosses(slot, old):
+    journey = slot["facts"].get("当前周目")
+    if journey is None or journey != old["facts"].get("当前周目"):
+        return []
+    alive = {row["name"] for row in old["boss_progress"] or [] if not row["unlocked"]}
+    return [row["name"] for row in slot["boss_progress"] or [] if row["unlocked"] and row["name"] in alive]
+
+
+def _same_character(slot, old):
+    return old is not None and old["label"] == slot["label"] and old["seconds"] <= slot["seconds"]
 
 
 def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
@@ -101,10 +110,87 @@ def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
     result = []
     for slot in slots:
         old = previous.get(slot["index"])
-        if old and (old["label"] != slot["label"] or old["seconds"] > slot["seconds"]):
+        if not _same_character(slot, old):
             old = None
         result.append({**slot, "has_previous": old is not None, "changes": _changes(slot, old) if old else []})
     return {"slots": result, "achievements": steam_achievements(_steam_root(), account or _backup_account(repo))}
+
+
+def _index_path(repo, cache_version):
+    if cache_version is not None and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", cache_version):
+        raise ValueError("存档进度索引版本无效。")
+    return repo / ".git" / f"gamebackup-dsr-boss-v1-{cache_version or 'builtin'}.json"
+
+
+def load_index(repo, *, cache_version=None):
+    try:
+        entries = json.loads(_index_path(repo, cache_version).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(entries, dict):
+        return {}
+    return {blob: slots for blob, slots in entries.items() if isinstance(slots, list) and all(
+        isinstance(slot, dict) and type(slot.get("index")) is int and isinstance(slot.get("label"), str)
+        and type(slot.get("seconds")) is int and isinstance(slot.get("facts"), dict)
+        and isinstance(slot.get("boss_progress"), list) and all(
+            isinstance(boss, dict) and isinstance(boss.get("name"), str) and type(boss.get("unlocked")) is bool
+            for boss in slot["boss_progress"])
+        for slot in slots)}
+
+
+def save_index(repo, index, *, cache_version=None):
+    path = _index_path(repo, cache_version)
+    with TemporaryDirectory(prefix="boss-index-", dir=path.parent) as directory:
+        pending = Path(directory) / path.name
+        pending.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        pending.replace(path)
+
+
+def index_available(_tools_dir):
+    return True
+
+
+def annotate_nodes(repo, nodes, index):
+    entries = {}
+    with Repo(str(repo)) as history:
+        for node in nodes:
+            try:
+                blob, account = _entry(history, history[node["id"].encode("ascii")])
+                entries[node["id"]] = (blob.decode("ascii"), account)
+            except (KeyError, OSError, ValueError):
+                continue
+    needed = set()
+    for node in nodes:
+        child = entries.get(node["id"])
+        parent = entries.get(node["parents"][0]) if node["parents"] else None
+        if not child or not parent or child[0] == parent[0] or child[1] != parent[1]:
+            continue
+        needed.update((child[0], parent[0]))
+        previous = {slot["index"]: slot for slot in index.get(parent[0], [])}
+        names = {}
+        for slot in index.get(child[0], []):
+            old = previous.get(slot["index"])
+            if _same_character(slot, old):
+                names.update(dict.fromkeys(_new_bosses(slot, old)))
+        if names:
+            node["boss_milestone"] = {"names": list(names), "defeated": list(names)}
+    return needed - index.keys()
+
+
+def scan_index(repo, _tools_dir, missing, should_stop):
+    index = {}
+    with Repo(str(repo)) as history:
+        for blob_id in missing:
+            if should_stop():
+                break
+            try:
+                blob = history[blob_id.encode("ascii")]
+                if isinstance(blob, Blob):
+                    index[blob_id] = [slot for slot in read_save(blob.data, boss_only=True)
+                                      if slot["boss_progress"] is not None and "当前周目" in slot["facts"]]
+            except (KeyError, OSError, ValueError):
+                continue
+    return index
 
 
 def available(_tools_dir):

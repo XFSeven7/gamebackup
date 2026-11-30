@@ -130,7 +130,7 @@ def _exploration(flags):
     return areas
 
 
-def _character(data, index):
+def _character(data, index, *, boss_only=False):
     anchor = data.find(_ANCHOR, 419, 4096)
     while anchor != -1:
         level = struct.unpack_from("<H", data, anchor - 295)[0]
@@ -158,6 +158,10 @@ def _character(data, index):
             clears, ending = struct.unpack_from("<II", data, flags_start - _CYCLE_BEFORE_FLAGS)
             if clears != 0xFFFFFFFF and ending in (0, 1, 2):
                 facts["当前周目"] = clears + 1
+    slot = {"index": index, "label": f"存档槽 {index + 1} · {name}", "seconds": seconds, "facts": facts,
+            "boss_progress": _bosses(flags) if flags is not None else None}
+    if boss_only:
+        return slot
     facts.update({"持有灵魂": _u32(data, anchor - 291), "人性": data[anchor - 307],
                   "生命": _u32(data, anchor - 419), "精力": _u32(data, anchor - 391)})
     if job < len(_CLASSES):
@@ -171,16 +175,14 @@ def _character(data, index):
         facts["王器"] = "已取得" if _flag(flags, 24328, 0x20) else "未取得"
     facts.update(stats)
     is_event_set = (lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None
-    return {"index": index, "label": f"存档槽 {index + 1} · {name}", "seconds": seconds,
-            "play_time": f"{hours}:{minutes:02d}:{secs:02d}", "facts": facts,
-            "boss_progress": _bosses(flags) if flags is not None else None,
+    return {**slot, "play_time": f"{hours}:{minutes:02d}:{secs:02d}",
             "exploration_collections": _exploration(flags) if flags is not None else None,
             "npc_quests": quest_progress(is_event_set),
             "npc_quest_routes": quest_routes(is_event_set),
             "achievement_collections": collection_progress(data)}
 
 
-def read_save(raw: bytes) -> list[dict]:
+def read_save(raw: bytes, *, boss_only=False) -> list[dict]:
     if len(raw) < 0x2C0 or raw[:4] != b"BND4" or _u32(raw, 12) != 11:
         raise ValueError("无法识别《黑暗之魂：重制版》的 Steam 存档。")
     slots = []
@@ -201,7 +203,7 @@ def read_save(raw: bytes) -> list[dict]:
         payload = decryptor.update(block[32:]) + decryptor.finalize()
         if _u32(payload, 0) != 0x60000:
             raise ValueError("这份存档使用了无法识别的角色区块格式。")
-        if character := _character(payload[4:4 + 0x60000], index):
+        if character := _character(payload[4:4 + 0x60000], index, boss_only=boss_only):
             slots.append(character)
     if not slots:
         raise ValueError("该备份没有可读取的角色。")

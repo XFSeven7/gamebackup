@@ -1147,6 +1147,7 @@ const PROGRESS_LABEL_WIDTH = 350;
 
 function hasWideMilestone(node, branchLabels) {
   return node.event_phase === "after" || Boolean(node.progress_milestones?.length) ||
+    (node.boss_milestone && formatBossMilestone(node.boss_milestone, new Set()).length > 14) ||
     (node.event_phase === "before" && supportText(branchLabels, "before", "").length > 10);
 }
 

@@ -2,15 +2,18 @@ import sys
 import struct
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from bundled_support.dark_souls import _changes
+from bundled_support.dark_souls import _changes, annotate_nodes, load_index, save_index, scan_index
 from bundled_support.dark_souls.collections import collection_progress
 from bundled_support.dark_souls.save import _ANCHOR, _STATS, _bosses, _character, read_save
 from bundled_support.dark_souls.steam_stats import achievement_rows
 from game_support import GameSupportRegistry
+from store import commit_auto, filter_auto_nodes, graph, init_repo
 
 
 def character_bytes():
@@ -257,10 +260,50 @@ class DarkSoulsSummaryTests(unittest.TestCase):
     def test_detects_manually_added_account_directory(self):
         registry = GameSupportRegistry()
         item = SimpleNamespace(steam_app_id="", path="NBGI/DARK SOULS REMASTERED/308136944")
-        self.assertEqual(registry.for_item(item).id, "dark_souls")
+        support = registry.for_item(item)
+        self.assertEqual(support.id, "dark_souls")
+        self.assertTrue(support.has_index)
+        self.assertTrue(support.index_available(Path("unused")))
+        self.assertFalse(support.available(Path("unused")))
         item.path = "NBGI/DARK SOULS REMASTERED/not-an-account"
         self.assertIsNone(registry.for_item(item))
 
     def test_invalid_archive(self):
         with self.assertRaises(ValueError):
             read_save(b"BND4" + bytes(700))
+
+    def test_boss_branch_index_keeps_auto_victory_and_skips_new_journey(self):
+        def read_snapshot(data, *, boss_only):
+            self.assertTrue(boss_only)
+            character = character_bytes()
+            seconds, clears, defeated = data
+            offset = 0x1F1AC
+            struct.pack_into("<I", character, 8, seconds * 1000)
+            struct.pack_into("<4I", character, offset, 12, 0xFFFFFFFF, 1012962, 2048)
+            flags = offset + 17
+            struct.pack_into("<2I", character, flags - 0xC13, clears, 0)
+            if defeated:
+                struct.pack_into("<I", character, flags, 0x80000000 >> 16)
+                struct.pack_into("<I", character, flags + 3952, 0x04000000)
+            return [_character(character, 0, boss_only=True)]
+
+        with TemporaryDirectory() as directory:
+            repo = Path(directory)
+            init_repo(repo)
+            save = repo / "DRAKS0005.sl2"
+            ids = []
+            for snapshot in ((1, 0, 0), (2, 0, 1), (3, 1, 0), (4, 2, 1)):
+                save.write_bytes(bytes(snapshot))
+                ids.append(commit_auto(repo))
+            history = graph(repo, hide_auto=False, current_line="main")
+            missing = annotate_nodes(repo, history["nodes"], {})
+            self.assertEqual(len(missing), 4)
+            with patch("bundled_support.dark_souls.read_save", side_effect=read_snapshot):
+                index = scan_index(repo, repo / "tools", missing, lambda: False)
+            save_index(repo, index, cache_version="1.0.4")
+            self.assertFalse(annotate_nodes(repo, history["nodes"], load_index(repo, cache_version="1.0.4")))
+            marked = {node["id"]: node["boss_milestone"] for node in history["nodes"] if "boss_milestone" in node}
+            names = ["不死院恶魔", "牛头恶魔"]
+            self.assertEqual(marked, {ids[1]: {"names": names, "defeated": names}})
+            filtered = filter_auto_nodes(history, True)
+            self.assertEqual({node["id"] for node in filtered["nodes"]}, {ids[0], ids[1], ids[3]})
