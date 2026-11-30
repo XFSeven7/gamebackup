@@ -92,7 +92,8 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         data = character_bytes()
         roster = {row["name"]: row for row in _character(data, 0)["npc_quests"]}
         self.assertTrue(roster["索拉尔"]["supported"])
-        self.assertFalse(roster["巨人铁匠"]["supported"])
+        self.assertTrue(roster["巨人铁匠"]["supported"])
+        self.assertFalse(roster["黑铁的塔尔卡斯"]["supported"])
         for name in ("灵庙看守者伊丽莎白", "鹰眼戈夫", "黑铁的塔尔卡斯", "黄王杰雷麦亚"):
             self.assertIn(name, roster)
         self.assertTrue(all(row["status"] is None for row in roster.values()))
@@ -103,12 +104,20 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 base = offset + 17
                 struct.pack_into("<I", data, base + 140, 0x8000)  # Griggs is a merchant (1112)
                 struct.pack_into("<I", data, base + 164, 0x20000000)  # Quelana has not appeared (1290)
+                struct.pack_into("<I", data, base + 148, 0x00020000)  # Rhea rescued (1174)
+                struct.pack_into("<I", data, base + 192, 0x00000002)  # Sieglinde rescued (1542)
+                struct.pack_into("<I", data, base + 232, 0x00000002)  # Ciaran received the soul (1862)
                 struct.pack_into("<I", data, base + 204, 0x8000)  # Patches has pushed the player (1624)
+                struct.pack_into("<I", data, base + 2660, 0x00200000)  # Kirk defeated in the Depths (11000810)
                 rows = {row["name"]: row for row in _character(data, 0)["npc_quests"]}
                 self.assertEqual(rows.keys(), roster.keys())
                 self.assertEqual(rows["彼海姆的格里格斯"]["location"], "传火祭祀场")
                 self.assertEqual(rows["克拉娜"]["status"], "尚未出现")
                 self.assertEqual(rows["帕奇"]["status"], "已把玩家推下坑")
+                self.assertEqual(rows["索尔隆德的圣女蕾亚"]["status"], "已获救")
+                self.assertEqual(rows["卡塔利纳的吉克琳德"]["location"], "公爵书库")
+                self.assertEqual(rows["王的先锋基亚蓝"]["status"], "已收到亚尔特留斯的灵魂")
+                self.assertEqual(rows["刺针骑士寇克"]["status"], "已击败底层的入侵暗灵")
                 self.assertIsNone(rows["索拉尔"]["status"])
                 self.assertIsNone(rows["索拉尔"]["location"])
 
