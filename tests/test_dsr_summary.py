@@ -106,6 +106,9 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertEqual(areas["羊头恶魔"], "城外不死镇（下层）")
         self.assertEqual(areas["白龙希斯"], "结晶洞穴")
         self.assertEqual(areas["深渊之主马努斯"], "深渊洞穴（DLC）")
+        self.assertEqual({boss["name"] for boss in before if boss.get("achievement")}, {
+            "暗影太阳葛温德林", "半龙普莉希拉", "小隆德四王", "墓王尼特", "白龙希斯", "混沌的温床",
+        })
         struct.pack_into("<I", data, 0, 0x80000000 >> 16)
         struct.pack_into("<I", data, 3952, 0x04000000)
         after = _bosses(data)

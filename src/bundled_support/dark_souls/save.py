@@ -71,6 +71,14 @@ _BOSSES = {
 }
 
 
+# Steam achievements whose listed unlock condition is defeating the boss.
+# https://steamcommunity.com/achievements/570940
+_ACHIEVEMENT_BOSSES = frozenset({
+    "暗影太阳葛温德林", "半龙普莉希拉", "小隆德四王",
+    "墓王尼特", "白龙希斯", "混沌的温床",
+})
+
+
 def _u32(data, offset):
     return struct.unpack_from("<I", data, offset)[0]
 
@@ -90,7 +98,8 @@ def _world_flags(data, record):
 
 def _bosses(flags):
     return [
-        {"name": name, "group": group, "unlocked": _flag(flags, offset, mask)}
+        {"name": name, "group": group, "unlocked": _flag(flags, offset, mask),
+         "achievement": name in _ACHIEVEMENT_BOSSES}
         for group, bosses in _BOSSES.items() for name, offset, mask in bosses
     ]
 

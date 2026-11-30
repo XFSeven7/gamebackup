@@ -472,11 +472,11 @@ function renderBossProgress(bosses, unlockedCount) {
     : supportText(labels, "bossUnavailable", "这份存档没有可读取的 Boss 进度。");
   $("bossProgressRetry").hidden = true;
   $("bossProgressList").setAttribute("aria-label", `${$("tabBossProgress").textContent} · ${order}`);
-  $("bossProgressList").innerHTML = bosses.map(({name, display_name, unlocked, group, detail}, index) => `
+  $("bossProgressList").innerHTML = bosses.map(({name, display_name, unlocked, group, detail, achievement}, index) => `
     ${group && group !== bosses[index - 1]?.group
         ? `<li class="boss-timeline-group">${escapeHtml(group)}</li>` : ""}
     <li class="boss-timeline-event"${unlocked ? " data-unlocked" : ""}>
-      <strong>${escapeHtml(display_name || name)}</strong>
+      <strong>${escapeHtml(display_name || name)}${achievement ? "（成就）" : ""}</strong>
       <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}">${escapeHtml(detail || (unlocked ? complete : pending))}</span>
     </li>`).join("");
 }
