@@ -816,6 +816,7 @@ async function showNpcDialogue(name, url) {
   $("npcDialogueHeading").textContent = name;
   const request = ++npcDialogueRequest;
   triggers.replaceChildren();
+  lines.onscroll = null;
   lines.textContent = "正在读取台词…";
   lines.scrollTop = 0;
   panel.showModal();
@@ -825,10 +826,20 @@ async function showNpcDialogue(name, url) {
     lines.textContent = "本地还没有这份台词，请联网后重试。";
     return;
   }
+  let currentTrigger;
+  let jumpTop;
+  const selectTrigger = (button) => {
+    if (button === currentTrigger) return;
+    currentTrigger?.removeAttribute("aria-current");
+    currentTrigger = button;
+    button.setAttribute("aria-current", "location");
+    button.scrollIntoView({block: "nearest"});
+  };
   const jump = (row) => {
     lines.scrollTop += row.getBoundingClientRect().top - lines.getBoundingClientRect().top;
+    jumpTop = lines.scrollTop;
   };
-  const items = [];
+  const sections = [];
   let stage;
   let stageTrigger;
   lines.replaceChildren(...result.lines.map((line) => {
@@ -846,7 +857,10 @@ async function showNpcDialogue(name, url) {
       button.type = "button";
       button.textContent = line.text;
       button.setAttribute("aria-controls", lines.id);
-      button.onclick = () => jump(row);
+      button.onclick = () => {
+        selectTrigger(button);
+        jump(row);
+      };
       if (isStage) {
         button.classList.add("npc-dialogue-stage");
         const badge = document.createElement("small");
@@ -855,17 +869,28 @@ async function showNpcDialogue(name, url) {
         stageTrigger = button;
       }
       item.append(button);
-      items.push(item);
+      sections.push({row, button, item});
     }
     return row;
   }));
-  if (!items.length) {
+  if (!sections.length) {
     const notice = document.createElement("li");
     notice.textContent = "档案未标注触发条件";
-    items.push(notice);
+    triggers.append(notice);
+  } else {
+    triggers.replaceChildren(...sections.map(({item}) => item));
+    selectTrigger(stageTrigger || sections[0].button);
+    lines.onscroll = () => {
+      if (lines.scrollTop === jumpTop) return;
+      jumpTop = undefined;
+      const top = lines.getBoundingClientRect().top;
+      const scrollEnd = lines.scrollHeight - lines.clientHeight;
+      const section = scrollEnd > 0 && lines.scrollTop >= scrollEnd - 1
+        ? sections.at(-1)
+        : sections.findLast(({row}) => row.getBoundingClientRect().top <= top + 1) || sections[0];
+      selectTrigger(section.button);
+    };
   }
-  triggers.replaceChildren(...items);
-  stageTrigger?.scrollIntoView({block: "nearest"});
   if (stage) jump(stage);
 }
 
@@ -1870,6 +1895,12 @@ $("btnScanSteam").onclick = scanSteamGames;
 $("btnSettings").onclick = openSettings;
 $("npcPortraitPanel").onclick = (event) => {
   if (event.target !== $("npcPortraitImage")) event.currentTarget.close();
+};
+$("npcDialoguePanel").onclick = (event) => {
+  const panel = event.currentTarget;
+  if (event.target !== panel) return;
+  const {left, right, top, bottom} = panel.getBoundingClientRect();
+  if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) panel.close();
 };
 $("settingsCheckUpdate").onclick = () => showAvailableUpdate(true);
 $("settingsClose").onclick = () => $("settingsPanel").close();
