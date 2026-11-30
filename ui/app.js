@@ -133,23 +133,51 @@ async function showAvailableUpdate(manual = false) {
   const check = $("settingsCheckUpdate");
   if (check.disabled) return;
   const feedback = $("settingsUpdateStatus");
+  const supportFeedback = $("settingsSupportUpdateStatus");
   check.disabled = true;
   updatePromptPending = false;
   feedback.hidden = false;
-  feedback.textContent = "正在检查更新…";
+  feedback.textContent = "正在检查应用更新…";
+  if (manual) {
+    supportFeedback.hidden = false;
+    supportFeedback.textContent = "正在检查插件更新…";
+  }
   let message = "";
   try {
-    const result = await api().check_update();
-    if (result.error) {
+    const [appCheck, supportCheck] = await Promise.allSettled([
+      api().check_update(),
+      manual ? api().check_support_update() : null,
+    ]);
+    let supportMessage = "";
+    if (manual) {
+      const plugins = supportCheck.value;
+      if (!plugins || plugins.error) {
+        supportMessage = plugins?.error || "暂时无法检查插件更新，请稍后重试。";
+      } else {
+        const updated = plugins.updated.map(({name, version}) => `${name} v${version}`);
+        supportMessage = updated.length ? `插件已更新并启用 ${updated.join("、")}` : "没有可安装的插件更新。";
+        if (plugins.failed.length) {
+          const failed = `${plugins.failed.length} 个插件更新未能启用。`;
+          supportMessage = updated.length ? `${supportMessage}。 ${failed}` : failed;
+        }
+        if (updated.length) refreshGameSupport();
+      }
+      supportFeedback.textContent = supportMessage;
+    }
+    const result = appCheck.value;
+    if (!result) {
+      message = "暂时无法检查应用更新，请稍后重试。";
+    } else if (result.error) {
       message = result.error;
     } else if (result.release) {
       if (manual && $("settingsPanel").open) $("settingsPanel").close();
-      showUpdatePrompt(result.release, result.ready);
+      showUpdatePrompt(result.release, result.ready, supportMessage);
     } else {
-      message = `当前版本 ${result.current}，没有可安装的新版本。`;
+      message = `当前应用版本 ${result.current}，没有可安装的应用更新。`;
     }
   } catch {
     message = "暂时无法检查更新，请稍后重试。";
+    if (manual) supportFeedback.textContent = "暂时无法检查插件更新，请稍后重试。";
   } finally {
     check.disabled = false;
     feedback.textContent = manual ? message : "";
@@ -157,7 +185,7 @@ async function showAvailableUpdate(manual = false) {
   }
 }
 
-function showUpdatePrompt(release, ready) {
+function showUpdatePrompt(release, ready, supportMessage) {
   const panel = $("updatePanel");
   const update = $("updateNow");
   const later = $("updateLater");
@@ -166,6 +194,8 @@ function showUpdatePrompt(release, ready) {
   const progress = $("updateProgress");
   const bytes = $("updateBytes");
   $("updateVersion").textContent = `发现新版本 ${release.version}`;
+  $("updateSupportStatus").textContent = supportMessage;
+  $("updateSupportStatus").hidden = !supportMessage;
   $("updateNotesBody").textContent = release.notes?.trim() || "此版本没有填写更新说明。";
   progress.max = release.size;
   status.hidden = download.hidden = true;

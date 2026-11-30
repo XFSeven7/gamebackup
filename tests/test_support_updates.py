@@ -40,7 +40,7 @@ class SupportUpdatesTest(unittest.TestCase):
         downloads = {row["url"]: archive for row, archive in assets}
         downloads[MANIFEST_URL] = json.dumps({"schema": 1, "packs": [row for row, _ in assets]}).encode()
         with patch("support_updates._download", side_effect=lambda url, *_: downloads[url]) as download:
-            installed = check_support_updates(root, active, api, self.public_key, validate)
+            installed, _ = check_support_updates(root, active, api, self.public_key, validate)
             urls = [call.args[0] for call in download.call_args_list]
         return installed, urls
 
@@ -92,6 +92,17 @@ class SupportUpdatesTest(unittest.TestCase):
             self.assertEqual(installed, [root / "onimusha" / "1.1.0"])
             self.assertEqual(urls, [MANIFEST_URL, invalid[0]["url"], reject[0]["url"], compatible[0]["url"]])
             self.assertEqual(list((root / "onimusha").iterdir()), installed)
+
+    def test_reports_a_failed_pack_alongside_a_successful_install(self):
+        good, data = self.asset("2.0.0")
+        unavailable, _ = self.asset("1.1.0", pack_id="mortal_shell")
+        manifest = json.dumps({"schema": 1, "packs": [good, unavailable]}).encode()
+        with tempfile.TemporaryDirectory() as temp, patch(
+            "support_updates._download", side_effect=[manifest, data, OSError()],
+        ):
+            root = Path(temp)
+            self.assertEqual(check_support_updates(root, {}, 1, self.public_key, lambda *_: None),
+                             ([root / "onimusha" / "2.0.0"], ["mortal_shell"]))
 
     def test_does_not_fetch_downgrade_or_unofficial_asset(self):
         with tempfile.TemporaryDirectory() as temp:

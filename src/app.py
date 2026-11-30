@@ -62,6 +62,7 @@ class Api:
         self._quit_app = quit_app
         self._exiting = exiting if exiting is not None else threading.Event()
         self._update_lock = threading.Lock()
+        self._support_update_lock = threading.Lock()
         self._release = None
         self._update_work = None
         self._update_status = {"phase": "idle", "received": 0}
@@ -163,6 +164,21 @@ class Api:
 
     def game_support(self) -> list[dict]:
         return self._scheduler.support.describe()
+
+    def check_support_update(self) -> dict:
+        scheduler = self._scheduler
+        with self._support_update_lock:
+            if self._exiting.is_set():
+                return {"updated": [], "failed": []}
+            try:
+                packs, failed = scheduler.support.stage_updates()
+                with scheduler.data_lock:
+                    if not self._exiting.is_set() and scheduler.support.activate(packs):
+                        scheduler.generation += 1
+                        return {"updated": [pack.info() for pack in packs], "failed": failed}
+            except (OSError, ValueError):
+                return {"error": "暂时无法检查插件更新，请稍后重试。"}
+            return {"updated": [], "failed": failed}
 
     @_data_operation
     def move_backup_location(self, path: str) -> dict:
@@ -539,15 +555,9 @@ def main() -> None:
         _run_app()
 
 
-def _refresh_game_support(scheduler: Scheduler, exiting: threading.Event) -> None:
+def _refresh_game_support(api: Api, exiting: threading.Event) -> None:
     while not exiting.is_set():
-        try:
-            updates = scheduler.support.stage_updates()
-            with scheduler.data_lock:
-                if not exiting.is_set() and scheduler.support.activate(updates):
-                    scheduler.generation += 1
-        except OSError:
-            pass
+        api.check_support_update()
         exiting.wait(6 * 60 * 60)
 
 
@@ -557,7 +567,6 @@ def _run_app() -> None:
     scheduler = Scheduler(ROOT, support=GameSupportRegistry(support_dir))
     exiting = threading.Event()
     scheduler.start()
-    threading.Thread(target=_refresh_game_support, args=(scheduler, exiting), daemon=True).start()
 
     def quit_app(_icon=None, _item=None):
         if not exiting.is_set():
@@ -565,6 +574,7 @@ def _run_app() -> None:
             window.destroy()
 
     api = Api(scheduler, quit_app, exiting)
+    threading.Thread(target=_refresh_game_support, args=(api, exiting), daemon=True).start()
     window = webview.create_window(APP_TITLE, str(UI), js_api=api, width=1100, height=720)
 
     def on_window_closing(sender, event):

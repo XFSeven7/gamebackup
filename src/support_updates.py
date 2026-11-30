@@ -262,18 +262,18 @@ def _install(pack_root: Path, row: dict, key: Ed25519PublicKey, validate) -> Pat
 
 def check_support_updates(
     pack_root: Path, versions: dict[str, str], api_version: int, public_key: bytes, validate,
-) -> list[Path]:
+) -> tuple[list[Path], list[str]]:
     """Try the newest compatible update for each game, keeping older packages usable."""
     try:
         key = Ed25519PublicKey.from_public_bytes(public_key)
         data = json.loads(_download(MANIFEST_URL, _MANIFEST_LIMIT, lambda url: url == MANIFEST_URL))
-    except (OSError, ValueError, HTTPException):
-        return []
+    except (OSError, ValueError, HTTPException) as error:
+        raise ValueError("Unable to fetch the game support manifest") from error
     if not isinstance(data, dict) or type(data.get("schema")) is not int or data["schema"] != 1:
-        return []
+        raise ValueError("Invalid game support manifest schema")
     rows = data.get("packs")
     if not isinstance(rows, list):
-        return []
+        raise ValueError("Invalid game support pack list")
     candidates = defaultdict(list)
     for entry in rows:
         row = _descriptor(entry)
@@ -285,7 +285,8 @@ def check_support_updates(
             candidates[row["id"]].append((version, row))
 
     installed = []
-    for rows in candidates.values():
+    failed = []
+    for pack_id, rows in candidates.items():
         for _, row in sorted(rows, key=lambda pair: pair[0], reverse=True):
             try:
                 target = _install(pack_root, row, key, validate)
@@ -295,4 +296,6 @@ def check_support_updates(
             if target is not None:
                 installed.append(target)
                 break
-    return installed
+        else:
+            failed.append(pack_id)
+    return installed, failed

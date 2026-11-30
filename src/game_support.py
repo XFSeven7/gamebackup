@@ -211,14 +211,21 @@ class GameSupportRegistry:
     def describe(self) -> list[dict]:
         return [pack.info() for pack in self._packs.values()]
 
-    def stage_updates(self) -> list[GameSupport]:
+    def stage_updates(self) -> tuple[list[GameSupport], list[str]]:
         if self.install_root is None:
-            return []
-        found = check_support_updates(
+            return [], []
+        found, failed = check_support_updates(
             self.install_root, {pack.id: pack.version for pack in self._packs.values()},
             SUPPORT_API, self.public_key, lambda path, receipt: _read_pack(path, receipt, probe=True),
         )
-        return [pack for folder in found if (pack := self._load_installed(folder)) is not None]
+        staged = []
+        for folder in found:
+            pack = self._load_installed(folder)
+            if pack is None:
+                failed.append(folder.parent.name)
+            else:
+                staged.append(pack)
+        return staged, failed
 
     def activate(self, packs) -> bool:
         updated = self._packs.copy()

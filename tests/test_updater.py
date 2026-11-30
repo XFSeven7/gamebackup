@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import threading
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -39,6 +41,23 @@ def package(extra=None):
 
 
 class UpdaterTest(unittest.TestCase):
+    def test_support_check_activates_updates_and_reports_the_result(self):
+        pack = SimpleNamespace(info=lambda: {"name": "黑暗之魂", "version": "2.0.0"})
+        support = SimpleNamespace(stage_updates=lambda: ([pack], ["another_game"]),
+                                  activate=lambda packs: packs == [pack])
+        scheduler = SimpleNamespace(support=support, data_lock=threading.RLock(), generation=0)
+        result = Api(scheduler).check_support_update()
+
+        self.assertEqual(scheduler.generation, 1)
+        self.assertEqual(result["updated"], [{"name": "黑暗之魂", "version": "2.0.0"}])
+        self.assertEqual(result["failed"], ["another_game"])
+
+    def test_support_check_reports_a_feed_error_without_activating(self):
+        scheduler = SimpleNamespace(generation=0, support=SimpleNamespace())
+        with patch.object(scheduler.support, "stage_updates", side_effect=ValueError, create=True):
+            self.assertIn("error", Api(scheduler).check_support_update())
+        self.assertEqual(scheduler.generation, 0)
+
     def test_running_app_can_recheck_and_distinguish_network_failure(self):
         api = Api(None, quit_app=lambda: None)
         release = Release("v9.0.0", "notes", "https://github.com/test", 123, "a" * 64)

@@ -159,8 +159,9 @@
   <dialog id="settingsPanel" class="app-dialog" aria-labelledby="settingsHeading">
     <h2 id="settingsHeading">设置</h2>
     <section class="settings-section" aria-labelledby="softwareUpdateHeading">
-      <h3 id="softwareUpdateHeading">软件更新</h3>
+      <h3 id="softwareUpdateHeading">应用与插件更新</h3>
       <p id="settingsUpdateStatus" class="settings-muted" role="status" hidden></p>
+      <p id="settingsSupportUpdateStatus" class="settings-muted" role="status" hidden></p>
       <button type="button" id="settingsCheckUpdate">检查更新</button>
     </section>
     <section class="settings-section" aria-labelledby="backupLocationHeading">
@@ -180,6 +181,7 @@
   </dialog>
   <dialog id="updatePanel" class="app-dialog" aria-labelledby="updateVersion">
     <h2 id="updateVersion"></h2>
+    <p id="updateSupportStatus" class="settings-muted" hidden></p>
     <details id="updateNotes" open>
       <summary>本次更新</summary>
       <pre id="updateNotesBody"></pre>
