@@ -1868,6 +1868,9 @@ $("btnAdd").onclick = () => addFolder();
 $("btnAddBig").onclick = () => addFolder();
 $("btnScanSteam").onclick = scanSteamGames;
 $("btnSettings").onclick = openSettings;
+$("npcPortraitPanel").onclick = (event) => {
+  if (event.target !== $("npcPortraitImage")) event.currentTarget.close();
+};
 $("settingsCheckUpdate").onclick = () => showAvailableUpdate(true);
 $("settingsClose").onclick = () => $("settingsPanel").close();
 $("settingsPanel").addEventListener("close", presentUpdatePrompt);
