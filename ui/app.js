@@ -471,6 +471,13 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
   activateSaveTab(saveTabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.id || "tabSaveOverview");
 }
 
+function achievementStar(label) {
+  const title = escapeHtml(label);
+  return `<span class="achievement-star" role="img" aria-label="成就：${title}" title="${title}">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 1 2.12 4.31 4.76.69-3.44 3.35.81 4.74L8 11.85l-4.25 2.24.81-4.74L1.12 6l4.76-.69z"/></svg>
+  </span>`;
+}
+
 function renderBossProgress(bosses, unlockedCount) {
   const labels = summaryLayout?.labels;
   const order = supportText(labels, "bossOrder", "剧情顺序");
@@ -485,7 +492,7 @@ function renderBossProgress(bosses, unlockedCount) {
     ${group && group !== bosses[index - 1]?.group
         ? `<li class="boss-timeline-group">${escapeHtml(group)}</li>` : ""}
     <li class="boss-timeline-event"${unlocked ? " data-unlocked" : ""}>
-      <strong>${escapeHtml(display_name || name)}${achievement ? "（成就）" : ""}</strong>
+      <strong>${escapeHtml(display_name || name)}${achievement ? achievementStar(`击败${display_name || name}`) : ""}</strong>
       <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}">${escapeHtml(detail || (unlocked ? complete : pending))}</span>
     </li>`).join("");
 }
@@ -661,10 +668,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
       <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
       <tbody>${items.map((item) => `
         <tr data-ownership="${item.owned ? "owned" : "missing"}">
-          <td>${escapeHtml(item.name)}${item.achievement ? `
-            <span class="pickup-achievement" role="img" aria-label="成就：${escapeHtml(item.achievement)}" title="${escapeHtml(item.achievement)}">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 1 2.12 4.31 4.76.69-3.44 3.35.81 4.74L8 11.85l-4.25 2.24.81-4.74L1.12 6l4.76-.69z"/></svg>
-            </span>` : ""}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
+          <td>${escapeHtml(item.name)}${item.achievement ? achievementStar(item.achievement) : ""}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
           ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
           <td>${item.owned ? owned : missing}</td>
         </tr>`).join("")}</tbody>

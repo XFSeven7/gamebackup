@@ -318,11 +318,11 @@ li.line.current { font-weight: 700; color: var(--current); }
 .collection-items td:not(:first-child) { color: var(--muted); font-size: 12px; }
 .collection-items tr[data-ownership="owned"] td:last-child { color: var(--milestone-mark); }
 .collection-items small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
-.pickup-achievement {
+.achievement-star {
   display: inline-block; width: 14px; height: 14px; margin-inline-start: 4px;
   color: var(--current); vertical-align: -2px;
 }
-.pickup-achievement svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.achievement-star svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .collection-empty { margin: 5px 0; }
 #achievementFilters { margin: 0 0 8px; }
 .achievement-filters:not([hidden]) {
