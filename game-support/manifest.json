@@ -144,6 +144,15 @@
       "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.12/onimusha-v1.0.1.zip",
       "sha256": "e82eb64d4c2f3cc061125d212048dd7e148aa4ae92e389fa9046749ba0dc1cc9",
       "signature": "HpJhzgG4aLM69HKhNtGSiZruKZ3Ikgu0dzUkKQQ5nt2zQrL587neKFG3vcIWvkpSvCr/0AigtS7UA7CLWbaWBg=="
+    },
+    {
+      "id": "dark_souls",
+      "version": "1.0.10",
+      "api_min": 1,
+      "api_max": 1,
+      "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.13/dark_souls-v1.0.10.zip",
+      "sha256": "1f3713aa16748c82efefa51bf3a581c471ed34b72f29cd022c21130eda390d81",
+      "signature": "ZY4NEh4zsfJ4GAYLSvhxwh+GrnmCM1ErIb+Evu9MI++TKbnqsPoz3T8spXyh3hMgd+iNNSga4SiszHYSG3NyBA=="
     }
   ]
 }
