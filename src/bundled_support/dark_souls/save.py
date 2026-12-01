@@ -9,7 +9,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from .character_progress import read_covenants, read_gestures
-from .collections import collection_progress, inventory_sections
+from .collections import collection_progress, inventory_sections, spell_collection
 from .loadout import read_loadout
 from .world_progress import read_world_progress
 from .quest_routes import quest_routes
@@ -181,13 +181,15 @@ def _character(data, index, *, boss_only=False):
     facts.update(stats)
     is_event_set = (lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None
     gestures = read_gestures(data)
+    inventory = inventory_sections(data)
     return {**slot, "play_time": f"{hours}:{minutes:02d}:{secs:02d}",
             "loadout": read_loadout(data), "covenants": read_covenants(data), "gestures": gestures,
+            "spell_collection": spell_collection(inventory),
             "world_progress": read_world_progress(data, is_event_set),
             "exploration_collections": _exploration(flags) if flags is not None else None,
             "npc_quests": quest_progress(is_event_set, gestures=gestures),
             "npc_quest_routes": quest_routes(is_event_set),
-            "achievement_collections": collection_progress(data), "inventory": inventory_sections(data)}
+            "achievement_collections": collection_progress(data), "inventory": inventory}
 
 
 def read_save(raw: bytes, *, boss_only=False) -> list[dict]:

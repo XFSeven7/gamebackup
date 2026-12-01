@@ -274,6 +274,22 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertTrue(routes["sif"]["steps"][0]["done"])
         self.assertFalse(routes["kaathe"]["blocked"])
 
+    def test_spell_collection_counts_unique_obtainable_spells_across_inventory_and_storage(self):
+        data = character_bytes()
+        for position, item_id in enumerate((3000, 3000, 3710, 5200)):
+            struct.pack_into("<IIIII", data, 0x378 + position * 28, 0x40000000, item_id, 1, 0, 1)
+        struct.pack_into("<IIHB", data, 0xE490, 0x40000000 | 4530, 0, 1, 1)
+        struct.pack_into("<IIHB", data, 0xE490 + 32, 0x40000000 | 5000, 0, 1, 1)
+        groups = _character(data, 0)["spell_collection"]
+        self.assertEqual([(row["name"], row["value"], row["target"]) for row in groups],
+                         [("魔法", 2, 28), ("咒术", 1, 20), ("奇迹", 1, 23)])
+        spells = {item["name"]: item["owned"] for group in groups for item in group["items"]}
+        self.assertTrue(spells["灵魂箭"])
+        self.assertTrue(spells["黑暗弹"])
+        self.assertTrue(spells["黑焰"])
+        self.assertFalse(spells["强力灵魂箭"])
+        self.assertNotIn("回避死亡", spells)
+
     def test_collection_counts_inventory_storage_and_upgraded_variants(self):
         data = bytearray(0x60000)
         struct.pack_into("<IIIII", data, 0x378, 0, 209003, 1, 0, 1)

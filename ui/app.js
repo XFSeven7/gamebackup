@@ -1055,10 +1055,10 @@ function switchCharacterView() {
   }
 }
 
-function renderSaveCharacter({loadout, covenants, gestures}, message = "这份存档没有可读取的角色详情。") {
+function renderSaveCharacter({loadout, covenants, gestures, spell_collection}, message = "这份存档没有可读取的角色详情。") {
   const status = $("saveCharacterStatus");
   const details = $("saveCharacterDetails");
-  const available = Boolean(loadout?.equipment || loadout?.spells || covenants || gestures);
+  const available = Boolean(loadout?.equipment || loadout?.spells || covenants || gestures || spell_collection?.length);
   $("saveCharacterViews").hidden = !available;
   status.hidden = available;
   status.textContent = available ? "" : message;
@@ -1079,13 +1079,29 @@ function renderSaveCharacter({loadout, covenants, gestures}, message = "这份�
   const gestureCount = gestures?.length ? `已解锁 ${gestures.filter(({unlocked}) => unlocked).length}/${gestures.length}` : "";
   details.innerHTML = [
     ["equipment", "装备", equipment, "未读取到当前装备。"],
-    ["spells", "法术", spells, spells ? "尚未记忆法术。" : "未读取到法术记忆栏。"],
     ["covenants", "誓约", pledges, "未读取到誓约数据。"],
     ["gestures", "动作", gestureRows, "未读取到肢体动作数据。", gestureCount],
   ].map(([id, title, rows, empty, count]) => `<section id="character-${id}" aria-label="${title}" hidden>
     ${count ? `<p class="save-summary-meta">${count}</p>` : ""}
     ${rows?.length ? renderCharacterRows(rows) : `<p class="save-summary-meta">${empty}</p>`}</section>`).join("");
+  details.insertAdjacentHTML("beforeend", `<section id="character-spells" aria-label="法术" hidden>
+    ${renderCharacterSpells(spell_collection, spells)}</section>`);
   switchCharacterView();
+}
+
+function renderCharacterSpells(collection, memorized) {
+  const total = collection?.reduce((sum, group) => sum + group.target, 0);
+  const acquired = collection?.reduce((sum, group) => sum + group.value, 0);
+  return `
+    ${total ? `<p class="save-summary-meta">已获取 ${acquired}/${total} 种 · 含背包与无底木箱中的法术</p>`
+      : '<p class="save-summary-meta">未读取到法术收集进度。</p>'}
+    ${memorized?.length ? `<h2>已记忆法术</h2>${renderCharacterRows(memorized)}`
+      : `<p class="save-summary-meta">${memorized ? "尚未记忆法术。" : "未读取到法术记忆栏。"}</p>`}
+    ${(collection || []).map(({name, items, value, target}) => `
+      <h2>${escapeHtml(name)} <span>${value}/${target}</span></h2>
+      <table class="collection-items" aria-label="${escapeHtml(name)}获取状态"><tbody>${items.map((item) => `
+        <tr data-ownership="${item.owned ? "owned" : "missing"}"><th scope="row">${escapeHtml(item.name)}</th>
+        <td>${item.owned ? "已获取" : "未获取"}</td></tr>`).join("")}</tbody></table>`).join("")}`;
 }
 
 function switchInventoryPlace() {

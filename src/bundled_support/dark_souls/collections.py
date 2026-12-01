@@ -14,6 +14,13 @@ _CATALOG = json.loads(Path(__file__).with_name("collections.json").read_text(enc
 _ITEM_GROUPS = json.loads(Path(__file__).with_name("inventory_names.json").read_text(encoding="utf-8"))["groups"]
 _ITEMS = {(group["type"], int(item_id)): (group["name"], name)
           for group in _ITEM_GROUPS for item_id, name in group["items"].items()}
+_SPELL_TYPES = ((3, "魔法"), (4, "咒术"), (5, "奇迹"))
+# Escape Death exists in the item data but has no normal acquisition route.
+_OBTAINABLE_SPELLS = {
+    kind: [name for (category, item_id), (group, name) in sorted(_ITEMS.items())
+           if category == 4 and group == "法术" and item_id // 1000 == kind and item_id != 5200]
+    for kind, _ in _SPELL_TYPES
+}
 _POUCH_START, _POUCH_STRIDE = 0x378, 28
 _BOX_START, _BOX_STRIDE = 0xE490, 32
 _SLOT_COUNT = 2048
@@ -84,6 +91,19 @@ def inventory_sections(data):
             groups[group].append({"name": name, "quantity": quantity})
         inventory[place] = [{"name": name, "items": rows} for name, rows in groups.items() if rows]
     return inventory
+
+
+def spell_collection(inventory):
+    if inventory is None:
+        return None
+    owned = {item["name"] for groups in inventory.values() for group in groups if group["name"] == "法术"
+             for item in group["items"]}
+    progress = []
+    for kind, name in _SPELL_TYPES:
+        items = [{"name": spell, "owned": spell in owned} for spell in _OBTAINABLE_SPELLS[kind]]
+        progress.append({"name": name, "items": items, "target": len(items),
+                         "value": sum(item["owned"] for item in items)})
+    return progress
 
 
 def collection_progress(data):

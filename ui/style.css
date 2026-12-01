@@ -385,6 +385,10 @@ button.npc-quest-portrait:disabled { cursor: default; }
 :is(#explorationViews, #saveCharacterViews) label { flex: none; }
 :is(#explorationViews, #saveCharacterViews) span { padding-inline: 9px; }
 #saveCharacterDetails { max-width: 560px; }
+#character-spells h2 { margin: 16px 0 4px; font-size: 14px; }
+#character-spells h2 span { margin-inline-start: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#character-spells th[scope="row"] { color: var(--text); font: inherit; }
+#character-spells td:last-child { width: 5em; text-align: end; }
 .character-detail-list { margin: 0; }
 .character-detail-list > div { display: flex; justify-content: space-between; gap: 10px; padding-block: 6px; border-bottom: 1px solid var(--line); }
 .character-detail-list dd { margin: 0; text-align: end; color: var(--muted); }
