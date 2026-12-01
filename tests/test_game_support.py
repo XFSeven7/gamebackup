@@ -13,7 +13,7 @@ from zipfile import ZipFile
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from game_support import GameSupportRegistry
+from game_support import BUNDLED_SUPPORT, GameSupportRegistry
 from support_updates import MANIFEST_URL, support_asset_url
 
 
@@ -23,7 +23,12 @@ class GameSupportTest(unittest.TestCase):
         public = key.public_key().public_bytes_raw()
         responses = {}
         rows = []
-        for version, minimum, maximum in (("1.1.0", 1, 1), ("2.0.0", 2, 3)):
+        bundled = json.loads((BUNDLED_SUPPORT / "onimusha" / "support.json").read_text(encoding="utf-8-sig"))
+        bundled_version = bundled["version"]
+        major, minor, _ = map(int, bundled_version.split("."))
+        compatible_version = f"{major}.{minor + 1}.0"
+        incompatible_version = f"{major + 1}.0.0"
+        for version, minimum, maximum in ((compatible_version, 1, 1), (incompatible_version, 2, 3)):
             metadata = {
                 "id": "onimusha", "version": version, "api_min": minimum, "api_max": maximum,
                 "name": "鬼武者", "notes": "调整摘要与分支说明",
@@ -57,13 +62,13 @@ def major_events(*args):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             registry = GameSupportRegistry(root, public)
-            self.assertEqual(registry.for_item(item).version, "1.0.0")
+            self.assertEqual(registry.for_item(item).version, bundled_version)
             with patch("support_updates._download", side_effect=lambda url, *_: responses[url]) as download:
                 candidates, failed = registry.stage_updates()
-                self.assertEqual([p.version for p in candidates], ["1.1.0"])
+                self.assertEqual([p.version for p in candidates], [compatible_version])
                 self.assertEqual(failed, [])
                 self.assertEqual(download.call_count, 2)
-                self.assertEqual(registry.for_item(item).version, "1.0.0")
+                self.assertEqual(registry.for_item(item).version, bundled_version)
                 self.assertTrue(registry.activate(candidates))
                 self.assertEqual(registry.stage_updates(), ([], []))
             pack = registry.for_item(item)
@@ -71,11 +76,11 @@ def major_events(*args):
             self.assertEqual(pack.info()["notes"], "调整摘要与分支说明")
             self.assertEqual(pack.layout["sections"], ["inventory", "facts"])
             self.assertTrue(pack.module.summarize()["test"])
-            installed = root / "onimusha" / "1.1.0"
+            installed = root / "onimusha" / compatible_version
             self.assertFalse(any(installed.rglob("__pycache__")))
-            self.assertEqual(GameSupportRegistry(root, public).for_item(item).version, "1.1.0")
+            self.assertEqual(GameSupportRegistry(root, public).for_item(item).version, compatible_version)
             (installed / "reader.py").write_text("raise AssertionError('unsigned')", encoding="utf-8")
-            self.assertEqual(GameSupportRegistry(root, public).for_item(item).version, "1.0.0")
+            self.assertEqual(GameSupportRegistry(root, public).for_item(item).version, bundled_version)
 
 
 if __name__ == "__main__":

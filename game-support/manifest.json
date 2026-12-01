@@ -117,6 +117,33 @@
       "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.11/dark_souls-v1.0.8.zip",
       "sha256": "21dfc38dd268ba4361148631e7770b6cabb9b9a06b9f8706b8c8a4f1786c7bc9",
       "signature": "mkYCFLZsAtAGP22ERNyrIDMLTubzICPw7Go49eEsxvGI6q1wJHQwXErb+7dUZN7GyKwmQ8o19qAsiKbTCmhxDg=="
+    },
+    {
+      "id": "dark_souls",
+      "version": "1.0.9",
+      "api_min": 1,
+      "api_max": 1,
+      "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.12/dark_souls-v1.0.9.zip",
+      "sha256": "ca5d170337ee0714955a25c42b8db6346d6e839ab4d0d9147ba791c92e0c42b4",
+      "signature": "IikpBx3qrrOxZ67T3KpK+fLAia9Ry+xVKVCyl0loigR+Jkwt1vlFwzBge00M5VniAhzo05Lm9mleG9yruyeHBQ=="
+    },
+    {
+      "id": "elden_ring",
+      "version": "1.0.1",
+      "api_min": 1,
+      "api_max": 1,
+      "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.12/elden_ring-v1.0.1.zip",
+      "sha256": "db5116abc61857cdaacf5ae357510b747d0c51989e40c12b1d7d1aec37f061a6",
+      "signature": "7nxRhHDxZPFjjYNwbS0ZkncDp6WLFZHCRk36h7HhaBu8yzAyU81bXNxEQv/chFkiai3pvNXEILrQYql+KRMzAw=="
+    },
+    {
+      "id": "onimusha",
+      "version": "1.0.1",
+      "api_min": 1,
+      "api_max": 1,
+      "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.12/onimusha-v1.0.1.zip",
+      "sha256": "e82eb64d4c2f3cc061125d212048dd7e148aa4ae92e389fa9046749ba0dc1cc9",
+      "signature": "HpJhzgG4aLM69HKhNtGSiZruKZ3Ikgu0dzUkKQQ5nt2zQrL587neKFG3vcIWvkpSvCr/0AigtS7UA7CLWbaWBg=="
     }
   ]
 }

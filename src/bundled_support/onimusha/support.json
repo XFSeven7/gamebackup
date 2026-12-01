@@ -1,7 +1,7 @@
 {
   "id": "onimusha",
   "name": "鬼武者：剑之道",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "api_min": 1,
   "api_max": 1,
   "notes": "支持存档摘要、Boss 和成就进度、分支说明及大事件备份。需要 Universal Save Editor。",
