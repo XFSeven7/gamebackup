@@ -759,7 +759,8 @@ function renderNpcQuests(slot) {
     const ordered = track.value === "kaathe" && entries[0].kaathe_order !== undefined
       ? [...entries].sort((a, b) => a.kaathe_order - b.kaathe_order)
       : entries;
-    renderCollectionNavigation(list, ordered, details.id, showDetails,
+    const listOrder = [...ordered.filter((entry) => !entry.dlc), ...ordered.filter((entry) => entry.dlc)];
+    renderCollectionNavigation(list, listOrder, details.id, showDetails,
       ({display_name, portrait_url}) => createNpcPortrait(display_name, portrait_url, "lazy"));
   };
   track.onchange = () => {
