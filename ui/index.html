@@ -80,6 +80,7 @@
             <button type="button" id="tabBossProgress" role="tab" aria-selected="false" aria-controls="bossProgress" tabindex="-1">Boss 进度</button>
             <button type="button" id="tabExploration" role="tab" aria-selected="false" aria-controls="exploration" tabindex="-1" hidden>探索收集</button>
             <button type="button" id="tabNpcQuests" role="tab" aria-selected="false" aria-controls="npcQuests" tabindex="-1" hidden>NPC 支线</button>
+            <button type="button" id="tabRegionRoute" role="tab" aria-selected="false" aria-controls="regionRoute" tabindex="-1" hidden>推图路线</button>
             <button type="button" id="tabAchievements" role="tab" aria-selected="false" aria-controls="achievements" tabindex="-1">成就</button>
             <button type="button" id="tabSaveInventory" role="tab" aria-selected="false" aria-controls="saveInventory" tabindex="-1" hidden>背包</button>
           </div>
@@ -141,6 +142,22 @@
             <div id="npcQuestLayout" class="collection-split" hidden>
               <ul id="npcQuestList" class="collection-navigation" aria-label="NPC 列表"></ul>
               <section id="npcQuestDetails" class="collection-pane" aria-labelledby="npcQuestHeading"></section>
+            </div>
+          </div>
+          <div id="regionRoute" class="save-summary-content" role="tabpanel" aria-labelledby="tabRegionRoute" tabindex="0" hidden>
+            <p id="regionRouteStatus" class="save-summary-meta" role="status"></p>
+            <div id="regionRouteGuide" hidden>
+              <div class="region-route-toolbar">
+                <div id="regionRoutePhases" role="group" aria-label="推图阶段"></div>
+                <button id="regionRouteRecommended" type="button" hidden></button>
+              </div>
+              <p class="save-summary-meta region-route-key"><span>主线或前置条件</span><span>可选区域或支线</span></p>
+              <div class="region-route-split">
+                <div id="regionRouteScroll" role="region" aria-label="可滚动的区域分支图" tabindex="0">
+                  <div id="regionRouteMap"></div>
+                </div>
+                <section id="regionRouteDetail" aria-label="区域攻略" aria-live="polite"></section>
+              </div>
             </div>
           </div>
           <div id="saveInventory" class="save-summary-content" role="tabpanel" aria-labelledby="tabSaveInventory" tabindex="0" hidden>
@@ -265,6 +282,7 @@
       <p id="busyText">正在切换进度…</p>
     </div>
   </div>
+  <script src="region-route.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

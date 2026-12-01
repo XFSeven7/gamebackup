@@ -1,0 +1,146 @@
+function revealRegionRouteSelection() {
+  const scroll = document.getElementById("regionRouteScroll");
+  const node = scroll.querySelector('[aria-pressed="true"]');
+  if (node && scroll.clientHeight) {
+    scroll.scrollTo({
+      top: node.offsetTop - (scroll.clientHeight - node.offsetHeight) / 2,
+      left: node.offsetLeft - scroll.clientWidth / 2,
+    });
+  }
+}
+
+function renderRegionRoute(guide, recommendedId, progress = {}, message = "这份存档没有可读取的推图路线。") {
+  const status = $("regionRouteStatus");
+  const content = $("regionRouteGuide");
+  const phases = $("regionRoutePhases");
+  const map = $("regionRouteMap");
+  const detail = $("regionRouteDetail");
+  const recommended = $("regionRouteRecommended");
+  content.hidden = !guide?.nodes?.length;
+  status.hidden = !content.hidden;
+  status.textContent = content.hidden ? message : "";
+  if (content.hidden) {
+    phases.replaceChildren();
+    map.replaceChildren();
+    detail.replaceChildren();
+    recommended.onclick = null;
+    return;
+  }
+
+  const nodes = new Map(guide.nodes.map((node) => [node.id, node]));
+  let phase = -1;
+  const makeButton = (text, action) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.onclick = action;
+    return button;
+  };
+  const tabs = guide.phases.map((label, index) => makeButton(label, () => {
+    const first = guide.nodes.find((node) => node.phase === index);
+    if (first) select(first, true);
+  }));
+  phases.replaceChildren(...tabs);
+
+  const suggested = nodes.get(recommendedId);
+  recommended.hidden = !suggested;
+  if (suggested) {
+    recommended.textContent = `建议推进 · ${suggested.name}`;
+    recommended.onclick = () => select(suggested, true);
+  }
+
+  const rowHeight = 74;
+  const top = 14;
+  function draw(nextPhase) {
+    phase = nextPhase;
+    tabs.forEach((tab, index) => tab.setAttribute("aria-pressed", String(index === phase)));
+    const visible = guide.nodes.filter((node) => node.phase === phase);
+    const height = top + (Math.max(...visible.map((node) => node.row)) + 1) * rowHeight;
+    map.style.height = `${height}px`;
+    map.innerHTML = `<svg aria-hidden="true" viewBox="0 0 500 ${height}" preserveAspectRatio="none">
+      <defs><marker id="regionRouteArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" fill="currentColor"></path>
+      </marker></defs></svg>`;
+    const svg = map.firstElementChild;
+    for (const from of visible) {
+      for (const [target, optional] of from.next) {
+        const to = nodes.get(target);
+        if (to?.phase !== phase) continue;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", routeConnection(from, to, rowHeight, top));
+        path.setAttribute("class", optional ? "region-route-edge optional" : "region-route-edge");
+        path.setAttribute("marker-end", "url(#regionRouteArrow)");
+        svg.append(path);
+      }
+      const button = makeButton(from.name, () => select(from, false));
+      button.className = from.optional ? "region-route-node optional" : "region-route-node";
+      button.dataset.id = from.id;
+      button.style.left = `${(from.column + 0.5) * 20}%`;
+      button.style.top = `${top + from.row * rowHeight}px`;
+      const name = document.createElement("strong");
+      const summary = document.createElement("small");
+      name.textContent = from.name;
+      summary.textContent = from.summary;
+      button.replaceChildren(name, summary);
+      if (from === suggested) button.setAttribute("aria-current", "step");
+      map.append(button);
+    }
+  }
+
+  function select(node, reveal) {
+    if (node.phase !== phase) draw(node.phase);
+    for (const button of map.querySelectorAll(".region-route-node")) {
+      button.setAttribute("aria-pressed", String(button.dataset.id === node.id));
+    }
+    const list = (heading, rows) => `<h3>${heading}</h3><ul>${rows.map((row) => `<li>${escapeHtml(row)}</li>`).join("")}</ul>`;
+    const confirmed = progress?.[node.id];
+    detail.innerHTML = `<h2>${escapeHtml(node.name)}</h2><p class="save-summary-meta">${escapeHtml(node.summary)}</p>
+      ${confirmed?.length ? list("存档已确认", confirmed) : ""}
+      ${list("区域目标", node.tasks)}${list("NPC 与支线", node.npcs)}
+      ${node.note ? `<p class="region-route-note">${escapeHtml(node.note)}</p>` : ""}`;
+    if (node.next.length) {
+      const heading = document.createElement("h3");
+      heading.textContent = "下一站与可选分支";
+      const next = document.createElement("div");
+      next.className = "region-route-next";
+      for (const [id, optional] of node.next) {
+        const target = nodes.get(id);
+        if (target) next.append(makeButton(`${optional ? "可选 · " : ""}${target.name}`, () => {
+          select(target, true);
+          detail.querySelector("h2").focus({preventScroll: true});
+        }));
+      }
+      detail.append(heading, next);
+    }
+    detail.querySelector("h2").tabIndex = -1;
+    detail.scrollTop = 0;
+    if (reveal) revealRegionRouteSelection();
+  }
+
+  select(suggested || guide.nodes[0], true);
+}
+
+function routeConnection(from, to, rowHeight, top) {
+  const x = (node) => node.column * 100 + 50;
+  const y = (node) => top + node.row * rowHeight;
+  const edge = 47;
+  if (from.row === to.row) {
+    const direction = Math.sign(to.column - from.column);
+    return `M${x(from) + direction * edge} ${y(from) + 25} H${x(to) - direction * edge}`;
+  }
+  if (from.column === to.column && Math.abs(to.row - from.row) > 1) {
+    const side = from.column === 4 ? -1 : 1;
+    return `M${x(from) + side * edge} ${y(from) + 25} H${x(from) + side * 51}
+      V${y(to) + 25} H${x(to) + side * edge}`;
+  }
+  if (to.row < from.row && to.column !== from.column) {
+    const direction = Math.sign(to.column - from.column);
+    return `M${x(from) + direction * edge} ${y(from) + 25} H${x(from) + direction * 53}
+      V${y(to) + 25} H${x(to) - direction * edge}`;
+  }
+  const down = to.row > from.row;
+  const start = y(from) + (down ? 51 : 0);
+  const end = y(to) + (down ? -2 : 53);
+  const mid = (start + end) / 2;
+  return `M${x(from)} ${start} V${mid} H${x(to)} V${end}`;
+}

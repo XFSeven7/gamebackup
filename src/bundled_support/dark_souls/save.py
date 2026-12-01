@@ -14,6 +14,7 @@ from .loadout import read_loadout
 from .world_progress import read_world_progress
 from .quest_routes import quest_routes
 from .quests import quest_progress
+from .region_route import BLIGHTTOWN_BELL_RUNG, PARISH_BELL_RUNG, recommended_region, region_progress
 
 # Character offsets and the area-specific flag words:
 # https://github.com/darthdemono/sl2-analyzer/blob/main/sl2/ds1.py
@@ -186,16 +187,18 @@ def _character(data, index, *, boss_only=False):
         facts["性别"] = sex
     if len(records) == 1:
         facts["死亡次数"] = _u32(data, records[0].start() - 4)
-    if flags is not None:
-        facts["觉醒之钟"] = f"{int(_flag(flags, 3924, 8)) + int(_flag(flags, 14104, 0x800000))}/2"
+    is_event_set = (lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None
+    if is_event_set is not None:
+        facts["觉醒之钟"] = f"{sum(map(is_event_set, (PARISH_BELL_RUNG, BLIGHTTOWN_BELL_RUNG)))}/2"
         facts["王器"] = "已取得" if _flag(flags, 24328, 0x20) else "未取得"
     facts.update(stats)
-    is_event_set = (lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None
     gestures = read_gestures(data)
     inventory = inventory_sections(data)
     return {**slot, "play_time": f"{hours}:{minutes:02d}:{secs:02d}",
             "loadout": read_loadout(data), "covenants": read_covenants(data), "gestures": gestures,
             "spell_collection": spell_collection(inventory),
+            "region_route_next": recommended_region(is_event_set),
+            "region_route_progress": region_progress(is_event_set),
             "world_progress": read_world_progress(data, is_event_set),
             "exploration_collections": _exploration(flags) if flags is not None else None,
             "npc_quests": quest_progress(is_event_set, gestures=gestures),

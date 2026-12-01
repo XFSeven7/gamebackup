@@ -10,7 +10,7 @@
     "path_suffix": ["NBGI", "DARK SOULS REMASTERED"]
   },
   "layout": {
-    "tabs": {"boss": "Boss 进度", "exploration": "探索收集", "quests": "NPC 支线", "achievements": "成就", "inventory": "背包", "character": "角色"},
+    "tabs": {"boss": "Boss 进度", "exploration": "探索收集", "quests": "NPC 支线", "route": "推图路线", "achievements": "成就", "inventory": "背包", "character": "角色"},
     "sections": ["facts", "changes", "boss"],
     "labels": {
       "boss": "本周目 Boss 进度",

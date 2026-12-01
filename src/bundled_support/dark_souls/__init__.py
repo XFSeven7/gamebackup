@@ -13,6 +13,7 @@ from dulwich.repo import Repo
 from config import load
 from steam import _steam_root
 
+from .region_route import REGION_ROUTE
 from .save import read_save
 from .steam_stats import steam_achievements
 
@@ -185,7 +186,8 @@ def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
         if not _same_character(slot, old):
             old = None
         result.append({**slot, "has_previous": old is not None, "changes": _changes(slot, old) if old else []})
-    return {"slots": result, "achievements": steam_achievements(_steam_root(), account or _backup_account(repo))}
+    return {"slots": result, "region_route": REGION_ROUTE,
+            "achievements": steam_achievements(_steam_root(), account or _backup_account(repo))}
 
 
 def _index_path(repo, cache_version):

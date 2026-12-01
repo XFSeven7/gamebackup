@@ -15,6 +15,7 @@ let graphLoadId = 0;
 let summaryKey = "";
 let summaryLoadId = 0;
 let summarySlots = [];
+let summaryRegionRoute = null;
 let summaryAchievements = [];
 let summaryCollections = [];
 let summarySlotIndex = null;
@@ -476,6 +477,7 @@ function activateSaveTab(tabId) {
     $(tab.getAttribute("aria-controls")).hidden = !active;
   }
   if (changed) $("saveSummary").scrollTop = 0;
+  if (changed && tabId === "tabRegionRoute") revealRegionRouteSelection();
 }
 
 function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
@@ -486,12 +488,14 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
     ((graph.achievement_progress_supported ?? legacy) || supportText(tabs, "achievements", "")));
   const exploration = graph.current_id && supportText(tabs, "exploration", "");
   const quests = graph.current_id && supportText(tabs, "quests", "");
+  const route = graph.current_id && supportText(tabs, "route", "");
   const inventory = graph.current_id && supportText(tabs, "inventory", "");
   const character = graph.current_id && supportText(tabs, "character", "");
-  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests && !inventory && !character;
+  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests && !route && !inventory && !character;
   $("btnBossProgress").hidden = $("tabBossProgress").hidden = !boss;
   $("tabExploration").hidden = !exploration;
   $("tabNpcQuests").hidden = !quests;
+  $("tabRegionRoute").hidden = !route;
   $("tabAchievements").hidden = !achievements;
   $("tabSaveInventory").hidden = !inventory;
   $("tabSaveCharacter").hidden = !character;
@@ -499,6 +503,7 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
   $("btnBossProgress").textContent = $("tabBossProgress").textContent = supportText(tabs, "boss", "Boss 进度");
   if (exploration) $("tabExploration").textContent = exploration;
   if (quests) $("tabNpcQuests").textContent = quests;
+  if (route) $("tabRegionRoute").textContent = route;
   if (inventory) $("tabSaveInventory").textContent = inventory;
   if (character) $("tabSaveCharacter").textContent = character;
   $("tabAchievements").textContent = supportText(tabs, "achievements", "成就");
@@ -1011,6 +1016,8 @@ function hideSaveSummary() {
 }
 
 function showSaveSummaryMessage(message, retry = false) {
+  summaryRegionRoute = null;
+  renderRegionRoute(null, null, {}, message);
   $("saveSummaryStatus").textContent = message;
   $("saveSummaryStatus").hidden = false;
   $("saveSummaryRetry").hidden = !retry;
@@ -1148,6 +1155,7 @@ function renderSaveInventory(inventory, message = "这份存档没有可读取�
 }
 
 function renderSaveSlot(slot) {
+  renderRegionRoute(summaryRegionRoute, slot.region_route_next, slot.region_route_progress);
   renderAchievementCollections(slot.achievement_collections);
   renderExploration(slot.exploration_collections, slot.world_progress);
   renderNpcQuests(slot);
@@ -1253,6 +1261,7 @@ async function loadSaveSummary(g) {
   summaryLayout = result.support_layout || g.support_layout || {};
   setSaveTabsAvailable(g, summaryLayout);
   summarySlots = result.slots || [];
+  summaryRegionRoute = result.region_route || null;
   if (!summarySlots.length) {
     showSaveSummaryMessage("这版备份没有可读取的存档槽。");
     if (result.achievements) renderAchievements(result.achievements);

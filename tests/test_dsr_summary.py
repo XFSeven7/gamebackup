@@ -28,6 +28,28 @@ def character_bytes():
 
 
 class DarkSoulsSummaryTests(unittest.TestCase):
+    def test_region_route_recommends_verified_milestones_and_links_each_node(self):
+        from bundled_support.dark_souls.region_route import REGION_ROUTE, recommended_region, region_progress
+
+        nodes = {node["id"]: node for node in REGION_ROUTE["nodes"]}
+        self.assertEqual(len(nodes), 40)
+        self.assertTrue(all(next_id in nodes for node in nodes.values() for next_id, _ in node["next"]))
+        self.assertIsNone(recommended_region(None))
+        self.assertEqual(region_progress(None), {})
+        self.assertEqual(region_progress({51000500, 1251}.__contains__),
+                         {"depths": ["已拾取大块余烬", "劳伦迪斯已有获救记录"]})
+        for flags, expected in (
+            ({16, 3}, "parish"),
+            ({16, 3, 11010902}, "depths"),
+            ({16, 9, 11400200, 11010902}, "parish"),
+            ({16, 11010700, 11400200}, "sens"),
+            ({710}, "vessel"),
+            ({710, 11800100}, "souls"),
+            ({710, 11800100, 13, 14, 7, 10}, "kiln"),
+        ):
+            with self.subTest(expected=expected):
+                self.assertEqual(recommended_region(flags.__contains__), expected)
+
     def test_journey_follows_the_event_flags_instead_of_a_fixed_byte(self):
         for offset, clears, ending in ((0x1F1AC, 0, 0), (0x1F1B8, 2, 1), (0x1F2D8, 258, 2)):
             with self.subTest(offset=hex(offset), clears=clears):
