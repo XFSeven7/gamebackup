@@ -372,6 +372,7 @@ _NPC_PROFILES = {
     "巨狼希夫": "希夫是深渊行者亚尔特留斯的伙伴。在旧日乌拉席露，骑士曾用盾牌为它挡住深渊，主角也能找到并救出它。多年后，它留在黑森林守护骑士的墓，用亚尔特留斯的大剑与来取戒指的人战斗。若先在过去救过它，再到墓前时，它会认出主角，但仍选择守墓。",
     "平抚黑暗的卡斯": "卡斯是与芙拉姆特对立的原初大蛇。若玩家在按其他方式安放王器前击败小隆德四王，他可能在深渊现身，讲述矮人、黑暗之魂与人类时代，并招募玩家加入吸魂鬼。他认为葛温延续初火是为了压制属于人类的黑暗，希望主角成为黑暗之王。这是卡斯对历史的说法，也是理解游戏两条结局路线的另一种立场。",
 }
+_DLC_NPCS = frozenset({"灵庙看守者伊丽莎白", "伟哉切斯特", "王的先锋基亚蓝", "鹰眼戈夫"})
 _ENCOUNTER_ORDER = {name: index for index, name in enumerate(_NPC_PROFILES)}
 _KAATHE_ORDER = {
     **_ENCOUNTER_ORDER,
@@ -465,4 +466,5 @@ def quest_progress(is_set, *, learned_hurrah=False):
         row["description"] = _NPC_PROFILES[row["name"]]
         row["kaathe_order"] = _KAATHE_ORDER[row["name"]]
         row["portrait_url"] = portrait_url(row["name"])
+        row["dlc"] = row["name"] in _DLC_NPCS
     return sorted(result, key=lambda row: _ENCOUNTER_ORDER[row["name"]])

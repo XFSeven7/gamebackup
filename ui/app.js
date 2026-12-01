@@ -707,11 +707,12 @@ function renderNpcQuests(slot) {
 
   const entries = quests.map((quest) => ({
     ...quest,
+    display_name: quest.dlc ? `${quest.name} (DLC)` : quest.name,
     badge: quest.supported === false ? "暂不支持" : quest.status ? "" : "未确认",
     highlight: quest.dialogue ? "已对话" : "",
     subtitle: quest.current_location ? quest.location : "",
   }));
-  const showDetails = ({name, description, status, location, current_location, badge, dialogue, dialogue_url, dialogue_anchor, portrait_url}) => {
+  const showDetails = ({name, display_name, description, status, location, current_location, badge, dialogue, dialogue_url, dialogue_anchor, portrait_url}) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
     const route = routes.find(({names}) => names.includes(name));
@@ -719,7 +720,7 @@ function renderNpcQuests(slot) {
       dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?")
       ? '<button type="button" class="npc-dialogue-open">查看台词</button>' : "";
     details.innerHTML = `<div class="npc-quest-title">
-      <h2 id="npcQuestHeading">${escapeHtml(name)}</h2>${reference}</div>
+      <h2 id="npcQuestHeading">${escapeHtml(display_name)}</h2>${reference}</div>
       ${description ? `<p class="npc-quest-bio">${escapeHtml(description)}</p>` : ""}
       <dl class="save-summary-facts">
         <div><dt>存档状态</dt><dd>${escapeHtml(status || badge)}</dd></div>
@@ -740,8 +741,8 @@ function renderNpcQuests(slot) {
             ${step.done || (step.missed && !done) ? "disabled" : ""}><span>${escapeHtml(step.text)}
             <small>${state}</small></span></label></li>`;
         }).join("")}</ol>` : ""}`;
-    details.firstElementChild.prepend(createNpcPortrait(name, portrait_url));
-    if (reference) details.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(name, dialogue_url, dialogue_anchor);
+    details.firstElementChild.prepend(createNpcPortrait(display_name, portrait_url));
+    if (reference) details.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(display_name, dialogue_url, dialogue_anchor);
     details.scrollTop = 0;
     details.onchange = (event) => {
       const input = event.target.closest("input[data-step]");
@@ -759,7 +760,7 @@ function renderNpcQuests(slot) {
       ? [...entries].sort((a, b) => a.kaathe_order - b.kaathe_order)
       : entries;
     renderCollectionNavigation(list, ordered, details.id, showDetails,
-      ({name, portrait_url}) => createNpcPortrait(name, portrait_url, "lazy"));
+      ({display_name, portrait_url}) => createNpcPortrait(display_name, portrait_url, "lazy"));
   };
   track.onchange = () => {
     localStorage.setItem("gb-npc-track", track.value);
@@ -896,14 +897,14 @@ async function showNpcDialogue(name, url, anchor) {
 function renderCollectionNavigation(list, entries, controls, onSelect, renderLeading) {
   const selected = list.querySelector('[aria-pressed="true"]')?.dataset.key;
   const buttons = entries.map((entry) => {
-    const {id, name, value, target, badge, highlight, subtitle} = entry;
+    const {id, name, display_name = name, value, target, badge, highlight, subtitle} = entry;
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.key = id || name;
     button.setAttribute("aria-controls", controls);
     const meta = badge || (Number.isFinite(target) ? `${value}/${target}` : "");
     const marker = highlight ? `<span class="collection-highlight">${escapeHtml(highlight)}</span>` : "";
-    button.innerHTML = `<span>${escapeHtml(name)}</span>${marker || meta
+    button.innerHTML = `<span>${escapeHtml(display_name)}</span>${marker || meta
       ? `<span class="collection-count">${marker}${escapeHtml(meta)}</span>` : ""}
       ${subtitle ? `<span class="collection-subtitle">${escapeHtml(subtitle)}</span>` : ""}`;
     return button;

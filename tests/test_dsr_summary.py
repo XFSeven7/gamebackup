@@ -136,6 +136,8 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertLess(names.index("卡利姆的罗特雷克"), names.index("索尔隆德的圣女蕾亚"))
         self.assertLess(names.index("灵庙看守者伊丽莎白"), names.index("巨狼希夫"))
         self.assertEqual(names[-1], "平抚黑暗的卡斯")
+        self.assertEqual({row["name"] for row in rows if row["dlc"]},
+                         {"灵庙看守者伊丽莎白", "伟哉切斯特", "王的先锋基亚蓝", "鹰眼戈夫"})
 
         alternate = [row["name"] for row in sorted(rows, key=lambda row: row["kaathe_order"])]
         self.assertCountEqual(alternate, names)
