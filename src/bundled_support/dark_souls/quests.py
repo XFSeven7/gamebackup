@@ -433,8 +433,31 @@ _DIALOGUE_MARKERS = {
     "王的先锋基亚蓝": ((11210590, "在纪念碑旁交谈并交出亚尔特留斯的灵魂", "您要将亚尔特留斯的灵魂交给对方吗？选择「是」"),),
 }
 
+# These flags represent accepting the smith's request, not possession of an ember.
+for _smith, _embers in (
+    ("铁匠安德烈", ((360, "黑暗余烬"), (359, "大块圣职余烬"), (351, "特大块余烬"),
+                   (358, "圣职余烬"), (350, "大块余烬"))),
+    ("彼海姆的李凯尔特", ((357, "魔力余烬"), (356, "大块法术余烬"))),
+    ("巨人铁匠", ((352, "结晶余烬"),)),
+    ("铁匠巴摩斯", ((363, "混沌余烬"), (362, "大块火焰余烬"))),
+):
+    _DIALOGUE_MARKERS[_smith] = tuple(
+        (flag, f"交谈并交出了{ember}", f"您要将{ember}交给对方吗？选择「是」") for flag, ember in _embers
+    )
 
-def quest_progress(is_set, *, learned_hurrah=False):
+# Use both the learned gesture and the consumed teaching flag. Some starting
+# classes already know Joy or Prayer, so those do not establish a conversation.
+_GESTURE_DIALOGUES = {
+    "索尔隆德的佩特鲁斯": (9, 280, "耸肩", "第1次攀谈"),
+    "东国的芝": (10, 281, "仰望天空", "加入森林的狩猎者誓约后，第1次攀谈"),
+    "铁匠安德烈": (7, 282, "欢呼", "第1次攀谈"),
+    "卡利姆的欧兹华德": (11, 283, "这是什么！", "第1次攀谈"),
+    "乌拉席露的幽暗": (6, 284, "正式鞠躬", "召唤后攀谈"),
+    "帕奇": (12, 285, "五体投地", None),
+}
+
+
+def quest_progress(is_set, *, gestures=None):
     result = []
     for name, stages in _QUESTS:
         status, location, flags, *placement = next(
@@ -448,10 +471,12 @@ def quest_progress(is_set, *, learned_hurrah=False):
                                       if is_set is not None and is_set(flag)), ("", None))
             if heading:
                 anchor = "confirmed"
-        if name == "铁匠安德烈":
+        if not dialogue and name in _GESTURE_DIALOGUES:
+            index, pending, gesture, section = _GESTURE_DIALOGUES[name]
             dialogue = ""
-            if learned_hurrah and is_set is not None and not is_set(282):
-                dialogue, heading, anchor = "在不死教区向安德烈学会「欢呼」", "第1次攀谈", "related"
+            if gestures and is_set is not None and gestures[index]["unlocked"] and not is_set(pending):
+                dialogue = "在不死教区向安德烈学会「欢呼」" if name == "铁匠安德烈" else f"交谈并学会「{gesture}」"
+                heading, anchor = section, "related" if section else None
         current_location = None
         if placement:
             current_location = f"{location} · {placement[0]}" if placement[0] else location

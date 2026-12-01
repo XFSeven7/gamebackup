@@ -487,17 +487,20 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
   const exploration = graph.current_id && supportText(tabs, "exploration", "");
   const quests = graph.current_id && supportText(tabs, "quests", "");
   const inventory = graph.current_id && supportText(tabs, "inventory", "");
-  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests && !inventory;
+  const character = graph.current_id && supportText(tabs, "character", "");
+  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests && !inventory && !character;
   $("btnBossProgress").hidden = $("tabBossProgress").hidden = !boss;
   $("tabExploration").hidden = !exploration;
   $("tabNpcQuests").hidden = !quests;
   $("tabAchievements").hidden = !achievements;
   $("tabSaveInventory").hidden = !inventory;
+  $("tabSaveCharacter").hidden = !character;
   $("tabSaveOverview").textContent = supportText(tabs, "overview", "概览");
   $("btnBossProgress").textContent = $("tabBossProgress").textContent = supportText(tabs, "boss", "Boss 进度");
   if (exploration) $("tabExploration").textContent = exploration;
   if (quests) $("tabNpcQuests").textContent = quests;
   if (inventory) $("tabSaveInventory").textContent = inventory;
+  if (character) $("tabSaveCharacter").textContent = character;
   $("tabAchievements").textContent = supportText(tabs, "achievements", "成就");
   $("saveSummary").setAttribute("aria-label", supportText(layout?.labels, "heading", "游戏进度"));
   activateSaveTab(saveTabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.id || "tabSaveOverview");
@@ -639,14 +642,44 @@ function renderAchievementCollections(collections = []) {
   });
 }
 
-function renderExploration(areas) {
+function switchExplorationView() {
+  const views = $("explorationViews");
+  const view = views.hidden ? "items" : views.querySelector("input:checked").value;
+  $("explorationLayout").hidden = view !== "items" || $("explorationLayout").dataset.available !== "true";
+  $("explorationStatus").hidden = view !== "items";
+  $("explorationVisited").hidden = view !== "areas";
+  $("explorationBonfires").hidden = view !== "bonfires";
+}
+
+function renderExploration(areas, world) {
   const pickedUp = areas?.reduce((total, area) => total + area.value, 0);
   const locations = areas?.reduce((total, area) => total + area.target, 0);
   $("explorationStatus").textContent = locations
     ? `本周目 · 已拾取 ${pickedUp}/${locations} 处`
     : "这份存档没有可读取的探索收集进度。";
   $("explorationRetry").hidden = true;
-  $("explorationLayout").hidden = !locations;
+  $("explorationLayout").dataset.available = String(Boolean(locations));
+  $("explorationViews").hidden = !world;
+  const visited = world?.areas;
+  $("explorationVisited").innerHTML = visited ? `<p class="save-summary-meta">已记录 ${visited.length} 个子区域</p>
+    <ol class="visited-area-list">${visited.map(({name}) => `<li>${escapeHtml(name)}</li>`).join("")}</ol>`
+    : '<p class="save-summary-meta">这份存档没有可读取的到访记录。</p>';
+  const bonfires = world?.bonfires;
+  const fireOrder = (fire) => fire.discovered === true ? 0 : fire.discovered === false ? 1 : 2;
+  const fireRows = [...(bonfires || [])].sort((a, b) => fireOrder(a) - fireOrder(b)).map((fire) => {
+    const progress = [
+      fire.discovered === true ? "已点燃" : fire.discovered === false ? "未点燃" : null,
+      fire.warp_unlocked === true ? "已解锁传送点" : fire.warp_unlocked === false ? "传送点未解锁" : null,
+      fire.discovered === true && Number.isFinite(fire.kindling) ? `注火 ${fire.kindling} 级` : null,
+    ].filter(Boolean).join(" · ");
+    const name = fire.area ? `${fire.area} · ${fire.name}` : fire.name;
+    return [name, progress || "状态未确认"];
+  });
+  const warp = world?.warp_available;
+  $("explorationBonfires").innerHTML = fireRows.length
+    ? `<p class="save-summary-meta">已确认点燃 ${bonfires.filter((fire) => fire.discovered === true).length} 处${typeof warp === "boolean" ? ` · 当前位置传送菜单${warp ? "可用" : "不可用"}` : ""}</p>${renderCharacterRows(fireRows)}`
+    : '<p class="save-summary-meta">这份存档没有可读取的篝火记录。</p>';
+  switchExplorationView();
   if (!locations) return;
 
   const regions = $("explorationAreas");
@@ -980,6 +1013,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("bossProgressStatus").textContent = message;
   $("bossProgressRetry").hidden = !retry;
   $("bossProgressList").replaceChildren();
+  renderExploration(null, null);
   $("explorationStatus").textContent = message;
   $("explorationRetry").hidden = !retry;
   $("explorationLayout").hidden = true;
@@ -998,6 +1032,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("saveSummarySlotLabel").hidden = true;
   $("saveSummaryBody").replaceChildren();
   renderSaveInventory(null, message);
+  renderSaveCharacter({}, message);
 }
 
 function formatSummaryDelta(delta) {
@@ -1006,6 +1041,41 @@ function formatSummaryDelta(delta) {
 
 function formatSummaryValue(value) {
   return typeof value === "number" ? value.toLocaleString() : value;
+}
+
+function renderCharacterRows(rows) {
+  return `<dl class="character-detail-list">${rows.map(([name, detail]) =>
+    `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(detail)}</dd></div>`).join("")}</dl>`;
+}
+
+function renderSaveCharacter({loadout, covenants, gestures}, message = "这份存档没有可读取的角色详情。") {
+  const status = $("saveCharacterStatus");
+  const details = $("saveCharacterDetails");
+  const available = Boolean(loadout?.equipment || loadout?.spells || covenants || gestures);
+  status.hidden = available;
+  status.textContent = available ? "" : message;
+  if (!available) {
+    details.replaceChildren();
+    return;
+  }
+  const equipment = loadout?.equipment?.map(({slot, name, durability}) =>
+    [slot, `${name || "未装备"}${Number.isFinite(durability) ? ` · 耐久 ${durability}` : ""}`]);
+  const spells = loadout?.spells?.map(({slot, name, uses}) =>
+    [slot, `${name}${Number.isFinite(uses) ? ` · 施放次数 ${uses}` : ""}`]);
+  const pledges = covenants?.map(({name, active, joined, offerings, rank}) => [name, [
+    active ? "当前誓约" : joined === true ? "已开放加入" : joined === false ? "未开放加入" : "状态未确认",
+    Number.isFinite(rank) && joined !== false ? `阶级 +${rank}` : null,
+    Number.isFinite(offerings) && joined !== false ? `献祭 ${offerings}` : null,
+  ].filter(Boolean).join(" · ")]);
+  const gestureRows = gestures?.map(({name, unlocked}) => [name, unlocked ? "已学会" : "未学会"]);
+  const gestureHeading = gestures?.length ? `肢体动作（${gestures.filter(({unlocked}) => unlocked).length}/${gestures.length}）` : "肢体动作";
+  details.innerHTML = [
+    ["当前装备", equipment, "未读取到当前装备。"],
+    ["已记忆法术", spells, spells ? "尚未记忆法术。" : "未读取到法术记忆栏。"],
+    ["誓约进度", pledges, "未读取到誓约数据。"],
+    [gestureHeading, gestureRows, "未读取到肢体动作数据。"],
+  ].map(([title, rows, empty]) => `<section class="character-detail-section"><h2>${title}</h2>
+    ${rows?.length ? renderCharacterRows(rows) : `<p class="save-summary-meta">${empty}</p>`}</section>`).join("");
 }
 
 function switchInventoryPlace() {
@@ -1049,9 +1119,10 @@ function renderSaveInventory(inventory, message = "这份存档没有可读取�
 
 function renderSaveSlot(slot) {
   renderAchievementCollections(slot.achievement_collections);
-  renderExploration(slot.exploration_collections);
+  renderExploration(slot.exploration_collections, slot.world_progress);
   renderNpcQuests(slot);
   renderSaveInventory(slot.inventory);
+  renderSaveCharacter(slot);
   $("achievementContext").textContent = slot.achievement_context || "";
   $("achievementContext").hidden = !slot.achievement_context;
   const label = (key, fallback) => escapeHtml(supportText(summaryLayout?.labels, key, fallback));
@@ -1941,6 +2012,10 @@ $("settingsCheckUpdate").onclick = () => showAvailableUpdate(true);
 $("settingsClose").onclick = () => $("settingsPanel").close();
 $("settingsPanel").addEventListener("close", presentUpdatePrompt);
 for (const tab of saveTabs) tab.onclick = () => activateSaveTab(tab.id);
+$("explorationViews").onchange = () => {
+  switchExplorationView();
+  $("saveSummary").scrollTop = 0;
+};
 $("saveInventoryPlaces").onchange = () => {
   switchInventoryPlace();
   $("saveSummary").scrollTop = 0;

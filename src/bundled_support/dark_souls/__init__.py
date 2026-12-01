@@ -67,18 +67,87 @@ def _snapshot(repo, blob_id):
 
 def _changes(slot, old):
     changes = []
+    former_journey = old["facts"].get("当前周目")
+    journey = slot["facts"].get("当前周目")
     for label, after in {**slot["facts"], "游玩时长": slot["play_time"]}.items():
         before = old["play_time"] if label == "游玩时长" else old["facts"].get(label)
-        if before is not None and before != after:
+        if label == "上一周目结局" and after != "未记录" and former_journey is not None and journey == former_journey + 1:
+            changes.append({"label": "本次结局", "before": "无", "after": after})
+        elif before is not None and before != after:
             changes.append({"label": label, "before": before, "after": after})
     if defeated := _new_bosses(slot, old):
         changes.append({"label": "新击败 Boss", "before": "无", "after": "、".join(defeated)})
+    changes.extend(_character_changes(slot, old))
     return changes
 
 
-def _new_bosses(slot, old):
+def _character_changes(slot, old):
+    for key, label in (("equipment", "装备"), ("spells", "法术记忆")):
+        before = (old.get("loadout") or {}).get(key)
+        after = (slot.get("loadout") or {}).get(key)
+        if before is None or after is None:
+            continue
+        previous = {row["slot"]: row.get("name") for row in before}
+        current = {row["slot"]: row.get("name") for row in after}
+        for position in dict.fromkeys((*previous, *current)):
+            former, name = previous.get(position), current.get(position)
+            if former != name:
+                yield {"label": f"{label} · {position}", "before": former or "无", "after": name or "无"}
+
+    previous_covenants, covenants = old.get("covenants"), slot.get("covenants")
+    if previous_covenants is not None and covenants is not None:
+        former = next((row["name"] for row in previous_covenants if row["active"]), "无")
+        active = next((row["name"] for row in covenants if row["active"]), "无")
+        if former != active:
+            yield {"label": "当前誓约", "before": former, "after": active}
+        previous = {row["name"]: row for row in previous_covenants}
+        for row in covenants:
+            if (prior := previous.get(row["name"])) is None:
+                continue
+            for key, label in (("offerings", "献祭"), ("rank", "誓约阶级")):
+                if prior[key] is not None and row[key] is not None and prior[key] != row[key]:
+                    yield {"label": f"{label} · {row['name']}", "before": prior[key], "after": row[key]}
+
+    old_gestures = {row["name"]: row["unlocked"] for row in old.get("gestures") or []}
+    learned = [row["name"] for row in slot.get("gestures") or [] if row["unlocked"] and old_gestures.get(row["name"]) is False]
+    if learned:
+        yield {"label": "新学动作", "before": "无", "after": "、".join(learned)}
+
+    if not _same_journey(slot, old):
+        return
+    old_world = old.get("world_progress") or {}
+    world = slot.get("world_progress") or {}
+    if old_world.get("areas") is not None:
+        visited = {row["id"] for row in old_world["areas"]}
+        discovered = [row["name"] for row in world.get("areas") or [] if row["id"] not in visited]
+        if discovered:
+            yield {"label": "新增到访区域", "before": "无", "after": "、".join(discovered)}
+    previous_fires = {(row.get("area"), row["name"]): row for row in old_world.get("bonfires") or []}
+    for row in world.get("bonfires") or []:
+        if (prior := previous_fires.get((row.get("area"), row["name"]))) is None:
+            continue
+        if prior.get("discovered") is False and row.get("discovered") is True:
+            yield {"label": f"点燃 · {row['name']}", "before": "未点燃", "after": "已点燃"}
+        if prior.get("warp_unlocked") is False and row.get("warp_unlocked") is True:
+            yield {"label": f"传送 · {row['name']}", "before": "未解锁", "after": "已解锁"}
+        if type(prior.get("kindling")) is int and type(row.get("kindling")) is int and prior["kindling"] != row["kindling"]:
+            yield {"label": f"注火 · {row['name']}", "before": prior["kindling"], "after": row["kindling"]}
+
+    previous_chats = {row["name"]: row.get("dialogue") for row in old.get("npc_quests") or [] if row["supported"]}
+    for row in slot.get("npc_quests") or []:
+        before = previous_chats.get(row["name"])
+        after = row.get("dialogue")
+        if row["name"] in previous_chats and after and before != after:
+            yield {"label": f"对话 · {row['name']}", "before": before or "未确认", "after": after}
+
+
+def _same_journey(slot, old):
     journey = slot["facts"].get("当前周目")
-    if journey is None or journey != old["facts"].get("当前周目"):
+    return journey is not None and journey == old["facts"].get("当前周目")
+
+
+def _new_bosses(slot, old):
+    if not _same_journey(slot, old):
         return []
     alive = {row["name"] for row in old["boss_progress"] or [] if not row["unlocked"]}
     return [row["name"] for row in slot["boss_progress"] or [] if row["unlocked"] and row["name"] in alive]

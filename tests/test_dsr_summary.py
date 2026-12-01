@@ -36,9 +36,46 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertNotIn("当前周目", _character(data, 0)["facts"])
                 struct.pack_into("<4I", data, offset, 12, 0xFFFFFFFF, 1012962, 2048)
                 struct.pack_into("<2I", data, offset + 17 - 0xC13, clears, ending)
-                self.assertEqual(_character(data, 0)["facts"]["当前周目"], clears + 1)
+                facts = _character(data, 0)["facts"]
+                self.assertEqual(facts["当前周目"], clears + 1)
+                self.assertEqual(facts.get("上一周目结局"), (None, "传火", "黑暗之王")[ending])
                 struct.pack_into("<I", data, offset + 17 - 0xC13 + 4, 0xFFFFFFFF)
                 self.assertNotIn("当前周目", _character(data, 0)["facts"])
+
+    def test_compare_character_and_world_progress_between_backups(self):
+        def snapshot(journey, advanced):
+            return {
+                "facts": {"当前周目": journey}, "play_time": "0:02:00", "boss_progress": [],
+                "loadout": {"equipment": [{"slot": "右手武器 1", "name": "大剑" if advanced else "长剑"}],
+                            "spells": [{"slot": "记忆槽 2", "name": "治疗"}] if advanced
+                            else [{"slot": "记忆槽 1", "name": "火球"}]},
+                "covenants": [{"name": "太阳战士", "active": advanced, "offerings": 10 if advanced else 0,
+                               "rank": 1 if advanced else 0}],
+                "gestures": [{"name": "欢呼", "unlocked": advanced}],
+                "world_progress": {
+                    "areas": [{"id": 101000, "name": "城外不死镇"}] if advanced else [],
+                    "bonfires": [{"name": "不死镇篝火", "area": "城外不死镇", "discovered": advanced,
+                                  "warp_unlocked": advanced, "kindling": int(advanced)}],
+                },
+                "npc_quests": [{"name": "铁匠安德烈", "supported": True,
+                                "dialogue": "交出了余烬" if advanced else None}],
+            }
+
+        old = snapshot(1, False)
+        changes = {row["label"]: row["after"] for row in _changes(snapshot(1, True), old)}
+        self.assertEqual(changes, {
+            "装备 · 右手武器 1": "大剑", "法术记忆 · 记忆槽 1": "无", "法术记忆 · 记忆槽 2": "治疗",
+            "当前誓约": "太阳战士", "献祭 · 太阳战士": 10, "誓约阶级 · 太阳战士": 1, "新学动作": "欢呼",
+            "新增到访区域": "城外不死镇", "点燃 · 不死镇篝火": "已点燃", "传送 · 不死镇篝火": "已解锁",
+            "注火 · 不死镇篝火": 1, "对话 · 铁匠安德烈": "交出了余烬",
+        })
+        new_journey = snapshot(2, True)
+        new_journey["facts"]["上一周目结局"] = "传火"
+        changes = {row["label"]: row["after"] for row in _changes(new_journey, old)}
+        self.assertEqual(changes["本次结局"], "传火")
+        self.assertNotIn("新增到访区域", changes)
+        self.assertNotIn("对话 · 铁匠安德烈", changes)
+        self.assertIn("新学动作", changes)
 
     def test_character_reads_deaths_as_the_record_moves(self):
         for offset, deaths in ((0x1F1AC, 0), (0x1F1AC, 3), (0x1F1B8, 12), (0x1F2D8, 39)):

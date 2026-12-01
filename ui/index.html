@@ -76,6 +76,7 @@
         <section id="saveSummary" aria-label="游戏进度" hidden>
           <div id="saveSummaryTabs" role="tablist" aria-label="存档详情" hidden>
             <button type="button" id="tabSaveOverview" role="tab" aria-selected="true" aria-controls="saveSummaryOverview">概览</button>
+            <button type="button" id="tabSaveCharacter" role="tab" aria-selected="false" aria-controls="saveCharacter" tabindex="-1" hidden>角色</button>
             <button type="button" id="tabBossProgress" role="tab" aria-selected="false" aria-controls="bossProgress" tabindex="-1">Boss 进度</button>
             <button type="button" id="tabExploration" role="tab" aria-selected="false" aria-controls="exploration" tabindex="-1" hidden>探索收集</button>
             <button type="button" id="tabNpcQuests" role="tab" aria-selected="false" aria-controls="npcQuests" tabindex="-1" hidden>NPC 支线</button>
@@ -96,13 +97,24 @@
             <button type="button" id="bossProgressRetry" hidden>重新读取</button>
             <ol id="bossProgressList" aria-label="Boss 剧情出场顺序"></ol>
           </div>
+          <div id="saveCharacter" class="save-summary-content" role="tabpanel" aria-labelledby="tabSaveCharacter" tabindex="0" hidden>
+            <p id="saveCharacterStatus" class="save-summary-meta" role="status" hidden></p>
+            <div id="saveCharacterDetails"></div>
+          </div>
           <div id="exploration" class="save-summary-content" role="tabpanel" aria-labelledby="tabExploration" tabindex="0" hidden>
+            <div id="explorationViews" class="achievement-filters" role="radiogroup" aria-label="探索分类" hidden>
+              <label><input type="radio" name="explorationView" value="items" checked><span>收集道具</span></label>
+              <label><input type="radio" name="explorationView" value="areas"><span>到访区域</span></label>
+              <label><input type="radio" name="explorationView" value="bonfires"><span>篝火</span></label>
+            </div>
             <p id="explorationStatus" class="save-summary-meta" role="status"></p>
             <button type="button" id="explorationRetry" hidden>重新读取</button>
             <div id="explorationLayout" class="collection-split" hidden>
               <ul id="explorationAreas" class="collection-navigation" aria-label="探索区域"></ul>
               <section id="explorationItems" class="collection-pane" aria-labelledby="explorationAreaHeading"></section>
             </div>
+            <section id="explorationVisited" aria-label="到访区域" hidden></section>
+            <section id="explorationBonfires" aria-label="篝火" hidden></section>
           </div>
           <div id="npcQuests" class="save-summary-content" role="tabpanel" aria-labelledby="tabNpcQuests" tabindex="0" hidden>
             <p id="npcQuestStatus" class="save-summary-meta" role="status"></p>

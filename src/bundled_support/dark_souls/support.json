@@ -4,13 +4,13 @@
   "version": "1.0.6",
   "api_min": 1,
   "api_max": 1,
-  "notes": "显示角色属性、周目、累计死亡次数、世界进度、Boss 进度、分区探索收集、NPC 支线和 Steam 成就。在分支树标记新击败的 Boss，并按类别读取随身背包和无底木箱的中文物品名称与数量。",
+  "notes": "查看装备与耐久、已记忆法术、誓约、动作、周目结局、累计死亡次数、到访区域与篝火、Boss 进度、探索收集、NPC 支线、Steam 成就和背包物品，并比较相邻备份的变化。",
   "match": {
     "steam_app_ids": ["570940"],
     "path_suffix": ["NBGI", "DARK SOULS REMASTERED"]
   },
   "layout": {
-    "tabs": {"boss": "Boss 进度", "exploration": "探索收集", "quests": "NPC 支线", "achievements": "成就", "inventory": "背包"},
+    "tabs": {"boss": "Boss 进度", "exploration": "探索收集", "quests": "NPC 支线", "achievements": "成就", "inventory": "背包", "character": "角色"},
     "sections": ["facts", "changes", "boss"],
     "labels": {
       "boss": "本周目 Boss 进度",

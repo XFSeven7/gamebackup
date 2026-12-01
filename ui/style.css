@@ -381,6 +381,16 @@ button.npc-quest-portrait:disabled { cursor: default; }
 .collection-items tr[data-ownership="owned"] td:last-child { color: var(--milestone-mark); }
 .collection-items small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 #saveInventoryPlaces { margin: 0 0 12px; }
+#explorationViews { flex-wrap: wrap; width: fit-content; margin: 0 0 12px; }
+#explorationViews label { flex: none; }
+#explorationViews span { padding-inline: 9px; }
+#saveCharacterDetails { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 18px 22px; }
+.character-detail-section h2 { font-size: 15px; margin: 0 0 6px; }
+.character-detail-list { margin: 0; }
+.character-detail-list > div { display: flex; justify-content: space-between; gap: 10px; padding-block: 6px; border-bottom: 1px solid var(--line); }
+.character-detail-list dd { margin: 0; text-align: end; color: var(--muted); }
+.visited-area-list { padding-inline-start: 22px; margin: 0; }
+.visited-area-list li { padding: 4px 0; }
 #saveInventory .inventory-categories { flex-wrap: wrap; width: fit-content; margin-bottom: 8px; }
 #saveInventory .inventory-categories label { flex: none; }
 #saveInventory .inventory-categories span { padding-inline: 8px; white-space: nowrap; }
