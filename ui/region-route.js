@@ -101,7 +101,9 @@ function renderRegionRoute(guide, recommendedId, progress = {}, message = "这�
     const confirmed = progress?.[node.id];
     detail.innerHTML = `<h2>${escapeHtml(node.name)}</h2><p class="save-summary-meta">${escapeHtml(node.summary)}</p>
       ${confirmed?.length ? list("存档已确认", confirmed) : ""}
-      ${list("区域目标", node.tasks)}${list("NPC 与支线", node.npcs)}
+      ${list("区域目标", node.tasks)}
+      ${renderRouteAssistance(guide.boss_assistance?.[node.assistance])}
+      ${node.npcs.length ? list("NPC 与支线", node.npcs) : ""}
       ${node.note ? `<p class="region-route-note">${escapeHtml(node.note)}</p>` : ""}`;
     if (node.next.length) {
       const heading = document.createElement("h3");
@@ -122,6 +124,19 @@ function renderRegionRoute(guide, recommendedId, progress = {}, message = "这�
   }
 
   select(suggested || guide.nodes[0], true);
+}
+
+function renderRouteAssistance(assistance) {
+  if (!assistance) return "";
+  const {boss, helpers, cutscene} = assistance;
+  const locationLabel = cutscene ? "触发位置" : "召唤符位置";
+  return `<h3>Boss 战协助 · ${escapeHtml(boss)}</h3>
+    <p class="save-summary-meta">${cutscene ? "开战前事件" : "召唤前需在篝火逆转活尸、恢复肉身，且该 Boss 尚未击败。"}</p>
+    <ul>${helpers.map(({npc, condition, location}) => `<li>
+      <strong>${escapeHtml(npc)}</strong>
+      <div>条件：${escapeHtml(condition)}</div>
+      <div>${locationLabel}：${escapeHtml(location)}</div>
+    </li>`).join("")}</ul>`;
 }
 
 function routeConnection(from, to, rowHeight, top) {

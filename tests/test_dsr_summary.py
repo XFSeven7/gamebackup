@@ -50,6 +50,22 @@ class DarkSoulsSummaryTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertEqual(recommended_region(flags.__contains__), expected)
 
+    def test_region_route_contains_boss_assistance_for_both_four_kings_routes(self):
+        from bundled_support.dark_souls.region_route import REGION_ROUTE
+
+        nodes = {node["id"]: node for node in REGION_ROUTE["nodes"]}
+        assistance = REGION_ROUTE["boss_assistance"]
+        self.assertEqual(len(assistance), 12)
+        self.assertEqual(nodes["newlondo"]["assistance"], nodes["kingsearly"]["assistance"])
+        self.assertEqual({node["assistance"] for node in nodes.values() if "assistance" in node},
+                         set(assistance))
+        four_kings = assistance[nodes["newlondo"]["assistance"]]
+        self.assertIn("月光蝶", four_kings["helpers"][0]["condition"])
+        manus = assistance[nodes["chasm"]["assistance"]]
+        self.assertIn("救出幼年希夫", manus["helpers"][0]["condition"])
+        self.assertIn("场内", manus["helpers"][0]["location"])
+        self.assertTrue(assistance[nodes["dragon"]["assistance"]]["cutscene"])
+
     def test_journey_follows_the_event_flags_instead_of_a_fixed_byte(self):
         for offset, clears, ending in ((0x1F1AC, 0, 0), (0x1F1B8, 2, 1), (0x1F2D8, 258, 2)):
             with self.subTest(offset=hex(offset), clears=clears):
