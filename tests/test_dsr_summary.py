@@ -284,6 +284,26 @@ class DarkSoulsSummaryTests(unittest.TestCase):
             self.assertEqual(row["dialogue_anchor"], "confirmed")
             self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
 
+    def test_shiva_dialogue_uses_the_saved_greetings_without_requiring_the_gesture(self):
+        from urllib.parse import unquote, urlsplit
+        from bundled_support.dark_souls.quests import quest_progress
+
+        def shiva(flags):
+            return next(row for row in quest_progress(flags.__contains__) if row["name"] == "东国的芝")
+
+        # The relocation flag can also be set by Alvina. Membership and presence are not dialogue.
+        flags = {281, 857, 1600, 11400582}
+        self.assertEqual(shiva(flags)["dialogue"], "")
+        for recorded, location, heading in (
+            ({71200026}, "黑森林庭院", "加入森林的狩猎者誓约后，第1次攀谈"),
+            ({71200026, 71200066}, "病村", "到达病村后，第1次攀谈"),
+        ):
+            with self.subTest(location=location):
+                row = shiva(flags | recorded)
+                self.assertIn(location, row["dialogue"])
+                self.assertEqual(row["dialogue_anchor"], "confirmed")
+                self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
+
     def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
         data = character_bytes()
         offset = 0x1F1AC
