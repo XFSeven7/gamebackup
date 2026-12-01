@@ -28,6 +28,29 @@ def character_bytes():
 
 
 class DarkSoulsSummaryTests(unittest.TestCase):
+    def test_region_route_contains_first_playthrough_preparation_for_combat_areas(self):
+        from bundled_support.dark_souls.region_route import REGION_ROUTE
+
+        nodes = {node["id"]: node for node in REGION_ROUTE["nodes"]}
+        for region, level, weapon in (
+            ("asylum", [1, 6], [0, 0]),
+            ("blight", [25, 40], [5, 5]),
+            ("anor", [45, 60], [10, 10]),
+            ("chasm", [60, 80], [12, 15]),
+        ):
+            with self.subTest(region=region):
+                self.assertEqual(nodes[region]["preparation"], {"level": level, "weapon": weapon})
+        self.assertEqual(nodes["kingsearly"]["preparation"], nodes["newlondo"]["preparation"])
+        for node in nodes.values():
+            if node["id"] in {"firelink", "vessel", "kaathe", "altar", "dlcgate", "souls", "linkfire", "darklord"}:
+                self.assertNotIn("preparation", node)
+                continue
+            preparation = node["preparation"]
+            level_min, level_max = preparation["level"]
+            weapon_min, weapon_max = preparation["weapon"]
+            self.assertTrue(1 <= level_min <= level_max, node["id"])
+            self.assertTrue(0 <= weapon_min <= weapon_max <= 15, node["id"])
+
     def test_region_route_recommends_verified_milestones_and_links_each_node(self):
         from bundled_support.dark_souls.region_route import REGION_ROUTE, recommended_region, region_progress
 

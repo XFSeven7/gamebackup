@@ -111,6 +111,7 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
     const list = (heading, rows) => `<h3>${heading}</h3><ul>${rows.map((row) => `<li>${formatText(row)}</li>`).join("")}</ul>`;
     const confirmed = slot.region_route_progress?.[node.id];
     detail.innerHTML = `<h2>${formatText(node.name)}</h2><p class="save-summary-meta">${formatText(node.summary)}</p>
+      ${renderRoutePreparation(node.preparation)}
       ${confirmed?.length ? list("存档已确认", confirmed) : ""}
       ${list("区域目标", node.tasks)}
       ${renderRouteAssistance(guide.boss_assistance?.[node.assistance], formatText)}
@@ -135,6 +136,18 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
   }
 
   select(suggested || guide.nodes[0], true);
+}
+
+function renderRoutePreparation(preparation) {
+  if (!preparation) return "";
+  const range = ([min, max], prefix = "") => escapeHtml(min === max
+    ? `${prefix}${min}`
+    : `${prefix}${min}–${prefix}${max}`);
+  return `<h3>一周目单人推图参考</h3>
+    <dl class="save-summary-facts">
+      <div><dt>推荐角色等级</dt><dd>${range(preparation.level)}</dd></div>
+      <div><dt>普通武器强化</dt><dd>${range(preparation.weapon, "+")}</dd></div>
+    </dl>`;
 }
 
 function routeNpcText(aliases, quests) {

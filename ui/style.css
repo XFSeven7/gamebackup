@@ -441,6 +441,7 @@ button.npc-quest-portrait:disabled { cursor: default; }
 }
 #regionRouteDetail h2 { margin: 0; font-size: 16px; }
 #regionRouteDetail h3 { margin: 9px 0 4px; font-size: 13px; }
+#regionRouteDetail .save-summary-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
 #regionRouteDetail ul { margin: 0; padding-inline-start: 18px; font-size: 13px; }
 #regionRouteDetail li + li { margin-top: 3px; }
 .route-npc-link {
