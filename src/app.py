@@ -26,7 +26,7 @@ from paths import WEBVIEW2_HELP, ui_index, webview2_installed
 from scheduler import Scheduler
 from steam import _steam_root, scan_installed_games, steam_display_name, steam_game_icon
 from storage import backup_root, default_backup_root, lock_backup_instance, migrate_backup
-from store import add_tag, branch_exists, commit_manual, delete_line, delete_node as drop_node, filter_auto_nodes, graph, init_repo, put_note, rename_line
+from store import add_tag, branch_exists, commit_manual, delete_line, delete_node as drop_node, filter_auto_nodes, graph, init_repo, latest_backup_time, put_note, rename_line
 from updater import check_release, stage_release, start_installer
 
 DEFAULT_ROOT = default_backup_root()
@@ -224,11 +224,14 @@ class Api:
             row["display_name"] = support.name if support and it.name == path.name else steam_display_name(app_id, it.name)
             row["icon"] = steam_game_icon(steam_root, app_id)
             row["path_short"] = _short_path(it.path)
-            nbytes = dir_nbytes(repo_dir(ROOT, it.id))
+            repo = repo_dir(ROOT, it.id)
+            nbytes = dir_nbytes(repo)
             row["size_bytes"] = nbytes
             row["size_text"] = format_bytes(nbytes)
-            out.append(row)
-        return out
+            updated = latest_backup_time(repo)
+            out.append(((updated is not None, updated or 0), row))
+        out.sort(key=lambda entry: entry[0], reverse=True)
+        return [row for _, row in out]
 
     def scan_steam_games(self) -> list[dict[str, str]]:
         games = scan_installed_games()

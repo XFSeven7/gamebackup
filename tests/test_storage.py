@@ -9,14 +9,40 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from backup import add_folder, repo_dir
 from app import Api
-from config import load
+from config import AppConfig, ManagedFolder, load, save
 from scheduler import Scheduler
 from storage import backup_root, lock_backup_instance, migrate_backup
-from store import add_tag, graph
+from store import add_tag, graph, init_repo
+from dulwich import porcelain
 from dulwich.repo import Repo
 
 
 class BackupLocationTest(unittest.TestCase):
+    def test_my_games_sorts_by_latest_backup_across_branches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ids = ["first", "missing", "second", "tied"]
+            save(root, AppConfig(items=[ManagedFolder(id=item_id, name=item_id, path=str(root / item_id))
+                                        for item_id in ids]))
+
+            def commit_at(item_id, timestamp):
+                repo = repo_dir(root, item_id)
+                return porcelain.commit(str(repo), message=b"backup", author=b"test <test@local>",
+                                        commit_timestamp=timestamp)
+
+            for item_id, timestamp in (("first", 100), ("second", 200), ("tied", 200)):
+                init_repo(repo_dir(root, item_id))
+                commit_at(item_id, timestamp)
+
+            api = Api(Scheduler(root))
+            with patch("app.ROOT", root), patch("app._steam_root", return_value=None):
+                self.assertEqual([row["id"] for row in api.list_items()], ["second", "tied", "first", "missing"])
+                with Repo(str(repo_dir(root, "first"))) as repo:
+                    previous = repo.refs[b"refs/heads/main"]
+                    repo.refs[b"refs/heads/another"] = commit_at("first", 300)
+                    repo.refs[b"refs/heads/main"] = previous
+                self.assertEqual([row["id"] for row in api.list_items()], ["first", "second", "tied", "missing"])
+
     def test_live_summary_reads_unbacked_save_without_changing_history(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "backup"

@@ -1822,6 +1822,7 @@ async function restore() {
     const r = await api().restore(itemId, node.id, true);
     if (!r.ok) return askOk(r.error);
     if (selectedId === itemId) selectedNode = null;
+    await refreshItems();
     await loadGraph();
   } finally {
     setBusy(false);
@@ -1838,6 +1839,7 @@ async function newLine() {
     const r = await api().create_line(selectedId, selectedNode.id, name);
     if (!r.ok) return askOk(r.error);
     selectedNode = null;
+    await refreshItems();
     await loadGraph();
   } finally {
     setBusy(false);
@@ -1861,6 +1863,7 @@ async function deleteNode() {
   const r = await api().delete_node(selectedId, selectedNode.id);
   if (!r.ok) return askOk(r.error);
   selectedNode = null;
+  await refreshItems();
   await loadGraph();
 }
 
@@ -2007,6 +2010,7 @@ $("btnSaveNow").onclick = async () => {
     if (!r.ok) return askOk(r.error);
     if (r.skipped) return askOk("现在和上一版一样，没有新进度要存");
     selectedNode = null;
+    await refreshItems();
     await loadGraph();
   } finally {
     setBusy(false);

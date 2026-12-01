@@ -6,6 +6,8 @@ from datetime import datetime
 from pathlib import Path
 
 from dulwich import porcelain
+from dulwich.errors import NotGitRepository
+from dulwich.objects import Commit
 from dulwich.repo import Repo
 from dulwich.walk import Walker
 
@@ -328,6 +330,23 @@ def add_tag(path: Path, commit_id: str, name: str) -> None:
 
 def _display_line(name: str) -> str:
     return "主线" if name == "main" else name
+
+
+def latest_backup_time(path: Path) -> int | None:
+    """Return the latest commit time across the game's backup branches."""
+    times = []
+    try:
+        with Repo(_p(path)) as repo:
+            for tip in set(repo.refs.as_dict(b"refs/heads").values()):
+                try:
+                    commit = repo[tip]
+                except (KeyError, OSError):
+                    continue
+                if isinstance(commit, Commit):
+                    times.append(commit.commit_time)
+    except (NotGitRepository, OSError):
+        return None
+    return max(times, default=None)
 
 
 def filter_auto_nodes(g: dict, hide_auto: bool) -> dict:
