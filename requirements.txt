@@ -1,4 +1,4 @@
-dulwich>=0.22
+dulwich>=1.2.12
 cryptography>=44.0
 pywebview>=6.0
 pystray>=0.19

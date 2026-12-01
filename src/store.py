@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+import stat
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from dulwich import porcelain
 from dulwich.errors import NotGitRepository
-from dulwich.objects import Commit, Tag
+from dulwich.file import GitFile
+from dulwich.objects import Commit, Tag, Tree, S_ISGITLINK
 from dulwich.repo import Repo
 from dulwich.walk import ORDER_TOPO, Walker
 
@@ -472,6 +474,66 @@ def simplify_history(path: Path, g: dict, drop: set[str]) -> None:
             raise
 
 
+def reclaim_backup_space(path: Path, *, dry_run: bool = False) -> bool:
+    """Remove objects no longer needed by refs or the staged backup work tree."""
+    with Repo(_p(path)) as repo:
+        store = repo.object_store
+        present = set(store)
+        refs = repo.refs.as_dict()
+        if b"HEAD" not in refs:
+            return False
+        pending = list(refs.values())
+        reachable = set()
+        if repo.has_index():
+            reachable.update(sha for _, sha, mode in repo.open_index().iterobjects() if not S_ISGITLINK(mode))
+        visited = set()
+        while pending:
+            sha = pending.pop()
+            if sha in visited:
+                continue
+            visited.add(sha)
+            obj = store[sha]
+            if isinstance(obj, Commit):
+                pending.extend([obj.tree, *obj.parents])
+            elif isinstance(obj, Tag):
+                pending.append(obj.object[1])
+            elif isinstance(obj, Tree):
+                for entry in obj.items():
+                    if stat.S_ISDIR(entry.mode):
+                        pending.append(entry.sha)
+                    elif not S_ISGITLINK(entry.mode):
+                        reachable.add(entry.sha)
+        reachable.update(visited)
+        if reachable - present:
+            raise ValueError("备份对象缺失，无法回收空间。")
+        loose, packed = set(), set()
+        for sha in present - reachable:
+            if store.contains_loose(sha):
+                loose.add(sha)
+            if store.contains_packed(sha):
+                packed.add(sha)
+        if dry_run or not (loose or packed):
+            return bool(loose or packed)
+        _remove_discarded_reflog_entries(Path(repo.controldir()) / "logs", reachable)
+        if packed:
+            store.repack(exclude=loose | packed)
+        else:
+            for sha in loose:
+                store.delete_loose_object(sha)
+        return True
+
+
+def _remove_discarded_reflog_entries(logs: Path, reachable: set[bytes]) -> None:
+    for log in logs.rglob("*"):
+        if not log.is_file() or log.is_symlink() or log.name.endswith(".lock"):
+            continue
+        with GitFile(str(log), "wb") as out:
+            for line in log.read_bytes().splitlines(keepends=True):
+                old, new, rest = line.split(b" ", 2)
+                if new in reachable:
+                    out.write(b" ".join((old if old in reachable else b"0" * len(new), new, rest)))
+
+
 def filter_auto_nodes(g: dict, hide_auto: bool) -> dict:
     """关掉时藏纯自动点。打开时画出所有自动存档。"""
     by_id = {n["id"]: n for n in g["nodes"]}
@@ -515,7 +577,11 @@ def filter_auto_nodes(g: dict, hide_auto: bool) -> dict:
 
 
 def graph(path: Path, hide_auto: bool, current_line: str) -> dict:
-    repo = Repo(_p(path))
+    with Repo(_p(path)) as repo:
+        return _graph(repo, path, hide_auto, current_line)
+
+
+def _graph(repo: Repo, path: Path, hide_auto: bool, current_line: str) -> dict:
     lines = []
     include: list[bytes] = []
     for ref in repo.refs.keys():

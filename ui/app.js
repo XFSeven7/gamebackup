@@ -2007,28 +2007,35 @@ async function simplifyGraph() {
     const preview = await api().simplify_graph(itemId);
     if (!preview.ok) return askOk(preview.error);
     if (itemId !== selectedId || !showGraph) return;
-    if (!preview.count) {
+    if (!preview.reclaimable) {
       return askOk(preview.unverified ? "没有可安全删除的自动存档。进度无法确认的节点及其相邻存档已保留。" : "没有可简化的自动存档。");
     }
+    const description = preview.count
+      ? `将删除 ${preview.count} 份普通自动存档并回收空间。每条分支的最新存档、关键节点及其前一份普通自动存档会保留。${
+        preview.unverified ? "\n进度无法确认的节点及其相邻存档会保留。" : ""
+      }`
+      : "没有需要删除的自动存档。可以回收之前已从备份历史移除的存档数据。";
     const confirmed = await ask({
       kind: "confirm",
-      message: `将从这个游戏的分支中删除 ${preview.count} 份普通自动存档。每条分支的最新存档、关键节点及其前一份普通自动存档会保留。${
-        preview.unverified ? "\n进度无法确认的节点及其相邻存档会保留。" : ""
-      }\n\n删除后无法在应用中恢复。确定简化分支？`,
-      okLabel: "删除自动存档",
+      message: `${description}\n\n回收的数据无法恢复。确定继续？`,
+      okLabel: preview.count ? "删除并回收" : "回收空间",
       focusCancel: true,
     });
     if (!confirmed || itemId !== selectedId || !showGraph) return;
-    setBusy(true, "正在简化分支…");
+    setBusy(true, "正在回收备份空间…");
     const result = await api().simplify_graph(itemId, preview.plan);
     if (!result.ok) return askOk(result.error);
-    selectedNode = null;
-    lastFitItem = null;
-    hideAuto = false;
-    $("showAuto").checked = true;
+    if (result.count) {
+      selectedNode = null;
+      lastFitItem = null;
+      hideAuto = false;
+      $("showAuto").checked = true;
+    }
     await refreshItems();
-    await loadGraph();
-    return askOk(`已删除 ${result.count} 份普通自动存档。`);
+    if (result.count) await loadGraph();
+    const removed = result.count ? `已删除 ${result.count} 份普通自动存档。\n` : "";
+    const reclaimed = result.reclaimed_bytes ? `已回收 ${formatBytes(result.reclaimed_bytes)}。` : "本次未释放磁盘空间。";
+    return askOk(`${removed}${reclaimed}${result.warning ? `\n${result.warning}` : ""}`);
   } catch {
     return askOk("暂时无法简化分支，请重新读取分支后再试。");
   } finally {

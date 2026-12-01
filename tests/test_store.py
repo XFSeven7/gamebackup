@@ -1,5 +1,5 @@
 import json
-import json
+import os
 import sys
 import tempfile
 import unittest
@@ -16,12 +16,65 @@ from store import (
     graph,
     init_repo,
     put_note,
+    reclaim_backup_space,
     simplification_candidates,
     simplify_history,
 )
 
 
 class StoreTest(unittest.TestCase):
+    def test_reclaim_backup_space_removes_old_saves_without_touching_refs_or_index(self):
+        from dulwich import porcelain
+        from dulwich.repo import Repo
+
+        for packed in (False, True):
+            with self.subTest(packed=packed), tempfile.TemporaryDirectory() as directory:
+                repo = Path(directory) / "repo"
+                init_repo(repo)
+                saved = repo / "nested" / "save.dat"
+                saved.parent.mkdir()
+                saved.write_bytes(b"first")
+                first = commit_manual(repo, "first")
+                saved.write_bytes(os.urandom(64 * 1024))
+                discarded = commit_auto(repo, "discarded")
+                saved.write_bytes(b"just before the milestone")
+                commit_auto(repo, "before")
+                saved.write_bytes(b"milestone")
+                landmark = commit_manual(repo, "milestone")
+                create_line(repo, first, "other")
+                add_tag(repo, landmark, "keep")
+                put_note(repo, landmark, "keep note")
+                reclaim_backup_space(repo)
+                with Repo(str(repo)) as history:
+                    old_id = discarded.encode("ascii")
+                    root = history[history[old_id].tree]
+                    old_blob = history[root[b"nested"][1]][b"save.dat"][1]
+                    if packed:
+                        history.object_store.repack()
+                original = graph(repo, False, "main")
+                self.assertFalse(reclaim_backup_space(repo, dry_run=True))
+                simplify_history(repo, original, {discarded})
+                simplified = graph(repo, False, "main")
+                saved.write_bytes(b"pending stage")
+                porcelain.add(str(repo), ["nested/save.dat"])
+                self.assertTrue(reclaim_backup_space(repo, dry_run=True))
+                with Repo(str(repo)) as history:
+                    self.assertIn(old_blob, history.object_store)
+                self.assertTrue(reclaim_backup_space(repo))
+                self.assertFalse(reclaim_backup_space(repo, dry_run=True))
+                self.assertEqual(graph(repo, False, "main"), simplified)
+                self.assertEqual(saved.read_bytes(), b"pending stage")
+                with Repo(str(repo)) as history:
+                    self.assertNotIn(old_id, history.object_store)
+                    self.assertNotIn(old_blob, history.object_store)
+                    staged = history.open_index()[b"nested/save.dat"].sha
+                    self.assertEqual(history[staged].data, b"pending stage")
+                    for ref in (b"HEAD", b"refs/heads/main"):
+                        for entry in history.read_reflog(ref):
+                            for sha in (entry.old_sha, entry.new_sha):
+                                if sha != b"0" * 40:
+                                    self.assertIn(sha, history.object_store)
+
     def test_simplification_preserves_landmarks_recent_saves_and_branch_heads(self):
         from dulwich.repo import Repo
 

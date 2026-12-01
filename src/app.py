@@ -29,7 +29,8 @@ from steam import _steam_root, scan_installed_games, steam_display_name, steam_g
 from storage import backup_root, default_backup_root, lock_backup_instance, migrate_backup
 from store import (
     add_tag, branch_exists, commit_manual, delete_line, delete_node as drop_node, filter_auto_nodes,
-    graph, init_repo, latest_backup_time, put_note, rename_line, simplification_candidates, simplify_history,
+    graph, init_repo, latest_backup_time, put_note, reclaim_backup_space, rename_line,
+    simplification_candidates, simplify_history,
 )
 from updater import check_release, stage_release, start_installer
 
@@ -548,12 +549,21 @@ class Api:
             plan = sha256("\n".join([history["current_id"], *refs, *sorted(candidates)]).encode("utf-8")).hexdigest()
             if expected_plan is None:
                 return {"ok": True, "count": len(candidates), "plan": plan,
+                        "reclaimable": bool(candidates) or reclaim_backup_space(path, dry_run=True),
                         "unverified": any(node.get("progress_unverified") for node in history["nodes"])}
             if expected_plan != plan:
                 return {"ok": False, "error": "分支历史已变化，请重新预览。"}
-            simplify_history(path, history, candidates)
+            if candidates:
+                simplify_history(path, history, candidates)
+            before = dir_nbytes(path)
+            warning = None
+            try:
+                reclaim_backup_space(path)
+            except Exception:
+                warning = "空间未能完全回收，可以再次点击「简化分支」重试。"
+            reclaimed = max(0, before - dir_nbytes(path))
             self._scheduler.generation += 1
-            return {"ok": True, "count": len(candidates)}
+            return {"ok": True, "count": len(candidates), "reclaimed_bytes": reclaimed, "warning": warning}
         except Exception as error:
             return {"ok": False, "error": str(error)}
 
