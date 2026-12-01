@@ -11,13 +11,18 @@ function revealRegionRouteSelection() {
   else if (bounds.bottom > bottom) summary.scrollTop += bounds.bottom - bottom + 12;
 }
 
-function renderRegionRoute(guide, recommendedId, progress = {}, message = "这份存档没有可读取的推图路线。") {
+function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有可读取的推图路线。") {
   const status = $("regionRouteStatus");
   const content = $("regionRouteGuide");
   const phases = $("regionRoutePhases");
   const map = $("regionRouteMap");
   const detail = $("regionRouteDetail");
   const recommended = $("regionRouteRecommended");
+  if ($("routeNpcPanel").open) {
+    $("npcPortraitPanel").close();
+    $("npcDialoguePanel").close();
+    $("routeNpcPanel").close();
+  }
   content.hidden = !guide?.nodes?.length;
   status.hidden = !content.hidden;
   status.textContent = content.hidden ? message : "";
@@ -25,11 +30,17 @@ function renderRegionRoute(guide, recommendedId, progress = {}, message = "这�
     phases.replaceChildren();
     map.replaceChildren();
     detail.replaceChildren();
+    detail.onclick = null;
     recommended.onclick = null;
     return;
   }
 
   const nodes = new Map(guide.nodes.map((node) => [node.id, node]));
+  const formatText = routeNpcText(guide.npc_aliases, slot.npc_quests);
+  detail.onclick = (event) => {
+    const link = event.target.closest("button[data-npc]");
+    if (link) openNpc?.(link.dataset.npc);
+  };
   let phase = -1;
   const makeButton = (text, action) => {
     const button = document.createElement("button");
@@ -44,7 +55,7 @@ function renderRegionRoute(guide, recommendedId, progress = {}, message = "这�
   }));
   phases.replaceChildren(...tabs);
 
-  const suggested = nodes.get(recommendedId);
+  const suggested = nodes.get(slot.region_route_next);
   recommended.hidden = !suggested;
   if (suggested) {
     recommended.textContent = `建议推进 · ${suggested.name}`;
@@ -97,14 +108,14 @@ function renderRegionRoute(guide, recommendedId, progress = {}, message = "这�
     for (const button of map.querySelectorAll(".region-route-node")) {
       button.setAttribute("aria-pressed", String(button.dataset.id === node.id));
     }
-    const list = (heading, rows) => `<h3>${heading}</h3><ul>${rows.map((row) => `<li>${escapeHtml(row)}</li>`).join("")}</ul>`;
-    const confirmed = progress?.[node.id];
-    detail.innerHTML = `<h2>${escapeHtml(node.name)}</h2><p class="save-summary-meta">${escapeHtml(node.summary)}</p>
+    const list = (heading, rows) => `<h3>${heading}</h3><ul>${rows.map((row) => `<li>${formatText(row)}</li>`).join("")}</ul>`;
+    const confirmed = slot.region_route_progress?.[node.id];
+    detail.innerHTML = `<h2>${formatText(node.name)}</h2><p class="save-summary-meta">${formatText(node.summary)}</p>
       ${confirmed?.length ? list("存档已确认", confirmed) : ""}
       ${list("区域目标", node.tasks)}
-      ${renderRouteAssistance(guide.boss_assistance?.[node.assistance])}
+      ${renderRouteAssistance(guide.boss_assistance?.[node.assistance], formatText)}
       ${node.npcs.length ? list("NPC 与支线", node.npcs) : ""}
-      ${node.note ? `<p class="region-route-note">${escapeHtml(node.note)}</p>` : ""}`;
+      ${node.note ? `<p class="region-route-note">${formatText(node.note)}</p>` : ""}`;
     if (node.next.length) {
       const heading = document.createElement("h3");
       heading.textContent = "下一站与可选分支";
@@ -126,16 +137,38 @@ function renderRegionRoute(guide, recommendedId, progress = {}, message = "这�
   select(suggested || guide.nodes[0], true);
 }
 
-function renderRouteAssistance(assistance) {
+function routeNpcText(aliases, quests) {
+  if (!quests?.length) return escapeHtml;
+  const names = new Map(quests.map(({name}) => [name, name]));
+  for (const [alias, canonical] of Object.entries(aliases || {})) {
+    if (alias && names.has(canonical) && !names.has(alias)) names.set(alias, canonical);
+  }
+  const parts = [...names.keys()].sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(parts.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+  return (text) => {
+    let output = "";
+    let end = 0;
+    for (const match of text.matchAll(pattern)) {
+      const [label] = match;
+      output += escapeHtml(text.slice(end, match.index));
+      output += `<button class="route-npc-link" data-npc="${escapeHtml(names.get(label))}" type="button"
+        aria-haspopup="dialog">${escapeHtml(label)}</button>`;
+      end = match.index + label.length;
+    }
+    return output + escapeHtml(text.slice(end));
+  };
+}
+
+function renderRouteAssistance(assistance, formatText) {
   if (!assistance) return "";
   const {boss, helpers, cutscene} = assistance;
   const locationLabel = cutscene ? "触发位置" : "召唤符位置";
   return `<h3>Boss 战协助 · ${escapeHtml(boss)}</h3>
     <p class="save-summary-meta">${cutscene ? "开战前事件" : "召唤前需在篝火逆转活尸、恢复肉身，且该 Boss 尚未击败。"}</p>
     <ul>${helpers.map(({npc, condition, location}) => `<li>
-      <strong>${escapeHtml(npc)}</strong>
-      <div>条件：${escapeHtml(condition)}</div>
-      <div>${locationLabel}：${escapeHtml(location)}</div>
+      <strong>${formatText(npc)}</strong>
+      <div>条件：${formatText(condition)}</div>
+      <div>${locationLabel}：${formatText(location)}</div>
     </li>`).join("")}</ul>`;
 }
 

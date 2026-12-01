@@ -66,6 +66,16 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertIn("场内", manus["helpers"][0]["location"])
         self.assertTrue(assistance[nodes["dragon"]["assistance"]]["cutscene"])
 
+    def test_region_route_npc_aliases_target_the_npc_quest_roster(self):
+        from bundled_support.dark_souls.quests import quest_progress
+        from bundled_support.dark_souls.region_route import REGION_ROUTE
+
+        names = {quest["name"] for quest in quest_progress(None)}
+        aliases = REGION_ROUTE["npc_aliases"]
+        self.assertLessEqual(set(aliases.values()), names)
+        self.assertEqual(aliases["安德烈"], "铁匠安德烈")
+        self.assertEqual(aliases["幼年希夫"], "巨狼希夫")
+
     def test_journey_follows_the_event_flags_instead_of_a_fixed_byte(self):
         for offset, clears, ending in ((0x1F1AC, 0, 0), (0x1F1B8, 2, 1), (0x1F2D8, 258, 2)):
             with self.subTest(offset=hex(offset), clears=clears):

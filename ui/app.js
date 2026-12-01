@@ -750,15 +750,19 @@ function renderNpcQuests(slot) {
     highlight: quest.dialogue ? "已对话" : "",
     subtitle: quest.current_location ? quest.location : "",
   }));
-  const showDetails = ({name, display_name, description, status, location, current_location, badge, dialogue, dialogue_url, dialogue_anchor, portrait_url}) => {
+  const showDetails = ({name, display_name, description, status, location, current_location, badge, dialogue, dialogue_url, dialogue_anchor, portrait_url},
+    target = details) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
     const route = routes.find(({names}) => names.includes(name));
     const reference = typeof dialogue_url === "string" &&
       dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?")
-      ? '<button type="button" class="npc-dialogue-open">查看台词</button>' : "";
-    details.innerHTML = `<div class="npc-quest-title">
-      <h2 id="npcQuestHeading">${escapeHtml(display_name)}</h2>${reference}</div>
+      ? '<button type="button" class="npc-dialogue-open" aria-haspopup="dialog">查看台词</button>' : "";
+    const inDialog = target !== details;
+    const headingId = inDialog ? "routeNpcHeading" : "npcQuestHeading";
+    const close = inDialog ? '<form method="dialog"><button type="submit" autofocus>关闭</button></form>' : "";
+    target.innerHTML = `<div class="npc-quest-title">
+      <h2 id="${headingId}">${escapeHtml(display_name)}</h2>${reference}${close}</div>
       ${description ? `<p class="npc-quest-bio">${escapeHtml(description)}</p>` : ""}
       <dl class="save-summary-facts">
         <div><dt>存档状态</dt><dd>${escapeHtml(status || badge)}</dd></div>
@@ -779,10 +783,11 @@ function renderNpcQuests(slot) {
             ${step.done || (step.missed && !done) ? "disabled" : ""}><span>${escapeHtml(step.text)}
             <small>${state}</small></span></label></li>`;
         }).join("")}</ol>` : ""}`;
-    details.firstElementChild.prepend(createNpcPortrait(display_name, portrait_url));
-    if (reference) details.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(display_name, dialogue_url, dialogue_anchor);
-    details.scrollTop = 0;
-    details.onchange = (event) => {
+    target.firstElementChild.prepend(createNpcPortrait(display_name, portrait_url));
+    if (reference) target.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(display_name, dialogue_url, dialogue_anchor);
+    target.dataset.npcRoute = route?.id || "";
+    target.scrollTop = 0;
+    target.onchange = (event) => {
       const input = event.target.closest("input[data-step]");
       const step = route?.steps[Number(input?.dataset.step)];
       if (!step) return;
@@ -790,6 +795,11 @@ function renderNpcQuests(slot) {
       else checked.delete(stepKey(route, step));
       if (checked.size) localStorage.setItem(key, JSON.stringify([...checked]));
       else localStorage.removeItem(key);
+      const other = inDialog ? details : $("routeNpcDetails");
+      if (other.dataset.npcRoute === route.id) {
+        const matching = other.querySelector(`input[data-step="${input.dataset.step}"]`);
+        if (matching) matching.checked = input.checked;
+      }
       renderPriorities();
     };
   };
@@ -798,7 +808,7 @@ function renderNpcQuests(slot) {
       ? [...entries].sort((a, b) => a.kaathe_order - b.kaathe_order)
       : entries;
     const listOrder = [...ordered.filter((entry) => !entry.dlc), ...ordered.filter((entry) => entry.dlc)];
-    renderCollectionNavigation(list, listOrder, details.id, showDetails,
+    renderCollectionNavigation(list, listOrder, details.id, (entry) => showDetails(entry),
       ({display_name, portrait_url}) => createNpcPortrait(display_name, portrait_url, "lazy"));
   };
   track.onchange = () => {
@@ -807,6 +817,14 @@ function renderNpcQuests(slot) {
     renderList();
   };
   renderList();
+  return (name) => {
+    const entry = entries.find((quest) => quest.name === name);
+    if (!entry) return;
+    const panel = $("routeNpcPanel");
+    showDetails(entry, $("routeNpcDetails"));
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
+  };
 }
 
 let cachedNpcPortraits;
@@ -1017,7 +1035,7 @@ function hideSaveSummary() {
 
 function showSaveSummaryMessage(message, retry = false) {
   summaryRegionRoute = null;
-  renderRegionRoute(null, null, {}, message);
+  renderRegionRoute(null, {}, null, message);
   $("saveSummaryStatus").textContent = message;
   $("saveSummaryStatus").hidden = false;
   $("saveSummaryRetry").hidden = !retry;
@@ -1155,10 +1173,10 @@ function renderSaveInventory(inventory, message = "这份存档没有可读取�
 }
 
 function renderSaveSlot(slot) {
-  renderRegionRoute(summaryRegionRoute, slot.region_route_next, slot.region_route_progress);
   renderAchievementCollections(slot.achievement_collections);
   renderExploration(slot.exploration_collections, slot.world_progress);
-  renderNpcQuests(slot);
+  const openNpc = renderNpcQuests(slot);
+  renderRegionRoute(summaryRegionRoute, slot, openNpc);
   renderSaveInventory(slot.inventory);
   renderSaveCharacter(slot);
   $("achievementContext").textContent = slot.achievement_context || "";
@@ -2041,12 +2059,14 @@ $("btnSettings").onclick = openSettings;
 $("npcPortraitPanel").onclick = (event) => {
   if (event.target !== $("npcPortraitImage")) event.currentTarget.close();
 };
-$("npcDialoguePanel").onclick = (event) => {
+function closeDialogOnBackdrop(event) {
   const panel = event.currentTarget;
   if (event.target !== panel) return;
   const {left, right, top, bottom} = panel.getBoundingClientRect();
   if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) panel.close();
-};
+}
+$("npcDialoguePanel").onclick = closeDialogOnBackdrop;
+$("routeNpcPanel").onclick = closeDialogOnBackdrop;
 $("settingsCheckUpdate").onclick = () => showAvailableUpdate(true);
 $("settingsClose").onclick = () => $("settingsPanel").close();
 $("settingsPanel").addEventListener("close", presentUpdatePrompt);

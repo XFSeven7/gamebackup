@@ -323,6 +323,10 @@ li.line.current { font-weight: 700; color: var(--current); }
 .npc-quest-title { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 8px; }
 .npc-quest-title h2 { margin: 0; }
 .npc-dialogue-open { font-size: 12px; white-space: nowrap; }
+#routeNpcPanel { width: min(640px, calc(100% - 32px)); }
+#routeNpcDetails .npc-quest-title { grid-template-columns: 52px minmax(0, 1fr) auto auto; }
+#routeNpcDetails .npc-quest-title form { grid-column: 4; }
+#routeNpcDetails h3 { margin: 12px 0 4px; font-size: 14px; }
 #npcDialoguePanel[open] { display: flex; flex-direction: column; gap: 12px; width: min(960px, calc(100% - 32px)); height: min(760px, calc(100% - 32px)); }
 #npcPortraitPanel { width: min(360px, calc(100% - 32px)); }
 #npcPortraitImage { display: block; width: 100%; height: min(280px, max(100px, 65vh)); object-fit: contain; margin-top: 12px; background: var(--panel); border-radius: 8px; }
@@ -439,6 +443,12 @@ button.npc-quest-portrait:disabled { cursor: default; }
 #regionRouteDetail h3 { margin: 9px 0 4px; font-size: 13px; }
 #regionRouteDetail ul { margin: 0; padding-inline-start: 18px; font-size: 13px; }
 #regionRouteDetail li + li { margin-top: 3px; }
+.route-npc-link {
+  border: 0; padding: 0; background: transparent; color: var(--milestone-mark);
+  font: inherit; text-decoration: underline; text-underline-offset: 2px;
+}
+.route-npc-link:hover { background: transparent; color: var(--text); }
+.route-npc-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .region-route-note { border-inline-start: 2px solid var(--current); padding-inline-start: 8px; font-size: 13px; }
 @container (max-width: 750px) {
   .region-route-split { grid-template-columns: minmax(0, 1fr); }
