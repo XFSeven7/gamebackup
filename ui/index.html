@@ -98,6 +98,12 @@
             <ol id="bossProgressList" aria-label="Boss 剧情出场顺序"></ol>
           </div>
           <div id="saveCharacter" class="save-summary-content" role="tabpanel" aria-labelledby="tabSaveCharacter" tabindex="0" hidden>
+            <div id="saveCharacterViews" class="achievement-filters" role="radiogroup" aria-label="角色详情分类" hidden>
+              <label><input type="radio" name="saveCharacterView" value="equipment" aria-controls="character-equipment" checked><span>装备</span></label>
+              <label><input type="radio" name="saveCharacterView" value="spells" aria-controls="character-spells"><span>法术</span></label>
+              <label><input type="radio" name="saveCharacterView" value="covenants" aria-controls="character-covenants"><span>誓约</span></label>
+              <label><input type="radio" name="saveCharacterView" value="gestures" aria-controls="character-gestures"><span>动作</span></label>
+            </div>
             <p id="saveCharacterStatus" class="save-summary-meta" role="status" hidden></p>
             <div id="saveCharacterDetails"></div>
           </div>
