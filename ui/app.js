@@ -2202,6 +2202,7 @@ $("showAuto").checked = !hideAuto;
 $("showAuto").onchange = (e) => {
   hideAuto = !e.target.checked;
   localStorage.setItem("gb-auto-notes", hideAuto ? "0" : "1");
+  lastFitItem = null;
   loadGraph();
 };
 $("showRemarks").checked = showRemarks;
