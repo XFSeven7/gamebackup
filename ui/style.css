@@ -395,6 +395,9 @@ button.npc-quest-portrait:disabled { cursor: default; }
 .visited-area-list { padding-inline-start: 22px; margin: 0; }
 .visited-area-list li { padding: 4px 0; }
 #regionRoute { container-type: inline-size; max-width: 1100px; }
+#saveSummary:has(#regionRoute:not([hidden])), #regionRouteScroll, #regionRouteDetail {
+  scrollbar-width: none;
+}
 .region-route-toolbar, #regionRoutePhases, .region-route-next {
   display: flex; flex-wrap: wrap; gap: 6px;
 }
