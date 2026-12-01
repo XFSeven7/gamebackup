@@ -1,12 +1,14 @@
 function revealRegionRouteSelection() {
   const scroll = document.getElementById("regionRouteScroll");
   const node = scroll.querySelector('[aria-pressed="true"]');
-  if (node && scroll.clientHeight) {
-    scroll.scrollTo({
-      top: node.offsetTop - (scroll.clientHeight - node.offsetHeight) / 2,
-      left: node.offsetLeft - scroll.clientWidth / 2,
-    });
-  }
+  if (!node || !scroll.clientHeight) return;
+  scroll.scrollLeft = node.offsetLeft - scroll.clientWidth / 2;
+  const summary = document.getElementById("saveSummary");
+  const tabsBottom = document.getElementById("saveSummaryTabs").getBoundingClientRect().bottom;
+  const bottom = summary.getBoundingClientRect().bottom;
+  const bounds = node.getBoundingClientRect();
+  if (bounds.top < tabsBottom) summary.scrollTop += bounds.top - tabsBottom - 12;
+  else if (bounds.bottom > bottom) summary.scrollTop += bounds.bottom - bottom + 12;
 }
 
 function renderRegionRoute(guide, recommendedId, progress = {}, message = "这份存档没有可读取的推图路线。") {
@@ -72,7 +74,10 @@ function renderRegionRoute(guide, recommendedId, progress = {}, message = "这�
         path.setAttribute("marker-end", "url(#regionRouteArrow)");
         svg.append(path);
       }
-      const button = makeButton(from.name, () => select(from, false));
+      const button = makeButton(from.name, () => {
+        select(from, false);
+        if (getComputedStyle(detail).position === "static") detail.scrollIntoView({block: "start"});
+      });
       button.className = from.optional ? "region-route-node optional" : "region-route-node";
       button.dataset.id = from.id;
       button.style.left = `${(from.column + 0.5) * 20}%`;
@@ -113,7 +118,6 @@ function renderRegionRoute(guide, recommendedId, progress = {}, message = "这�
       detail.append(heading, next);
     }
     detail.querySelector("h2").tabIndex = -1;
-    detail.scrollTop = 0;
     if (reveal) revealRegionRouteSelection();
   }
 
