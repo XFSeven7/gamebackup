@@ -352,7 +352,7 @@ def latest_backup_time(path: Path) -> int | None:
 
 
 def simplification_candidates(g: dict) -> set[str]:
-    """Find plain autos inside closed intervals and keep each key's closest one."""
+    """Find plain autos between preserved nodes and keep the closest to each newer node."""
     nodes = {node["id"]: node for node in g["nodes"]}
     child_counts: dict[str, int] = {}
     for node in nodes.values():
@@ -363,18 +363,22 @@ def simplification_candidates(g: dict) -> set[str]:
         if not node["auto"] or len(node["parents"]) != 1 or child_counts.get(node_id, 0) > 1
         or any(node.get(field) for field in ("fork", "note", "tags", "event_phase", "boss_milestone", "progress_milestones"))
     }
-    boundaries = keys | {line["tip"] for line in g["lines"]} | {g["current_id"]}
-    boundaries.update(node_id for node_id, node in nodes.items() if node.get("progress_unverified"))
+    keys.update(line["tip"] for line in g["lines"])
+    keys.add(g["current_id"])
+    unverified = {node_id for node_id, node in nodes.items() if node.get("progress_unverified")}
+    keys.update(unverified)
+    # Keep both neighbors of an unreadable comparison so later parsing still has the original snapshots.
+    keys.update(node_id for node_id, node in nodes.items() if unverified.intersection(node["parents"]))
     drop = set()
-    for key in keys:
-        if nodes[key].get("progress_unverified"):
+    for key, node in nodes.items():
+        if key not in keys:
             continue
-        for parent in nodes[key]["parents"]:
+        for parent in node["parents"]:
             ordinary = []
-            while parent not in boundaries and parent in nodes:
+            while parent not in keys and parent in nodes:
                 ordinary.append(parent)
                 parent = nodes[parent]["parents"][0]
-            if parent in keys and not nodes[parent].get("progress_unverified"):
+            if parent in keys:
                 drop.update(ordinary[1:])
     return drop
 

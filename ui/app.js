@@ -2008,12 +2008,12 @@ async function simplifyGraph() {
     if (!preview.ok) return askOk(preview.error);
     if (itemId !== selectedId || !showGraph) return;
     if (!preview.count) {
-      return askOk(preview.unverified ? "没有可安全删除的自动存档。无法确认进度的区间已保留。" : "没有可简化的自动存档。");
+      return askOk(preview.unverified ? "没有可安全删除的自动存档。进度无法确认的节点及其相邻存档已保留。" : "没有可简化的自动存档。");
     }
     const confirmed = await ask({
       kind: "confirm",
-      message: `将从这个游戏的分支中删除 ${preview.count} 份普通自动存档。关键节点及其前一份普通自动存档会保留，未夹在两个关键节点之间的自动存档也会保留。${
-        preview.unverified ? "\n无法确认进度的区间会保留。" : ""
+      message: `将从这个游戏的分支中删除 ${preview.count} 份普通自动存档。每条分支的最新存档、关键节点及其前一份普通自动存档会保留。${
+        preview.unverified ? "\n进度无法确认的节点及其相邻存档会保留。" : ""
       }\n\n删除后无法在应用中恢复。确定简化分支？`,
       okLabel: "删除自动存档",
       focusCancel: true,

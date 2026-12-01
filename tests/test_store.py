@@ -1,4 +1,5 @@
 import json
+import json
 import sys
 import tempfile
 import unittest
@@ -40,20 +41,23 @@ class StoreTest(unittest.TestCase):
             drop2 = snapshot("old auto on main")
             before_event = snapshot("event prelude")
             event = snapshot("[event-after] Boss")
+            drop_tail = snapshot("older auto after the event")
             tail = snapshot("recent auto one")
             tip = snapshot("recent auto two")
             create_line(repo, key, "others")
             pending = repo / ".git" / "event-sample.json"
             pending.write_text(json.dumps({"head": tip, "state": {"boss": 0}}), encoding="utf-8")
             raw = graph(repo, hide_auto=False, current_line="main")
-            self.assertEqual(simplification_candidates(raw), {drop1})
+            candidates = simplification_candidates(raw)
+            self.assertEqual(candidates, {drop1, drop_tail})
             # The interval leading to the event-before anchor needs its own adjacent ordinary save.
             self.assertIn(drop2, {node["id"] for node in raw["nodes"]})
-            simplify_history(repo, raw, {drop1})
+            simplify_history(repo, raw, candidates)
             filtered = graph(repo, hide_auto=False, current_line="main")
             self.assertEqual(simplification_candidates(filtered), set())
             nodes = {node["message"]: node for node in filtered["nodes"]}
             self.assertNotIn("[auto] old auto", nodes)
+            self.assertNotIn("[auto] older auto after the event", nodes)
             self.assertEqual(nodes["[auto] immediately before"]["parents"], [root])
             self.assertEqual(nodes["with note"]["note"], "keep me")
             self.assertEqual(nodes["with note"]["tags"], ["milestone"])
@@ -71,14 +75,15 @@ class StoreTest(unittest.TestCase):
             with Repo(str(repo)) as history:
                 self.assertEqual(history[history.head()].tree, history[tip.encode("ascii")].tree)
 
-    def test_simplification_preserves_intervals_with_unverified_progress(self):
+    def test_simplification_preserves_unverified_progress_and_its_neighbors(self):
         nodes = []
-        for index in range(8):
-            nodes.append({"id": str(index), "auto": index not in (3, 7),
+        for index in range(15):
+            nodes.append({"id": str(index), "auto": index != 3,
                           "parents": [str(index - 1)] if index else []})
-        nodes[5]["progress_unverified"] = True
-        history = {"nodes": nodes, "lines": [{"tip": "7"}], "current_id": "7"}
-        self.assertEqual(simplification_candidates(history), {"1"})
+        nodes[8]["progress_unverified"] = True
+        nodes[9]["progress_unverified"] = True
+        history = {"nodes": nodes, "lines": [{"tip": "14"}], "current_id": "14"}
+        self.assertEqual(simplification_candidates(history), {"1", "4", "5", "6", "11", "12"})
 
     def test_auto_commit_and_lines(self):
         with tempfile.TemporaryDirectory() as d:
