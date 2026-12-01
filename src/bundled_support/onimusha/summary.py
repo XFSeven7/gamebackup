@@ -461,12 +461,18 @@ def onimusha_boss_nodes(repo: Path, nodes: list[dict], index: dict) -> set[str]:
             continue
         child = blobs.get(node["id"])
         parent = blobs.get(node["parents"][0])
-        if not child or not parent or child == parent:
+        if not child or not parent:
+            node["progress_unverified"] = True
+            continue
+        if child == parent:
             continue
         needed.update((child, parent))
         current = index.get(child)
         previous = index.get(parent)
-        if current is None or previous is None or current["index"] != previous["index"]:
+        if current is None or previous is None:
+            node["progress_unverified"] = True
+            continue
+        if current["index"] != previous["index"]:
             continue
         if progress := _new_onimusha_progress(current["progress"], previous["progress"]):
             node["progress_milestones"] = progress

@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -14,10 +15,71 @@ from store import (
     graph,
     init_repo,
     put_note,
+    simplification_candidates,
+    simplify_history,
 )
 
 
 class StoreTest(unittest.TestCase):
+    def test_simplification_preserves_landmarks_recent_saves_and_branch_heads(self):
+        from dulwich.repo import Repo
+
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory) / "repo"
+            init_repo(repo)
+            def snapshot(content, manual=False):
+                (repo / "save.dat").write_text(content)
+                return (commit_manual if manual else commit_auto)(repo, content)
+
+            root = snapshot("first")
+            drop1 = snapshot("old auto")
+            prior = snapshot("immediately before")
+            key = snapshot("with note", manual=True)
+            put_note(repo, key, "keep me")
+            add_tag(repo, key, "milestone")
+            drop2 = snapshot("old auto on main")
+            before_event = snapshot("event prelude")
+            event = snapshot("[event-after] Boss")
+            tail = snapshot("recent auto one")
+            tip = snapshot("recent auto two")
+            create_line(repo, key, "others")
+            pending = repo / ".git" / "event-sample.json"
+            pending.write_text(json.dumps({"head": tip, "state": {"boss": 0}}), encoding="utf-8")
+            raw = graph(repo, hide_auto=False, current_line="main")
+            self.assertEqual(simplification_candidates(raw), {drop1})
+            # The interval leading to the event-before anchor needs its own adjacent ordinary save.
+            self.assertIn(drop2, {node["id"] for node in raw["nodes"]})
+            simplify_history(repo, raw, {drop1})
+            filtered = graph(repo, hide_auto=False, current_line="main")
+            self.assertEqual(simplification_candidates(filtered), set())
+            nodes = {node["message"]: node for node in filtered["nodes"]}
+            self.assertNotIn("[auto] old auto", nodes)
+            self.assertEqual(nodes["[auto] immediately before"]["parents"], [root])
+            self.assertEqual(nodes["with note"]["note"], "keep me")
+            self.assertEqual(nodes["with note"]["tags"], ["milestone"])
+            self.assertEqual(next(line["tip"] for line in filtered["lines"] if line["name"] == "others"),
+                             nodes["with note"]["id"])
+            self.assertIn("[auto] recent auto one", nodes)
+            self.assertIn("[auto] [event-after] Boss", nodes)
+            self.assertEqual(nodes["[auto] [event-after] Boss"]["parents"],
+                             [nodes["[auto] event prelude"]["id"]])
+            self.assertEqual(nodes["[auto] event prelude"]["parents"],
+                             [nodes["[auto] old auto on main"]["id"]])
+            self.assertEqual(json.loads(pending.read_text(encoding="utf-8")),
+                             {"head": filtered["current_id"], "state": {"boss": 0}})
+            self.assertEqual((repo / "save.dat").read_text(), "recent auto two")
+            with Repo(str(repo)) as history:
+                self.assertEqual(history[history.head()].tree, history[tip.encode("ascii")].tree)
+
+    def test_simplification_preserves_intervals_with_unverified_progress(self):
+        nodes = []
+        for index in range(8):
+            nodes.append({"id": str(index), "auto": index not in (3, 7),
+                          "parents": [str(index - 1)] if index else []})
+        nodes[5]["progress_unverified"] = True
+        history = {"nodes": nodes, "lines": [{"tip": "7"}], "current_id": "7"}
+        self.assertEqual(simplification_candidates(history), {"1"})
+
     def test_auto_commit_and_lines(self):
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d) / "repo"

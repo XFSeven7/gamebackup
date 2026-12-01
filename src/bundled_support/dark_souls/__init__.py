@@ -237,9 +237,16 @@ def annotate_nodes(repo, nodes, index):
     for node in nodes:
         child = entries.get(node["id"])
         parent = entries.get(node["parents"][0]) if node["parents"] else None
-        if not child or not parent or child[0] == parent[0] or child[1] != parent[1]:
+        if not node["parents"]:
+            continue
+        if not child or not parent or child[1] != parent[1]:
+            node["progress_unverified"] = True
+            continue
+        if child[0] == parent[0]:
             continue
         needed.update((child[0], parent[0]))
+        if child[0] not in index or parent[0] not in index:
+            node["progress_unverified"] = True
         previous = {slot["index"]: slot for slot in index.get(parent[0], [])}
         names = {}
         for slot in index.get(child[0], []):

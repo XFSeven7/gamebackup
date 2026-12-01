@@ -10,6 +10,7 @@ import tempfile
 import threading
 from dataclasses import asdict
 from functools import wraps
+from hashlib import sha256
 from pathlib import Path
 
 from PIL import Image
@@ -26,7 +27,10 @@ from paths import WEBVIEW2_HELP, ui_index, webview2_installed
 from scheduler import Scheduler
 from steam import _steam_root, scan_installed_games, steam_display_name, steam_game_icon
 from storage import backup_root, default_backup_root, lock_backup_instance, migrate_backup
-from store import add_tag, branch_exists, commit_manual, delete_line, delete_node as drop_node, filter_auto_nodes, graph, init_repo, latest_backup_time, put_note, rename_line
+from store import (
+    add_tag, branch_exists, commit_manual, delete_line, delete_node as drop_node, filter_auto_nodes,
+    graph, init_repo, latest_backup_time, put_note, rename_line, simplification_candidates, simplify_history,
+)
 from updater import check_release, stage_release, start_installer
 
 DEFAULT_ROOT = default_backup_root()
@@ -336,18 +340,21 @@ class Api:
             g["support_layout"] = support.layout
         return g
 
-    def _index_boss_nodes(self, repo: Path, nodes: list[dict], support: GameSupport) -> bool:
+    def _index_boss_nodes(self, repo: Path, nodes: list[dict], support: GameSupport,
+                          *, for_simplification: bool = False) -> bool:
         key = (repo, support.id, support.version)
         index = support.module.load_index(repo, cache_version=support.version)
         missing = support.module.annotate_nodes(repo, nodes, index)
         if key in self._boss_indexing:
             return True
-        missing -= self._boss_index_failed.get(key, set())
         tools_dir = ROOT / "tools"
-        if not missing or not support.index_available(tools_dir) or self._exiting.is_set():
+        pending = missing - self._boss_index_failed.get(key, set())
+        if not pending or not support.index_available(tools_dir) or self._exiting.is_set():
+            if for_simplification and missing and not any(node.get("progress_unverified") for node in nodes):
+                raise ValueError("部分进度无法识别，请更新游戏解析包后重试。")
             return False
         self._boss_indexing.add(key)
-        threading.Thread(target=self._scan_boss_nodes, args=(key, tools_dir, missing, support), daemon=True).start()
+        threading.Thread(target=self._scan_boss_nodes, args=(key, tools_dir, pending, support), daemon=True).start()
         return True
 
     def _scan_boss_nodes(self, key, tools_dir: Path, missing: set[str], support: GameSupport) -> None:
@@ -522,6 +529,33 @@ class Api:
             it.current_line = "main"
             save(ROOT, cfg)
         return {"ok": True}
+
+    @_data_operation
+    def simplify_graph(self, item_id: str, expected_plan: str | None = None) -> dict:
+        item = find_item(load(ROOT), item_id)
+        if not item:
+            return {"ok": False, "error": "没有找到这份存档"}
+        path = repo_dir(ROOT, item.id)
+        try:
+            history = graph(path, hide_auto=False, current_line=item.current_line)
+            support = self._scheduler.support.for_item(item)
+            if support and support.has_index and self._index_boss_nodes(
+                path, history["nodes"], support, for_simplification=True,
+            ):
+                return {"ok": False, "error": "正在识别存档进展，完成后再简化分支。"}
+            candidates = simplification_candidates(history)
+            refs = sorted(f"{line['name']} {line['tip']}" for line in history["lines"])
+            plan = sha256("\n".join([history["current_id"], *refs, *sorted(candidates)]).encode("utf-8")).hexdigest()
+            if expected_plan is None:
+                return {"ok": True, "count": len(candidates), "plan": plan,
+                        "unverified": any(node.get("progress_unverified") for node in history["nodes"])}
+            if expected_plan != plan:
+                return {"ok": False, "error": "分支历史已变化，请重新预览。"}
+            simplify_history(path, history, candidates)
+            self._scheduler.generation += 1
+            return {"ok": True, "count": len(candidates)}
+        except Exception as error:
+            return {"ok": False, "error": str(error)}
 
     @_data_operation
     def pause_item(self, item_id: str, paused: bool) -> dict:

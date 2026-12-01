@@ -1997,6 +1997,46 @@ async function deleteNode() {
   await loadGraph();
 }
 
+async function simplifyGraph() {
+  const itemId = selectedId;
+  if (!itemId || !showGraph) return;
+  const button = $("btnSimplifyGraph");
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const preview = await api().simplify_graph(itemId);
+    if (!preview.ok) return askOk(preview.error);
+    if (itemId !== selectedId || !showGraph) return;
+    if (!preview.count) {
+      return askOk(preview.unverified ? "没有可安全删除的自动存档。无法确认进度的区间已保留。" : "没有可简化的自动存档。");
+    }
+    const confirmed = await ask({
+      kind: "confirm",
+      message: `将从这个游戏的分支中删除 ${preview.count} 份普通自动存档。关键节点及其前一份普通自动存档会保留，未夹在两个关键节点之间的自动存档也会保留。${
+        preview.unverified ? "\n无法确认进度的区间会保留。" : ""
+      }\n\n删除后无法在应用中恢复。确定简化分支？`,
+      okLabel: "删除自动存档",
+      focusCancel: true,
+    });
+    if (!confirmed || itemId !== selectedId || !showGraph) return;
+    setBusy(true, "正在简化分支…");
+    const result = await api().simplify_graph(itemId, preview.plan);
+    if (!result.ok) return askOk(result.error);
+    selectedNode = null;
+    lastFitItem = null;
+    hideAuto = false;
+    $("showAuto").checked = true;
+    await refreshItems();
+    await loadGraph();
+    return askOk(`已删除 ${result.count} 份普通自动存档。`);
+  } catch {
+    return askOk("暂时无法简化分支，请重新读取分支后再试。");
+  } finally {
+    setBusy(false);
+    button.disabled = false;
+  }
+}
+
 function showMenu(x, y, actions) {
   const menu = $("menu");
   menu.innerHTML = "";
@@ -2097,6 +2137,7 @@ $("saveSummaryTabs").addEventListener("keydown", (e) => {
   visible[next].focus();
 });
 $("btnRestoreSnapshot").onclick = restore;
+$("btnSimplifyGraph").onclick = simplifyGraph;
 $("btnShowGraph").onclick = async () => {
   if (!graphData) return;
   showGraph = !showGraph;

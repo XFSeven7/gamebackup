@@ -140,9 +140,14 @@ def annotate_nodes(repo: Path, nodes: list[dict], index: dict) -> set[str]:
             continue
         current = blobs.get(node["id"])
         previous = blobs.get(node["parents"][0])
-        if not current or not previous or current == previous:
+        if not current or not previous:
+            node["progress_unverified"] = True
+            continue
+        if current == previous:
             continue
         needed.update((current, previous))
+        if index.get(current) is None or index.get(previous) is None:
+            node["progress_unverified"] = True
         prior = {slot["index"]: slot for slot in index.get(previous) or []}
         names = list(dict.fromkeys(
             name for slot in index.get(current) or []

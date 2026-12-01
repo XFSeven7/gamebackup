@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from dulwich import porcelain
 from dulwich.errors import NotGitRepository
-from dulwich.objects import Commit
+from dulwich.objects import Commit, Tag
 from dulwich.repo import Repo
-from dulwich.walk import Walker
+from dulwich.walk import ORDER_TOPO, Walker
 
 AUTHOR = b"gamebackup <gamebackup@local>"
 
@@ -349,6 +351,123 @@ def latest_backup_time(path: Path) -> int | None:
     return max(times, default=None)
 
 
+def simplification_candidates(g: dict) -> set[str]:
+    """Find plain autos inside closed intervals and keep each key's closest one."""
+    nodes = {node["id"]: node for node in g["nodes"]}
+    child_counts: dict[str, int] = {}
+    for node in nodes.values():
+        for parent in node["parents"]:
+            child_counts[parent] = child_counts.get(parent, 0) + 1
+    keys = {
+        node_id for node_id, node in nodes.items()
+        if not node["auto"] or len(node["parents"]) != 1 or child_counts.get(node_id, 0) > 1
+        or any(node.get(field) for field in ("fork", "note", "tags", "event_phase", "boss_milestone", "progress_milestones"))
+    }
+    boundaries = keys | {line["tip"] for line in g["lines"]} | {g["current_id"]}
+    boundaries.update(node_id for node_id, node in nodes.items() if node.get("progress_unverified"))
+    drop = set()
+    for key in keys:
+        if nodes[key].get("progress_unverified"):
+            continue
+        for parent in nodes[key]["parents"]:
+            ordinary = []
+            while parent not in boundaries and parent in nodes:
+                ordinary.append(parent)
+                parent = nodes[parent]["parents"][0]
+            if parent in keys and not nodes[parent].get("progress_unverified"):
+                drop.update(ordinary[1:])
+    return drop
+
+
+def _move_event_sample(path: Path, old_head: bytes, new_head: bytes) -> None:
+    if old_head == new_head:
+        return
+    manifest = path / ".git" / "event-sample.json"
+    try:
+        record = json.loads(manifest.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return
+    if not isinstance(record, dict) or record.get("head") != _hex(old_head):
+        return
+    record["head"] = _hex(new_head)
+    with TemporaryDirectory(prefix="event-sample-", dir=manifest.parent) as directory:
+        pending = Path(directory) / manifest.name
+        pending.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+        pending.replace(manifest)
+
+
+def simplify_history(path: Path, g: dict, drop: set[str]) -> None:
+    """Rewrite retained snapshots with the new ancestry, keeping their original trees."""
+    if not drop or not drop <= simplification_candidates(g):
+        raise ValueError("没有可简化的自动存档。")
+    nodes = {node["id"]: node for node in g["nodes"]}
+    removed = {_sha_bytes(node_id) for node_id in drop}
+    notes_ref = b"refs/notes/commits"
+    with Repo(_p(path)) as repo:
+        refs = repo.refs.as_dict()
+        heads = {ref: sha for ref, sha in refs.items() if ref.startswith(b"refs/heads/")}
+        if b"HEAD" in refs and repo.refs.read_ref(b"HEAD") == refs[b"HEAD"]:
+            heads[b"HEAD"] = refs[b"HEAD"]
+        tags = {}
+        for ref, sha in refs.items():
+            if ref.startswith(b"refs/tags/"):
+                obj = repo[sha]
+                tags[ref] = (sha, obj.object[1] if isinstance(obj, Tag) else sha)
+        tips = set(heads.values()) | {target for _, target in tags.values()}
+        if not tips <= {_sha_bytes(node_id) for node_id in nodes}:
+            raise ValueError("分支历史已变化，请重新预览。")
+
+        rewritten: dict[bytes, bytes] = {}
+        notes = []
+        for entry in Walker(repo.object_store, list(tips), order=ORDER_TOPO, reverse=True):
+            commit = entry.commit
+            parents = [rewritten.get(parent, parent) for parent in commit.parents]
+            if commit.id in removed:
+                rewritten[commit.id] = parents[0]
+            elif parents != commit.parents:
+                replacement = commit.copy()
+                replacement.parents = parents
+                repo.object_store.add_object(replacement)
+                rewritten[commit.id] = replacement.id
+                if note := nodes[_hex(commit.id)]["note"]:
+                    notes.append((replacement.id, note.encode("utf-8")))
+
+        updated = [(ref, sha, rewritten[sha]) for ref, sha in heads.items() if sha in rewritten]
+        for ref, (sha, target) in tags.items():
+            if target not in rewritten:
+                continue
+            new_target = rewritten[target]
+            obj = repo[sha]
+            if isinstance(obj, Tag):
+                replacement = obj.copy()
+                replacement.object = (obj.object[0], new_target)
+                repo.object_store.add_object(replacement)
+                new_target = replacement.id
+            updated.append((ref, sha, new_target))
+
+        applied = []
+        try:
+            for new_id, note in notes:
+                porcelain.notes_add(_p(path), new_id, note, author=AUTHOR, committer=AUTHOR)
+            for ref, old, new in updated:
+                if not repo.refs.set_if_equals(ref, old, new):
+                    raise ValueError("分支历史已变化，请重新预览。")
+                applied.append((ref, old, new))
+            if old_head := refs.get(b"HEAD"):
+                _move_event_sample(path, old_head, rewritten.get(old_head, old_head))
+        except Exception:
+            for ref, old, new in reversed(applied):
+                repo.refs.set_if_equals(ref, new, old)
+            old_notes = refs.get(notes_ref)
+            current_notes = repo.refs.read_ref(notes_ref)
+            if old_notes != current_notes:
+                if old_notes is None:
+                    repo.refs.remove_if_equals(notes_ref, current_notes)
+                else:
+                    repo.refs.set_if_equals(notes_ref, current_notes, old_notes)
+            raise
+
+
 def filter_auto_nodes(g: dict, hide_auto: bool) -> dict:
     """关掉时藏纯自动点。打开时画出所有自动存档。"""
     by_id = {n["id"]: n for n in g["nodes"]}
@@ -413,7 +532,11 @@ def graph(path: Path, hide_auto: bool, current_line: str) -> dict:
                 target = obj.object[1]
             cid = _hex(target)
             tags_on.setdefault(cid, []).append(tname)
-            include.append(target if len(target) == 20 else bytes.fromhex(cid))
+            include.append(_sha_bytes(cid))
+
+    if detached := repo.refs.read_ref(b"HEAD"):
+        if detached == repo.refs.as_dict().get(b"HEAD"):
+            include.append(detached)
 
     if not include:
         return {
