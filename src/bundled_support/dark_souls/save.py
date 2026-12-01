@@ -22,6 +22,11 @@ _CLASSES = ("战士", "骑士", "流浪者", "盗贼", "山贼", "猎人", "魔�
 _STATS = {"体力": -375, "记忆力": -367, "持久力": -359, "力量": -351, "敏捷": -343,
           "抗性": -303, "智力": -335, "信仰": -327}
 _DEATH_RECORD = re.compile(rb"\xff{4}.{4}\x00\x08\x00\x00", re.DOTALL)
+# Each gesture record is <HH>: encoded gesture ID with its unlocked bit, then index.
+# https://github.com/Piroshkiv/DSRSave/blob/master/ds1-save-editor/src/apps/ds1/lib/Character.ts
+_GESTURE_TABLE = re.compile(b"".join(b"[" + bytes((2 * i + 2, 2 * i + 3)) + b"]" + struct.pack("<BH", 0, i)
+                                    for i in range(15)) + b"\xfe\xff\xff\xff")
+_HURRAH_INDEX = 7
 _FLAG_TABLE_SIZE = 0x16D00
 _WORLD_FLAG_SPAN = 24332
 # The clear count is a u32 before the variable-position flag table.
@@ -175,9 +180,11 @@ def _character(data, index, *, boss_only=False):
         facts["王器"] = "已取得" if _flag(flags, 24328, 0x20) else "未取得"
     facts.update(stats)
     is_event_set = (lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None
+    gestures = _GESTURE_TABLE.search(data)
+    learned_hurrah = gestures is not None and bool(gestures[0][_HURRAH_INDEX * 4] & 1)
     return {**slot, "play_time": f"{hours}:{minutes:02d}:{secs:02d}",
             "exploration_collections": _exploration(flags) if flags is not None else None,
-            "npc_quests": quest_progress(is_event_set),
+            "npc_quests": quest_progress(is_event_set, learned_hurrah=learned_hurrah),
             "npc_quest_routes": quest_routes(is_event_set),
             "achievement_collections": collection_progress(data), "inventory": inventory_sections(data)}
 

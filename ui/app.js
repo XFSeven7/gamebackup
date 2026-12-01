@@ -711,7 +711,7 @@ function renderNpcQuests(slot) {
     highlight: quest.dialogue ? "已对话" : "",
     subtitle: quest.current_location ? quest.location : "",
   }));
-  const showDetails = ({name, description, status, location, current_location, badge, dialogue, dialogue_url, portrait_url}) => {
+  const showDetails = ({name, description, status, location, current_location, badge, dialogue, dialogue_url, dialogue_anchor, portrait_url}) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
     const route = routes.find(({names}) => names.includes(name));
@@ -741,7 +741,7 @@ function renderNpcQuests(slot) {
             <small>${state}</small></span></label></li>`;
         }).join("")}</ol>` : ""}`;
     details.firstElementChild.prepend(createNpcPortrait(name, portrait_url));
-    if (reference) details.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(name, dialogue_url);
+    if (reference) details.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(name, dialogue_url, dialogue_anchor);
     details.scrollTop = 0;
     details.onchange = (event) => {
       const input = event.target.closest("input[data-step]");
@@ -808,7 +808,7 @@ function createNpcPortrait(name, url, loading = "eager") {
 
 let npcDialogueRequest = 0;
 
-async function showNpcDialogue(name, url) {
+async function showNpcDialogue(name, url, anchor) {
   const panel = $("npcDialoguePanel");
   const lines = $("npcDialogueLines");
   const triggers = $("npcDialogueTriggers");
@@ -863,7 +863,7 @@ async function showNpcDialogue(name, url) {
       if (isStage) {
         button.classList.add("npc-dialogue-stage");
         const badge = document.createElement("small");
-        badge.textContent = "存档阶段";
+        badge.textContent = {confirmed: "已确认对话", related: "相关对话"}[anchor] || "存档阶段";
         button.append(badge);
         stageTrigger = button;
       }

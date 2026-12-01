@@ -113,7 +113,7 @@ _STAGE_HEADINGS = {
 }
 
 
-def dialogue_url(name, stage=None):
+def dialogue_url(name, stage=None, *, heading=None):
     page = _PAGES.get(name)
     if page is None:
         return None
@@ -121,7 +121,7 @@ def dialogue_url(name, stage=None):
     # The archive decodes titles through JavaScript's legacy Unicode escapes.
     title = "".join(f"\\u{ord(char):04x}" for char in name)
     query = urlencode({"rmk": 2, "game": 1, "type": kind, "lines": lines, "title": title})
-    section = _STAGE_HEADINGS.get(stage)
+    section = heading or _STAGE_HEADINGS.get(stage)
     fragment = f"#:~:text={quote(section, safe='')}" if section else ""
     return f"{ARCHIVE_ROOT}/dialogue.html?{query}{fragment}"
 

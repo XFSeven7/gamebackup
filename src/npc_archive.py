@@ -51,7 +51,12 @@ class NpcArchive:
         if lines is None:
             return None
         stage = unquote(page.fragment.removeprefix(":~:text="))
-        stage_index = next((line["index"] for line in lines if stage and stage in line["text"]), None)
+        headings = [line for line in lines if line["heading"]]
+        stage_index = None
+        if stage:
+            stage_index = next((line["index"] for line in headings if stage == line["text"]), None)
+            if stage_index is None:
+                stage_index = next((line["index"] for line in headings if stage in line["text"]), None)
         return {"lines": lines, "stage_index": stage_index}
 
     def _cache_portrait(self, kind):

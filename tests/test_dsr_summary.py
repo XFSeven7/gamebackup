@@ -158,6 +158,43 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertIsNone(rows["黑铁的塔尔卡斯"]["dialogue_url"])
         self.assertIsNone(rows["黑铁的塔尔卡斯"]["portrait_url"])
 
+    def test_confirmed_npc_dialogue_overrides_the_general_quest_location(self):
+        from urllib.parse import unquote, urlsplit
+        from bundled_support.dark_souls.quests import quest_progress
+
+        flags = {11810591, 11020599, 11010591, 11500591, 1008, 1493}
+        rows = {row["name"]: row for row in quest_progress(flags.__contains__)}
+        for name, heading in (
+            ("亚斯特拉的上级骑士奥斯卡", "您打算怎么做？选择「是」"),
+            ("索尔隆德的佩特鲁斯", "第2次攀谈"),
+            ("索拉尔", "选择「是」后，您打算怎么做？选择「是」"),
+            ("洋葱骑士杰克麦雅", "第1次攀谈"),
+        ):
+            row = rows[name]
+            self.assertEqual(row["dialogue_anchor"], "confirmed")
+            self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
+
+    def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
+        data = character_bytes()
+        offset = 0x1F1AC
+        struct.pack_into("<4I", data, offset, 12, 0xFFFFFFFF, 1012962, 2048)
+        gestures = 0x1E494
+        for index in range(15):
+            struct.pack_into("<HH", data, gestures + index * 4, (index + 1) * 2 + int(index < 6), index)
+        data[gestures + 60:gestures + 64] = b"\xfe\xff\xff\xff"
+
+        def andre():
+            return next(row for row in _character(data, 0)["npc_quests"] if row["name"] == "铁匠安德烈")
+
+        self.assertEqual(andre()["dialogue"], "")
+        data[gestures + 7 * 4] |= 1
+        pending_flag = offset + 17 + 8 * 4
+        struct.pack_into("<I", data, pending_flag, 0x80000000 >> 26)
+        self.assertEqual(andre()["dialogue"], "")
+        struct.pack_into("<I", data, pending_flag, 0)
+        self.assertIn("欢呼", andre()["dialogue"])
+        self.assertEqual(andre()["dialogue_anchor"], "related")
+
     def test_npc_location_distinguishes_a_current_placement_from_a_past_event(self):
         from bundled_support.dark_souls.quests import quest_progress
 
