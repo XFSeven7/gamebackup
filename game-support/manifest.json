@@ -108,6 +108,15 @@
       "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.10/dark_souls-v1.0.7.zip",
       "sha256": "f6e566da6e9482553814389c228d34a5bea2286689319e3dff8389d87a48d304",
       "signature": "jUHqjI75IRsBAxbf3tYzfd/tdsgWDBzPhcOgsgddPFXT9f63RoYSHj+SojwulkfWzFIctlPnTbzyX+7E2nVvCw=="
+    },
+    {
+      "id": "dark_souls",
+      "version": "1.0.8",
+      "api_min": 1,
+      "api_max": 1,
+      "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.11/dark_souls-v1.0.8.zip",
+      "sha256": "21dfc38dd268ba4361148631e7770b6cabb9b9a06b9f8706b8c8a4f1786c7bc9",
+      "signature": "mkYCFLZsAtAGP22ERNyrIDMLTubzICPw7Go49eEsxvGI6q1wJHQwXErb+7dUZN7GyKwmQ8o19qAsiKbTCmhxDg=="
     }
   ]
 }
