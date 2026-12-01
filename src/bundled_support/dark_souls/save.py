@@ -119,12 +119,23 @@ def _event_flag(flags, flag_id):
     return _flag(flags, offset, 0x80000000 >> (bit % 32))
 
 
+# Exploration records use pickup flags instead of item IDs. Only the
+# exclusive rewards are listed, including the pendant found in the Archives.
+_DLC_PICKUP_FLAGS = {
+    51210040, 51210050, 51210060, 51210070, 51210080,
+    51210250, 51210270, 51210280, 51210340, 51210350,
+    51210520, 51210540, 51211000, 51700930,
+}
+
+
 def _exploration(flags):
     areas = []
     for area in _EXPLORATION_AREAS:
         items = []
         for name, flag_id, *achievement in area["items"]:
             item = {"name": name, "owned": _event_flag(flags, flag_id)}
+            if flag_id in _DLC_PICKUP_FLAGS:
+                item["dlc"] = True
             if achievement:
                 item["achievement"] = achievement[0]
             items.append(item)

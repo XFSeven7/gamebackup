@@ -274,6 +274,35 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertTrue(routes["sif"]["steps"][0]["done"])
         self.assertFalse(routes["kaathe"]["blocked"])
 
+    def test_dlc_item_labels_follow_obtainability_across_character_views(self):
+        data = character_bytes()
+        struct.pack_into("<4I", data, 0x1F1AC, 0, 0xFFFFFFFF, 1012962, 2048)
+        for position, (kind, item_id) in enumerate(((0, 9012005), (0, 307005), (4, 2520), (2, 150))):
+            struct.pack_into("<IIIII", data, 0x378 + position * 28, kind << 28, item_id, 1, 0, 1)
+        struct.pack_into("<IIHB", data, 0xE490, 0x40000000 | 4530, 0, 1, 1)
+        for offset in (0x294, 0x300):
+            struct.pack_into("<20I", data, offset, *([0xFFFFFFFF] * 20))
+        struct.pack_into("<I", data, 0x358, 2048)
+        struct.pack_into("<I", data, 0x294 + 4, 1)
+        struct.pack_into("<I", data, 0x300 + 4, 9012005)
+        struct.pack_into("<24I", data, 0xE360, 4530, 6, *([0xFFFFFFFF, 0] * 11))
+        slot = _character(data, 0)
+        for place, marked in (("pouch", {"深渊大剑 +5", "破裂项链", "灾难戒指"}), ("box", {"黑焰"})):
+            self.assertEqual({item["name"] for group in slot["inventory"][place]
+                              for item in group["items"] if item.get("dlc")}, marked)
+        self.assertEqual({item["name"] for group in slot["spell_collection"]
+                          for item in group["items"] if item.get("dlc")},
+                         {"黑暗弹", "黑暗飞沫", "黑暗雾", "追踪者", "黑焰"})
+        self.assertEqual(slot["loadout"]["equipment"][1]["name"], "深渊大剑 +5")
+        self.assertTrue(slot["loadout"]["equipment"][1]["dlc"])
+        self.assertTrue(slot["loadout"]["spells"][0]["dlc"])
+        pickups = {item["name"]: bool(item.get("dlc"))
+                   for area in slot["exploration_collections"] for item in area["items"]}
+        self.assertTrue(pickups["破碎项链（结晶巨偶）"])
+        self.assertTrue(pickups["魔法：黑暗法球（市镇宝箱）"])
+        self.assertFalse(pickups["人性（灵庙营火附近）"])
+        self.assertFalse(pickups["蓝楔形石原盘（皇家御苑宝箱）"])
+
     def test_spell_collection_counts_unique_obtainable_spells_across_inventory_and_storage(self):
         data = character_bytes()
         for position, item_id in enumerate((3000, 3000, 3710, 5200)):

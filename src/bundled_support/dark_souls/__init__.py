@@ -82,13 +82,16 @@ def _changes(slot, old):
 
 
 def _character_changes(slot, old):
+    def item_names(rows):
+        return {row["slot"]: f"{row['name']} (DLC)" if row.get("dlc") else row.get("name") for row in rows}
+
     for key, label in (("equipment", "装备"), ("spells", "法术记忆")):
         before = (old.get("loadout") or {}).get(key)
         after = (slot.get("loadout") or {}).get(key)
         if before is None or after is None:
             continue
-        previous = {row["slot"]: row.get("name") for row in before}
-        current = {row["slot"]: row.get("name") for row in after}
+        previous = item_names(before)
+        current = item_names(after)
         for position in dict.fromkeys((*previous, *current)):
             former, name = previous.get(position), current.get(position)
             if former != name:

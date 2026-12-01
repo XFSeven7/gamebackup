@@ -959,6 +959,10 @@ function renderCollectionNavigation(list, entries, controls, onSelect, renderLea
   select(Math.max(0, buttons.findIndex((button) => button.dataset.key === selected)));
 }
 
+function itemDisplayName({name, dlc}) {
+  return dlc ? `${name} (DLC)` : name;
+}
+
 function renderCollectionChecklist({name, value, target, items}, filterName, filter, exploration = false) {
   const owned = exploration ? "已拾取" : "已取得";
   const missing = exploration ? "未拾取" : "缺少";
@@ -974,7 +978,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
       <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
       <tbody>${items.map((item) => `
         <tr data-ownership="${item.owned ? "owned" : "missing"}">
-          <td>${escapeHtml(item.name)}${item.achievement ? achievementStar(item.achievement) : ""}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
+          <td>${escapeHtml(itemDisplayName(item))}${item.achievement ? achievementStar(item.achievement) : ""}${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
           ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
           <td>${item.owned ? owned : missing}</td>
         </tr>`).join("")}</tbody>
@@ -1066,10 +1070,10 @@ function renderSaveCharacter({loadout, covenants, gestures, spell_collection}, m
     details.replaceChildren();
     return;
   }
-  const equipment = loadout?.equipment?.map(({slot, name, durability}) =>
-    [slot, `${name || "未装备"}${Number.isFinite(durability) ? ` · 耐久 ${durability}` : ""}`]);
-  const spells = loadout?.spells?.map(({slot, name, uses}) =>
-    [slot, `${name}${Number.isFinite(uses) ? ` · 施放次数 ${uses}` : ""}`]);
+  const equipment = loadout?.equipment?.map((item) =>
+    [item.slot, `${itemDisplayName(item) || "未装备"}${Number.isFinite(item.durability) ? ` · 耐久 ${item.durability}` : ""}`]);
+  const spells = loadout?.spells?.map((item) =>
+    [item.slot, `${itemDisplayName(item)}${Number.isFinite(item.uses) ? ` · 施放次数 ${item.uses}` : ""}`]);
   const pledges = covenants?.map(({name, active, joined, offerings, rank}) => [name, [
     active ? "当前誓约" : joined === true ? "已开放加入" : joined === false ? "未开放加入" : "状态未确认",
     Number.isFinite(rank) && joined !== false ? `阶级 +${rank}` : null,
@@ -1100,7 +1104,7 @@ function renderCharacterSpells(collection, memorized) {
     ${(collection || []).map(({name, items, value, target}) => `
       <h2>${escapeHtml(name)} <span>${value}/${target}</span></h2>
       <table class="collection-items" aria-label="${escapeHtml(name)}获取状态"><tbody>${items.map((item) => `
-        <tr data-ownership="${item.owned ? "owned" : "missing"}"><th scope="row">${escapeHtml(item.name)}</th>
+        <tr data-ownership="${item.owned ? "owned" : "missing"}"><th scope="row">${escapeHtml(itemDisplayName(item))}</th>
         <td>${item.owned ? "已获取" : "未获取"}</td></tr>`).join("")}</tbody></table>`).join("")}`;
 }
 
@@ -1130,7 +1134,7 @@ function renderSaveInventory(inventory, message = "这份存档没有可读取�
       <thead><tr><th scope="col">物品</th><th scope="col">数量</th></tr></thead>
       ${groups.map(({name, items}, index) => `<tbody data-category="${index}">
         <tr class="inventory-category"><th scope="rowgroup" colspan="2">${escapeHtml(name)}</th></tr>
-        ${items.map(({name, quantity}) => `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(formatSummaryValue(quantity))}</td></tr>`).join("")}
+        ${items.map((item) => `<tr><td>${escapeHtml(itemDisplayName(item))}</td><td>${escapeHtml(formatSummaryValue(item.quantity))}</td></tr>`).join("")}
       </tbody>`).join("")}
     </table>` : groups ? `<p class="save-summary-meta">${empty}</p>` : "";
     container.onchange = (event) => {
@@ -1182,7 +1186,7 @@ function renderSaveSlot(slot) {
     changes.push(`<li><span>${label("bossChange", "新增 Boss 再战")}</span><span>${escapeHtml(slot.boss_unlocked.join("、"))}</span></li>`);
   }
   for (const item of changed) {
-    changes.push(`<li><span>${escapeHtml(item.name)}</span><span class="save-summary-number">${formatSummaryDelta(item.delta)}</span></li>`);
+    changes.push(`<li><span>${escapeHtml(itemDisplayName(item))}</span><span class="save-summary-number">${formatSummaryDelta(item.delta)}</span></li>`);
   }
   const changeContent = !slot.has_previous ? "<p>没有可对照的同一存档槽。</p>" :
     changes.length ? `<ul>${changes.join("")}</ul>` : "<p>已显示的字段与上一版相同。</p>";
@@ -1209,7 +1213,7 @@ function renderSaveSlot(slot) {
     inventory: slot.items ? `<details class="save-summary-section">
       <summary>${label("inventory", "背包")}（${carried.length} 种）</summary>
       ${carried.length ? `<ul>${carried.map((item) =>
-        `<li><span>${escapeHtml(item.name)}</span><span class="save-summary-number">×${item.quantity.toLocaleString()}</span></li>`
+        `<li><span>${escapeHtml(itemDisplayName(item))}</span><span class="save-summary-number">×${item.quantity.toLocaleString()}</span></li>`
       ).join("")}</ul>` : "<p>这个存档槽没有携带物品。</p>"}
     </details>` : "",
   };

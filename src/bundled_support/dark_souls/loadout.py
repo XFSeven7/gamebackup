@@ -2,7 +2,7 @@
 
 import struct
 
-from .collections import _EMPTY_EQUIPMENT, _item_label
+from .collections import _EMPTY_EQUIPMENT, _item_label, dlc_item
 
 # Hapfel1's format uses a different origin. In the Steam payload passed by
 # save.py, the equipment, inventory and attunement fields are 0x14 bytes earlier.
@@ -56,6 +56,7 @@ def _equipment(data):
         row = {"slot": label, "name": None, "durability": None}
         if index != _EMPTY and item_id != _EMPTY and (category, item_id) not in _EMPTY_EQUIPMENT:
             row["name"] = _item_label(category, item_id)[1]
+            row.update(dlc_item(category, item_id))
             if position < 4 or 8 <= position < 12:
                 row["durability"] = _durability(data, index, category, item_id)
         rows.append(row)
@@ -73,7 +74,7 @@ def _spells(data):
         group, name = _item_label(4, item_id)
         if group != "法术":
             return None
-        row = {"slot": f"记忆槽 {index}", "name": name}
+        row = {"slot": f"记忆槽 {index}", "name": name, **dlc_item(4, item_id)}
         uses, remainder = divmod(casts, _CASTS_PER_USE)
         if not remainder:
             row["uses"] = uses

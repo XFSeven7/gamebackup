@@ -17,7 +17,7 @@ _ITEMS = {(group["type"], int(item_id)): (group["name"], name)
 _SPELL_TYPES = ((3, "魔法"), (4, "咒术"), (5, "奇迹"))
 # Escape Death exists in the item data but has no normal acquisition route.
 _OBTAINABLE_SPELLS = {
-    kind: [name for (category, item_id), (group, name) in sorted(_ITEMS.items())
+    kind: [(item_id, name) for (category, item_id), (group, name) in sorted(_ITEMS.items())
            if category == 4 and group == "法术" and item_id // 1000 == kind and item_id != 5200]
     for kind, _ in _SPELL_TYPES
 }
@@ -40,6 +40,30 @@ _NG_PLUS_ITEMS = {(0, 314000), (4, 5520)}
 _ITEM_TYPES = (0, 1, 2, 4)
 _EMPTY_EQUIPMENT = {(0, 900000), *((1, item_id) for item_id in range(900000, 904000, 1000))}
 _UPGRADE_PATHS = ("", "结晶", "雷电", "粗制", "魔法", "魔力", "神圣", "邪教", "火焰", "混沌")
+# Artorias of the Abyss exclusives, by item type and base ID. Shared drops
+# and merchant stock are excluded, even when they are available in Oolacile.
+# https://github.com/tathxo/DSAP/blob/main/apworld/dsr/Locations.py
+_DLC_ITEMS = {
+    0: {2008000, 9010000, 9011000, 9012000, *range(9014000, 9022000, 1000)},
+    1: {*range(660000, 664000, 1000), *range(670000, 674000, 1000),
+        *range(680000, 684000, 1000), *range(690000, 694000, 1000),
+        *range(700000, 704000, 1000), 710000, 720000},
+    2: {150},  # Calamity Ring
+    4: {118, 220, 230, *range(510, 515), 709, 710, 711, 2022, 2520,
+        3710, 3720, 3730, 3740, 4530, 2008000},
+}
+
+
+def dlc_item(category, item_id):
+    items = _DLC_ITEMS.get(category, ())
+    if item_id in items:
+        return {"dlc": True}
+    if category in (0, 1):
+        base = item_id // 1000 * 1000
+        path, level = divmod(item_id - base, 100)
+        if base in items and level <= 15 and (category == 0 or path == 0):
+            return {"dlc": True}
+    return {}
 
 
 def _pouch(data):
@@ -88,7 +112,7 @@ def inventory_sections(data):
         groups["其他"] = []
         for (kind, item_id), quantity in sorted(quantities.items()):
             group, name = _item_label(kind, item_id)
-            groups[group].append({"name": name, "quantity": quantity})
+            groups[group].append({"name": name, "quantity": quantity, **dlc_item(kind, item_id)})
         inventory[place] = [{"name": name, "items": rows} for name, rows in groups.items() if rows]
     return inventory
 
@@ -100,7 +124,8 @@ def spell_collection(inventory):
              for item in group["items"]}
     progress = []
     for kind, name in _SPELL_TYPES:
-        items = [{"name": spell, "owned": spell in owned} for spell in _OBTAINABLE_SPELLS[kind]]
+        items = [{"name": spell, "owned": spell in owned, **dlc_item(4, item_id)}
+                 for item_id, spell in _OBTAINABLE_SPELLS[kind]]
         progress.append({"name": name, "items": items, "target": len(items),
                          "value": sum(item["owned"] for item in items)})
     return progress
@@ -125,6 +150,7 @@ def collection_progress(data):
                 "owned": not ids.isdisjoint((item_id, *aliases)),
                 "earliest_journey": 2 if key in _NG_PLUS_ITEMS else 1,
                 "journey_note": _JOURNEY_NOTES.get(key, ""),
+                **dlc_item(category, item_id),
             })
         progress.append({"name": group["name"], "achievement_id": group["achievement_id"],
                          "value": sum(item["owned"] for item in items),
