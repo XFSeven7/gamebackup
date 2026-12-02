@@ -331,6 +331,25 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertEqual(bodyguard(other_progress | {11200597})["dialogue"], "已触发护卫对话")
         self.assertEqual(bodyguard(other_progress | {11200597, 71200095})["dialogue"], "已与护卫完成对话")
 
+    def test_crestfallen_warrior_dialogue_prefers_bell_conversations_to_auto_set_greetings(self):
+        from urllib.parse import unquote, urlsplit
+        from bundled_support.dark_souls.quests import quest_progress
+
+        def warrior(flags):
+            return next(row for row in quest_progress(flags.__contains__) if row["name"] == "灰心的战士")
+
+        self.assertEqual(warrior({1460})["dialogue"], "")
+        for flags, heading in (
+            ({71100026}, "第1次攀谈"),
+            ({71100026, 71100027, 71100028, 71100046}, "敲响一座苏醒之钟后，第1次攀谈"),
+            ({71100026, 71100046, 71100047, 71100048}, "敲响一座苏醒之钟后，第3次攀谈"),
+            ({71100026, 71100046, 71100047, 71100048, 71100049}, "敲响两座苏醒之钟后，第1次攀谈"),
+        ):
+            with self.subTest(heading=heading):
+                row = warrior(flags)
+                self.assertEqual(row["dialogue_anchor"], "confirmed")
+                self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
+
     def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
         data = character_bytes()
         offset = 0x1F1AC
