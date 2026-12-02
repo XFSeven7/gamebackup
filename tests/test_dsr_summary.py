@@ -320,6 +320,17 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual(row["dialogue_anchor"], "confirmed")
                 self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
 
+    def test_shiva_bodyguard_dialogue_uses_his_own_interaction_flags(self):
+        from bundled_support.dark_souls.quests import quest_progress
+
+        def bodyguard(flags):
+            return next(row for row in quest_progress(flags.__contains__) if row["name"] == "芝的护卫")
+
+        other_progress = {857, 1600, 1766, 71200026, 11400582}
+        self.assertEqual(bodyguard(other_progress)["dialogue"], "")
+        self.assertEqual(bodyguard(other_progress | {11200597})["dialogue"], "已触发护卫对话")
+        self.assertEqual(bodyguard(other_progress | {11200597, 71200095})["dialogue"], "已与护卫完成对话")
+
     def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
         data = character_bytes()
         offset = 0x1F1AC
