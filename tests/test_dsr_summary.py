@@ -398,6 +398,28 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual(row["dialogue_anchor"], "confirmed")
                 self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
 
+    def test_griggs_dialogue_distinguishes_opening_the_door_from_conversation(self):
+        from urllib.parse import unquote, urlsplit
+        from bundled_support.dark_souls.quests import quest_progress
+
+        def griggs(flags):
+            return next(row for row in quest_progress(flags.__contains__) if row["name"] == "彼海姆的格里格斯")
+
+        self.assertFalse(griggs({1111, 71010035})["dialogue"])
+        self.assertFalse(griggs({1112, 1171, 71010035})["dialogue"])
+        self.assertEqual(griggs({1112, 71020067})["dialogue"], "在传火祭祀场完成攀谈")
+        cases = (
+            ({1111, 71010040}, "用民宅钥匙开门后，第1次攀谈"),
+            ({1112, 71010040, 71020057}, "返回传火祭祀场后，智力达到10或更高时攀谈"),
+            ({1112, 71010040, 71020066, 71020067}, "蕾亚到达传火祭祀场后攀谈"),
+        )
+        for flags, heading in cases:
+            with self.subTest(heading=heading):
+                row = griggs(flags)
+                self.assertTrue(row["dialogue"])
+                self.assertEqual(row["dialogue_anchor"], "confirmed")
+                self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
+
     def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
         data = character_bytes()
         offset = 0x1F1AC
