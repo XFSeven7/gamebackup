@@ -350,6 +350,26 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual(row["dialogue_anchor"], "confirmed")
                 self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
 
+    def test_thorolund_party_dialogue_requires_individual_flags(self):
+        from urllib.parse import unquote, urlsplit
+        from bundled_support.dark_souls.quests import quest_progress
+
+        cases = (
+            ("索尔隆德的文斯", {71310023, 71310024}, "第2次攀谈"),
+            ("索尔隆德的尼可", {71310032}, "在营火休息后攀谈"),
+            ("索尔隆德的圣女蕾亚", {71020080}, "第1次攀谈"),
+            ("索尔隆德的圣女蕾亚", {71020080, 11310590}, "击杀游魂化的文斯和尼可后攀谈"),
+        )
+        party = {name for name, _, _ in cases}
+        shared_progress = {1171, 1211, 1221, 11020600}
+        for name, flags, heading in cases:
+            with self.subTest(npc=name, heading=heading):
+                rows = {row["name"]: row for row in quest_progress((shared_progress | flags).__contains__)}
+                self.assertEqual(rows[name]["dialogue_anchor"], "confirmed")
+                self.assertEqual(unquote(urlsplit(rows[name]["dialogue_url"]).fragment), f":~:text={heading}")
+                for other in party - {name}:
+                    self.assertEqual(rows[other]["dialogue"], "")
+
     def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
         data = character_bytes()
         offset = 0x1F1AC
