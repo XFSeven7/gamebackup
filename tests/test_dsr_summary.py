@@ -420,6 +420,36 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual(row["dialogue_anchor"], "confirmed")
                 self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
 
+    def test_public_save_dialogues_use_interaction_flags_and_headings(self):
+        from urllib.parse import unquote, urlsplit
+        from bundled_support.dark_souls.quests import quest_progress
+
+        cases = (
+            ("大帽子罗根", {11500594, 71020044, 11700592}, "击杀希斯后，学习罗根的全部魔法后攀谈"),
+            ("杰纳的德纳尔", {71320008, 71320010}, "第2次完成交易后，互动列表-选择「交谈」"),
+            ("寻找王者的芙拉姆特", {71800039, 71800035, 71800037}, "装满王器后攀谈"),
+            ("灰心的商人", {71500001, 71500003, 71500004}, "互动列表-第2次选择「交谈」"),
+            ("暗月女骑士", {71510081, 71510086}, "互动列表-第2次选择「交谈」"),
+            ("半龙普莉希拉", {71100001}, "第1次攀谈"),
+            ("伟哉切斯特", {71210015, 71210017, 71210018}, "互动列表-选择「交谈」"),
+            ("王的先锋基亚蓝", {71210024, 11210591}, "您要将亚尔特留斯的灵魂交给对方吗？第2次选择「否」"),
+            ("平抚黑暗的卡斯", {71600020, 71600012}, "您打算怎么做？选择「是」"),
+        )
+        other_flags = {1097, 1431, 71510036, 71510080, 71510082, 11100590, 71210004, 71210089}
+
+        def rows(flags):
+            return {row["name"]: row for row in quest_progress(flags.__contains__)}
+
+        inactive = rows(other_flags)
+        self.assertFalse(inactive["黯影太阳葛温德林"]["dialogue"])
+        for name, flags, heading in cases:
+            with self.subTest(npc=name):
+                self.assertFalse(inactive[name]["dialogue"])
+                row = rows(flags | other_flags)[name]
+                self.assertTrue(row["dialogue"])
+                self.assertEqual(row["dialogue_anchor"], "confirmed")
+                self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
+
     def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
         data = character_bytes()
         offset = 0x1F1AC
