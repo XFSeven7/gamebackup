@@ -370,6 +370,34 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 for other in party - {name}:
                     self.assertEqual(rows[other]["dialogue"], "")
 
+    def test_lautrec_and_anastacia_dialogue_uses_stage_specific_interactions(self):
+        from urllib.parse import unquote, urlsplit
+        from bundled_support.dark_souls.quests import quest_progress
+
+        lautrec = "卡利姆的罗特雷克"
+        anastacia = "系火女安娜塔西亚"
+
+        def rows(flags):
+            return {row["name"]: row for row in quest_progress(flags.__contains__)}
+
+        placement = {1140, 1577, 71020026}
+        self.assertEqual(rows(placement)[lautrec]["dialogue"], "")
+        self.assertFalse(rows(placement)[anastacia]["dialogue"])
+        cases = (
+            (lautrec, {71500038}, "在城外不死教区关押罗特雷克的牢房处，第1次攀谈"),
+            (lautrec, {71500038, 71500047}, "未在城外不死教区救出罗特雷克，返回传火祭祀场后，第1次攀谈"),
+            (lautrec, {71500048}, "未在城外不死教区攀谈，返回传火祭祀场后，第1次攀谈"),
+            (lautrec, {71500048, 71500049}, "未在城外不死教区攀谈，返回传火祭祀场后，第2次攀谈"),
+            (anastacia, {71020020}, "攀谈"),
+            (anastacia, {71020020, 71020021}, "将防火女的灵魂换给安娜塔西亚后攀谈"),
+        )
+        for name, flags, heading in cases:
+            with self.subTest(npc=name, heading=heading):
+                row = rows(placement | flags)[name]
+                self.assertTrue(row["dialogue"])
+                self.assertEqual(row["dialogue_anchor"], "confirmed")
+                self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
+
     def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
         data = character_bytes()
         offset = 0x1F1AC
