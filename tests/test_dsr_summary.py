@@ -284,6 +284,22 @@ class DarkSoulsSummaryTests(unittest.TestCase):
             self.assertEqual(row["dialogue_anchor"], "confirmed")
             self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
 
+    def test_undead_merchant_dialogue_requires_each_merchants_own_greeting(self):
+        from urllib.parse import parse_qs, unquote, urlsplit
+        from bundled_support.dark_souls.quests import quest_progress
+
+        male, female = "城外不死镇的商人（男）", "城外不死镇的商人（女）"
+        cases = ((male, female, 71010070, "undeadman"), (female, male, 71000030, "undeadwoman"))
+        for name, other, flag, kind in cases:
+            with self.subTest(merchant=name):
+                rows = {row["name"]: row for row in quest_progress({1400, 1410, flag}.__contains__)}
+                row = rows[name]
+                self.assertEqual(row["dialogue_anchor"], "confirmed")
+                link = urlsplit(row["dialogue_url"])
+                self.assertEqual(parse_qs(link.query)["type"], [kind])
+                self.assertEqual(unquote(link.fragment), ":~:text=第1次攀谈")
+                self.assertEqual(rows[other]["dialogue"], "")
+
     def test_shiva_dialogue_uses_the_saved_greetings_without_requiring_the_gesture(self):
         from urllib.parse import unquote, urlsplit
         from bundled_support.dark_souls.quests import quest_progress

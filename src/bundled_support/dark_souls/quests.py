@@ -386,6 +386,9 @@ _KAATHE_ORDER = {
 # kills and rewards that can carry over from inventory do not prove a chat.
 # https://github.com/LukeLavan/dark-souls-refactored/blob/main/events/constants/FLAGS.py
 _DIALOGUE_MARKERS = {
+    # Each merchant sets a separate flag when their first greeting finishes (t101623 and t102624).
+    "城外不死镇的商人（男）": ((71010070, "在城外不死镇上层完成首次对话", "第1次攀谈"),),
+    "城外不死镇的商人（女）": ((71000030, "在城外不死镇的水道完成首次对话", "第1次攀谈"),),
     "索拉尔": (
         (11410595, "在废都伊札里斯与救下的索拉尔交谈", "前往伊札里斯前，击杀红眼太阳虫，返回通道攀谈"),
         (11010591, "在城外不死镇接受索拉尔的白标记蜡石", "选择「是」后，您打算怎么做？选择「是」"),
