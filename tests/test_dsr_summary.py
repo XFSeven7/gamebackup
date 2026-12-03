@@ -610,6 +610,18 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertEqual([item["name"] for item in results[1]["items"] if item["owned"]], ["灵魂箭"])
         self.assertEqual(sum(not item["owned"] for item in results[0]["items"]), 45)
 
+    def test_rare_weapon_collection_recognizes_both_dragonslayer_spear_ids(self):
+        for pouch_id, box_id in ((1051000, 0), (1051300, 0), (0, 1051305), (1051000, 1051305)):
+            with self.subTest(pouch_id=pouch_id, box_id=box_id):
+                data = bytearray(0x60000)
+                if pouch_id:
+                    struct.pack_into("<IIIII", data, 0x378, 0, pouch_id, 1, 0, 1)
+                if box_id:
+                    struct.pack_into("<IIHB", data, 0xE490, box_id, 0, 1, 1)
+                weapons = collection_progress(data)[0]
+                self.assertEqual([item["name"] for item in weapons["items"] if item["owned"]], ["猎龙枪"])
+                self.assertEqual(weapons["value"], 1)
+
     def test_earliest_item_journey_is_distinct_from_collection_journey(self):
         groups = collection_progress(bytearray(0x60000))
         self.assertEqual([group["completion_journey"] for group in groups], [3, 1, 1, 2])
