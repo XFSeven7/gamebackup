@@ -450,6 +450,28 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual(row["dialogue_anchor"], "confirmed")
                 self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
 
+    def test_quelana_confirms_saved_conversations_before_the_bed_of_chaos(self):
+        from urllib.parse import unquote, urlsplit
+
+        from bundled_support.dark_souls.quests import quest_progress
+
+        for flags, label, heading in (
+            ({1291}, "", None),
+            ({1291, 71400058}, "在病村与克拉娜交谈", None),
+            ({71400058, 71400060}, "交谈时拒绝学习咒术", "您打算怎么做？选择「否」"),
+            ({1291, 71400058, 71400061}, "交谈并答应向克拉娜学习咒术", "您打算怎么做？选择「是」"),
+            ({71400061, 71400063}, "答应学习咒术后首次攀谈", "选择「是」后，第1次攀谈"),
+            ({71400061, 71400063, 71400064}, "答应学习咒术后再次攀谈", None),
+            ({71400061, 71400066}, "答应学习咒术后再次攀谈", "选择「是」后，第4次攀谈"),
+            ({71400061, 71400064, 11400594}, "击败混沌的温床后交谈并获赠咒术", "击杀混沌的温床后攀谈"),
+        ):
+            with self.subTest(flags=flags):
+                row = next(row for row in quest_progress(flags.__contains__) if row["name"] == "克拉娜")
+                self.assertEqual(row["dialogue"], label)
+                self.assertEqual(row["dialogue_anchor"], "confirmed" if heading else None)
+                fragment = unquote(urlsplit(row["dialogue_url"]).fragment)
+                self.assertEqual(fragment, f":~:text={heading}" if heading else "")
+
     def test_chaos_servant_progress_confirms_dialogue_with_the_fair_lady(self):
         for active, unlocked, offerings, expected in (
             (0, 0, 0, ""),
