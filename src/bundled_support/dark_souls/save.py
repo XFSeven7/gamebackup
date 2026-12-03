@@ -192,16 +192,17 @@ def _character(data, index, *, boss_only=False):
         facts["觉醒之钟"] = f"{sum(map(is_event_set, (PARISH_BELL_RUNG, BLIGHTTOWN_BELL_RUNG)))}/2"
         facts["王器"] = "已取得" if _flag(flags, 24328, 0x20) else "未取得"
     facts.update(stats)
+    covenants = read_covenants(data)
     gestures = read_gestures(data)
     inventory = inventory_sections(data)
     return {**slot, "play_time": f"{hours}:{minutes:02d}:{secs:02d}",
-            "loadout": read_loadout(data), "covenants": read_covenants(data), "gestures": gestures,
+            "loadout": read_loadout(data), "covenants": covenants, "gestures": gestures,
             "spell_collection": spell_collection(inventory),
             "region_route_next": recommended_region(is_event_set),
             "region_route_progress": region_progress(is_event_set),
             "world_progress": read_world_progress(data, is_event_set),
             "exploration_collections": _exploration(flags) if flags is not None else None,
-            "npc_quests": quest_progress(is_event_set, gestures=gestures),
+            "npc_quests": quest_progress(is_event_set, gestures=gestures, covenants=covenants),
             "npc_quest_routes": quest_routes(is_event_set),
             "achievement_collections": collection_progress(data), "inventory": inventory}
 

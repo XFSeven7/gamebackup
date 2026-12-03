@@ -562,7 +562,7 @@ _GESTURE_DIALOGUES = {
 }
 
 
-def quest_progress(is_set, *, gestures=None):
+def quest_progress(is_set, *, gestures=None, covenants=None):
     result = []
     for name, stages in _QUESTS:
         status, location, flags, *placement = next(
@@ -582,6 +582,13 @@ def quest_progress(is_set, *, gestures=None):
             if gestures and is_set is not None and gestures[index]["unlocked"] and not is_set(pending):
                 dialogue = "在不死教区向安德烈学会「欢呼」" if name == "铁匠安德烈" else f"交谈并学会「{gesture}」"
                 heading, anchor = section, "related" if section else None
+        if name == "混沌的女儿" and covenants:
+            chaos = next(row for row in covenants if row["name"] == "混沌的仆人")
+            dialogue = ""
+            if chaos["offerings"]:
+                dialogue = "交谈并献上人性"
+            elif chaos["joined"]:
+                dialogue = "交谈并加入「混沌的仆人」"
         current_location = None
         if placement:
             current_location = f"{location} · {placement[0]}" if placement[0] else location

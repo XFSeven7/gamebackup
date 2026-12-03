@@ -450,6 +450,21 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual(row["dialogue_anchor"], "confirmed")
                 self.assertEqual(unquote(urlsplit(row["dialogue_url"]).fragment), f":~:text={heading}")
 
+    def test_chaos_servant_progress_confirms_dialogue_with_the_fair_lady(self):
+        for active, unlocked, offerings, expected in (
+            (0, 0, 0, ""),
+            (9, 0, 0, "交谈并加入「混沌的仆人」"),
+            (1, 1 << 9, 0, "交谈并加入「混沌的仆人」"),
+            (9, 1 << 9, 1, "交谈并献上人性"),
+        ):
+            with self.subTest(active=active, unlocked=unlocked, offerings=offerings):
+                data = character_bytes()
+                data[0x15F] = active
+                data[0x13F] = offerings
+                struct.pack_into("<H", data, 0x16C, unlocked)
+                row = next(row for row in _character(data, 0)["npc_quests"] if row["name"] == "混沌的女儿")
+                self.assertEqual(row["dialogue"], expected)
+
     def test_andre_dialogue_requires_an_unlocked_gesture_and_consumed_teach_flag(self):
         data = character_bytes()
         offset = 0x1F1AC
