@@ -710,6 +710,8 @@ function renderNpcQuests(slot) {
 
   const details = $("npcQuestDetails");
   const list = $("npcQuestList");
+  const search = $("npcQuestSearch");
+  const empty = $("npcQuestSearchEmpty");
   const track = $("npcQuestTrack");
   const key = "gb-npc-steps:" + JSON.stringify([
     ...JSON.parse(summaryKey || "[]").slice(0, 2), slot.index, slot.facts?.角色, slot.facts?.当前周目,
@@ -731,7 +733,13 @@ function renderNpcQuests(slot) {
       button.type = "button";
       button.textContent = route.names[0];
       button.onclick = () => {
-        const entry = [...list.querySelectorAll("button")].find(({dataset}) => dataset.key === route.names[0]);
+        const findEntry = () => [...list.querySelectorAll("button[data-key]")]
+          .find(({dataset}) => dataset.key === route.names[0]);
+        if (search.value && !findEntry()) {
+          search.value = "";
+          renderList();
+        }
+        const entry = findEntry();
         entry?.click();
         entry?.focus();
       };
@@ -804,12 +812,24 @@ function renderNpcQuests(slot) {
     };
   };
   const renderList = () => {
+    const query = search.value.trim().toLowerCase();
+    const matches = entries.filter(({name}) => name.toLowerCase().includes(query));
+    empty.hidden = matches.length > 0;
+    details.hidden = !matches.length;
+    if (!matches.length) {
+      list.replaceChildren();
+      return;
+    }
     const ordered = track.value === "kaathe" && entries[0].kaathe_order !== undefined
-      ? [...entries].sort((a, b) => a.kaathe_order - b.kaathe_order)
-      : entries;
+      ? matches.sort((a, b) => a.kaathe_order - b.kaathe_order)
+      : matches;
     const listOrder = [...ordered.filter((entry) => !entry.dlc), ...ordered.filter((entry) => entry.dlc)];
     renderCollectionNavigation(list, listOrder, details.id, (entry) => showDetails(entry),
       ({display_name, portrait_url}) => createNpcPortrait(display_name, portrait_url, "lazy"));
+  };
+  search.oninput = () => {
+    list.scrollTop = 0;
+    renderList();
   };
   track.onchange = () => {
     localStorage.setItem("gb-npc-track", track.value);

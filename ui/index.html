@@ -141,7 +141,11 @@
               <p id="npcQuestPriorityEmpty" class="save-summary-meta" role="status" hidden>当前存档没有可确认的优先步骤。各 NPC 的完整路线仍可查看。</p>
             </section>
             <div id="npcQuestLayout" class="collection-split" hidden>
-              <ul id="npcQuestList" class="collection-navigation" aria-label="NPC 列表"></ul>
+              <div class="npc-quest-navigation">
+                <input id="npcQuestSearch" type="search" placeholder="搜索 NPC 名字" aria-label="搜索 NPC 名字" aria-controls="npcQuestList">
+                <ul id="npcQuestList" class="collection-navigation" aria-label="NPC 列表"></ul>
+                <p id="npcQuestSearchEmpty" class="save-summary-meta" role="status" hidden>没有匹配的 NPC。</p>
+              </div>
               <section id="npcQuestDetails" class="collection-pane" aria-labelledby="npcQuestHeading"></section>
             </div>
           </div>

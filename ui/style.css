@@ -313,6 +313,13 @@ li.line.current { font-weight: 700; color: var(--current); }
 #npcQuestPriorities { margin: 4px 0 0; padding-inline-start: 20px; font-size: 12px; }
 #npcQuestPriorities li { margin: 2px 0; }
 #npcQuestPriorities button { margin-inline-end: 6px; padding: 2px 5px; }
+.npc-quest-navigation { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+#npcQuestSearch {
+  width: 100%; min-height: 32px; padding: 5px 8px; border: 1px solid #555; border-radius: 6px;
+  background: var(--panel); color: var(--text); font: inherit;
+}
+#npcQuestSearch::placeholder { color: var(--muted); }
+#npcQuestSearch:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #npcQuestList li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; padding-inline-start: 8px; border: 1px solid transparent; border-radius: 6px; }
 #npcQuestList li:hover, #npcQuestList li:has([aria-pressed="true"]) { background: var(--panel); }
 #npcQuestList li:has([aria-pressed="true"]) { border-color: var(--accent); }
