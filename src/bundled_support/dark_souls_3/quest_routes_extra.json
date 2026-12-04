@@ -1,0 +1,227 @@
+[
+  {
+    "id": "hawkwood-dragon-stones",
+    "names": ["逃兵霍克伍德", "铁匠安德烈"],
+    "goal": "取得失意动作、法兰戒指、霍克伍德盾，并通过决斗取得光辉龙头石。",
+    "note": "庭院与古龙顶端的白灵召唤可跳过。法兰灵庙的最后一战是与霍克伍德的单挑，输掉后可以重战。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:hawkwood-the-deserter",
+      "https://darksouls3.wikidot.com/tool:twinkling-dragon-torso-stone"
+    ],
+    "steps": [
+      {"id": "hawkwood-shrine", "area": "shrine", "text": "在传火祭祀场主篝火旁的石阶找霍克伍德交谈。", "flags": [74000800], "confirm": true},
+      {"id": "hawkwood-early-rewards", "area": "shrine", "text": "继续交谈，领取失意动作。击败咒蚀大树或结晶老者后回访，还可领取厚重宝石。"},
+      {"id": "hawkwood-watchers", "area": "farron", "text": "穿过法兰要塞的石门，击败深渊监视者。", "boss": "Abyss Watchers", "confirm": true},
+      {"id": "hawkwood-ring-shield", "area": "shrine", "text": "回祭祀场找他领取法兰戒指并继续对话。他离开后，到祭祀场外侧、近猎犬的墓碑前拾取霍克伍德盾。"},
+      {"id": "hawkwood-dragon-altar", "area": "peak", "text": "在古龙顶端从大钟楼往上穿过蛇人守卫，走到能俯瞰巨龙的尽头祭坛，使用踏上古龙道路，取得光辉龙体石。"},
+      {"id": "hawkwood-challenge", "area": "shrine", "text": "携带光辉龙体石回祭祀场，与铁匠安德烈交谈，领取霍克伍德的剑草并获知决斗地点。"},
+      {"id": "hawkwood-duel", "area": "farron", "text": "传送到深渊监视者篝火，在原 Boss 房间击败霍克伍德，取得光辉龙头石。", "risk": "战败会被他夺走光辉龙体石。重战取胜可追回，并一起拿到头石。"}
+    ]
+  },
+  {
+    "id": "ludleth-transposition",
+    "names": ["库尔兰的鲁道斯"],
+    "goal": "开启灵魂炼成，用 Boss 灵魂换取专属武器、戒指和法术。",
+    "note": "进入初始火炉前先把冶炼炉交给鲁道斯。进入后即使他已离开，只要炉已交付，仍可在原王座使用炼成。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:ludleth-of-courland",
+      "https://darksouls3.wikidot.com/soul-transposition",
+      "https://zkjellberg.github.io/dark-souls-3-cheat-sheet/"
+    ],
+    "steps": [
+      {"id": "ludleth-greatwood", "area": "settlement", "text": "击败不死聚落的咒蚀大树，取得冶炼炉。", "boss": "Curse-Rotted Greatwood"},
+      {"id": "ludleth-kiln", "area": "shrine", "text": "带冶炼炉回传火祭祀场，走上环形王座一侧的台阶，找坐在王座上的鲁道斯交付。", "risk": "最迟在四份薪柴归位、启程前往初始火炉之前交炉，否则本周目有可能无法开启炼成。"},
+      {"id": "ludleth-exchange", "area": "shrine", "text": "用炼成菜单查看每份 Boss 灵魂可换取的物品。鲁道斯化成灰后，可检查他的王座并拾取头盖骨戒指。", "risk": "同一份灵魂炼成或使用后会消耗。想收齐一份灵魂的多个产物，要为后续周目保留选择。"}
+    ]
+  },
+  {
+    "id": "cornyx-pyromancy",
+    "names": ["大沼的柯弭库斯"],
+    "goal": "救出柯弭库斯，取得咒术之火与欢迎动作，解锁他的咒术和强化服务。",
+    "note": "守墓人咒术书与克拉娜的咒术书交给卡露拉。柯弭库斯无法教授这两本书中的咒术。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:cornyx-of-the-great-swamp",
+      "https://darksouls3.wikidot.com/npc:karla"
+    ],
+    "steps": [
+      {"id": "cornyx-cage", "area": "settlement", "text": "从悬崖下地下室篝火走回露天崖壁，沿塔外台阶向上。在悬挂的牢笼前接受柯弭库斯的拜师提议。", "flags": [73100212], "confirm": true},
+      {"id": "cornyx-shrine", "area": "shrine", "text": "回传火祭祀场，走到铁匠安德烈右侧下层，与柯弭库斯交谈。", "flags": [74000450], "confirm": true},
+      {"id": "cornyx-rewards", "area": "shrine", "text": "在对话中领取咒术之火（已持有时无需再领取），使用「说话」学会欢迎。想强化咒术之火时，可从他的菜单办理。"},
+      {"id": "cornyx-tomes", "area": "shrine", "text": "陆续交付大沼咒术书、卡萨斯咒术书和伊札里斯咒术书，再从他的购买菜单学习新增咒术。"}
+    ]
+  },
+  {
+    "id": "karla-dark-magic",
+    "names": ["卡露拉"],
+    "goal": "救出卡露拉，学习暗魔法、暗咒术和暗奇迹。",
+    "note": "希望保留伊莉娜成为防火女的路线时，把隆道尔点字圣典和幽邃点字圣典留给卡露拉。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:karla",
+      "https://colony-guide.com/dark-souls-3/quests/karla-questline/"
+    ],
+    "steps": [
+      {"id": "karla-keys", "area": "capital", "text": "从罪业之都篝火下长梯，穿过墙洞去毒沼泽。爬上沼泽建筑外梯，从屋顶附近的高处通道进入与地下监牢相接的走廊，在尽头尸体上拾取狱卒的钥匙。"},
+      {"id": "karla-release", "area": "dungeon", "text": "回伊鲁席尔地下监牢底层，穿过有成群狱卒的大厅，沿边找到卡露拉的牢房。开锁后选择「想帮助她」，再次确认「就算如此，还是帮忙」。", "flags": [73900131]},
+      {"id": "karla-learn", "area": "shrine", "text": "回传火祭祀场，在安德烈附近的下层找到卡露拉，选择「学习暗魔法」，听她说完。", "flags": [74000501], "confirm": true},
+      {"id": "karla-tomes", "area": "shrine", "text": "交给她克拉娜的咒术书与守墓人咒术书。交付隆道尔点字圣典或幽邃点字圣典时，她会先拒绝，继续请求即可接受。"}
+    ]
+  },
+  {
+    "id": "handmaid-dreamchaser",
+    "names": ["祭祀场侍女", "薄暮之国的希里丝"],
+    "goal": "用逐梦者骨灰扩大随身商品，引出希里丝授予暗月誓约鞠躬的对话。",
+    "note": "希望继续希里丝支线时，领取动作前别向罗莎莉亚献上作为誓约贡品的发青舌头。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:shrine-handmaid",
+      "https://darksouls3.wikidot.com/npc:sirris-of-the-sunless-realms",
+      "https://zkjellberg.github.io/dark-souls-3-cheat-sheet/"
+    ],
+    "steps": [
+      {"id": "handmaid-ashes", "area": "farron", "text": "到法兰老狼篝火所在的建筑。沿外侧台阶上去，打破靠近转角的幻影墙，从尸体拾取逐梦者骨灰。"},
+      {"id": "handmaid-deliver", "area": "shrine", "text": "把逐梦者骨灰交给从祭祀场篝火通往铁匠走廊内的侍女，再和她谈骨灰的来处。", "flags": [74000253]},
+      {"id": "handmaid-sirris", "area": "shrine", "text": "传送出去再回来，找主厅台阶边的希里丝交谈，领取暗月誓约鞠躬。"}
+    ]
+  },
+  {
+    "id": "emma-high-wall",
+    "names": ["主祭艾玛"],
+    "goal": "取得洛斯里克小环旗与青教徽记，并在正常流程中取得誓言水盆。",
+    "note": "主动杀害艾玛可提前拿水盆、挑战舞娘，但会跳过艾玛临终交代王子的对话。第一次游玩可沿原路线前进。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:emma-high-priestess-of-lothric-castle",
+      "https://darksouls3.wikidot.com/bosses:dancer-of-the-boreal-valley"
+    ],
+    "steps": [
+      {"id": "emma-banner", "area": "wall", "text": "在洛斯里克高墙走到最后的宽阶梯，背对玻尔多门口上坡，到对面教堂里找坐着的艾玛，领取洛斯里克小环旗。继续交谈可领取青教。"},
+      {"id": "emma-vordt", "area": "wall", "text": "击败冷冽谷的玻尔多。", "boss": "Vordt of the Boreal Valley", "confirm": true},
+      {"id": "emma-raise-banner", "area": "wall", "text": "穿过玻尔多的场地，到悬崖边举起小环旗，前往不死聚落。"},
+      {"id": "emma-last-words", "area": "dancer", "text": "击败深渊监视者、艾尔德利奇和巨人尤姆后，回到高墙教堂与临终的艾玛交谈，听完她交代洛斯里克王子一事。", "flags": [73000181]},
+      {"id": "emma-basin", "area": "dancer", "text": "取得誓言水盆，靠近座椅后方的雕像触发舞娘。击败舞娘后在雕像前放置水盆，展开通向洛斯里克城的梯子。"}
+    ]
+  },
+  {
+    "id": "hodrick-mound-makers",
+    "names": ["圣骑士佛多林克"],
+    "goal": "提前取得累积者徽记，或通过希里丝的召唤补拿。",
+    "note": "颓旧桥端遇到的入侵暗灵和磔罚森林的紫色召唤记号，都不是最初发放徽记的坑底对话。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:holy-knight-hodrick",
+      "https://darksouls3.wikidot.com/covenant:mound-makers",
+      "https://darksouls3.wikidot.com/npc:sirris-of-the-sunless-realms"
+    ],
+    "steps": [
+      {"id": "hodrick-cage", "area": "settlement", "text": "从不死聚落燃烧大树广场过右侧木桥，穿过箱子挡住的狭道，找到背空笼、尚未敌对的高大奴仆。从背后检查空笼，进入游魂的穴屋。", "risk": "务必在咒蚀大树打穿地板进入第二阶段前走这条路。别攻击背空笼的奴仆。", "deadline": "Curse-Rotted Greatwood"},
+      {"id": "hodrick-pit", "area": "settlement", "text": "在坑底找活着的佛多林克交谈，领取累积者徽记和返回道具。选项结束后可离开。"},
+      {"id": "hodrick-sirris", "area": "settlement", "text": "若错过空笼，在冷冽谷桥上帮希里丝击败克雷顿。击败咒蚀大树和艾尔德利奇后，在大树场地入口响应希里丝的召唤，协助击败她世界里的佛多林克补拿徽记。", "risk": "这一补救依赖希里丝支线未被中断。无需同时做早期空笼路线。"}
+    ]
+  },
+  {
+    "id": "yorshka-darkmoon",
+    "names": ["团长幽儿希卡"],
+    "goal": "取得暗月之剑徽记，累计进贡后领取暗月戒指和暗月光剑。",
+    "note": "保留幽儿希卡便可继续交付誓约凭证。若准备收集戒指和奇迹，先完成两级奖励再考虑其他选择。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:company-captain-yorshka",
+      "https://darksouls3.wikidot.com/covenant:blades-of-the-darkmoon",
+      "https://www.youtube.com/watch?v=_SojCYQZNmI"
+    ],
+    "steps": [
+      {"id": "yorshka-gesture", "area": "shrine", "text": "把逐梦者骨灰交给侍女，重新载入祭祀场后找希里丝，学会暗月誓约鞠躬。"},
+      {"id": "yorshka-invisible-bridge", "area": "anor", "text": "把旋转楼梯升到能通往亚诺尔隆德的位置，从亚诺尔隆德篝火回到塔内，沿外侧楼梯下到断口，朝监牢塔直走过隐形桥，最后落到篝火平台。"},
+      {"id": "yorshka-join", "area": "anor", "text": "在监牢塔找幽儿希卡，有暗月誓约鞠躬后，在对话选项中表示效忠，领取暗月之剑。"},
+      {"id": "yorshka-offerings", "area": "anor", "text": "交付约定之证，累计 10 个获暗月戒指、累计 30 个获暗月光剑。也可以击败亚诺尔隆德的银骑士刷取约定之证。"}
+    ]
+  },
+  {
+    "id": "lapp-memory",
+    "names": ["失忆的拉普"],
+    "goal": "帮助拉普找回记忆，取得楔形石原盘、干杯和帕奇式坐法，以及拉普套装。",
+    "note": "建议在触发盖尔战之前告诉拉普解咒碑的位置并完成共墓事件。触发盖尔战后，如果仍反复去找拉普却没有告诉他解咒碑的位置，他可能会变为敌对。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:amnesiac-lapp",
+      "https://darksouls3.wikidot.com/purging-monument",
+      "https://colony-guide.com/dark-souls-3/quests/lapp-questline/"
+    ],
+    "steps": [
+      {"id": "lapp-dreg-heap", "area": "heap", "text": "从聚集地经过有两名洛斯里克骑士的教堂，继续走触发高塔倒塌；折返教堂，沿倒下的塔柱跨过去，在对面找拉普交谈。", "flags": [75000100]},
+      {"id": "lapp-earth-peak", "area": "heap", "text": "到堆土塔残骸篝火旁斜坡再找拉普。他会提及毒沼中的宝物。去洞内自行拾取楔形石原盘，或重新载入三次并回访，让他代取。", "risk": "两种途径对应同一份原盘。"},
+      {"id": "lapp-inner-wall", "area": "ring", "text": "进入环印城内壁，从篝火继续走，在附近的露台找坐着的拉普，交谈可领干杯动作和杰克的酒。"},
+      {"id": "lapp-purging-monument", "area": "ring", "text": "从环印城街道篝火到外面的沼泽，用拟态或嫩白树枝变成人性黑影。保持变身走回篝火旁写着要展示人性的墙边，让梯子降下。爬梯，经过上方墓地和桥，走到解咒碑并调查。"},
+      {"id": "lapp-tell-monument", "area": "ring", "text": "在环印城街道上层、经过环印骑士后的房间找坐着的拉普，选择告诉他解咒碑的位置。", "risk": "只找到碑还不够，记得回去告诉他。"},
+      {"id": "lapp-shared-grave", "area": "ring", "text": "进入共墓一带，在右侧紫布旁与拉普交谈，取得帕奇式坐法。向紫布前方的边缘走触发过场，随后回到他蹲着的位置拾取拉普套装。"}
+    ]
+  },
+  {
+    "id": "shira-midir",
+    "names": ["费莲诺尔的骑士希拉"],
+    "goal": "领取费莲诺尔圣铃及楔形石原盘，并在终局取得狂王磔枪和希拉套装。",
+    "note": "想看门后复命，先在公主仍沉睡时击败米狄尔并回门边交谈。若错过门后领取，后来击败希拉也可补拿同一份原盘。",
+    "sources": [
+      "https://darksouls3.wiki.fextralife.com/Shira",
+      "https://darksouls3.wikidot.com/bosses:darkeater-midir",
+      "https://www.youtube.com/watch?v=hxCjqG4ghzA"
+    ],
+    "steps": [
+      {"id": "shira-gwyn", "area": "ring", "text": "从环印城内壁向下，找到有哈兰德骑士巡逻的大台阶，在靠上方侧面的双扇门外与希拉交谈。她问起神的名字时，回答「葛温」。", "flags": [75100152]},
+      {"id": "shira-accept", "area": "ring", "text": "继续同希拉交谈，答应让吞噬黑暗的米狄尔安息，领取费莲诺尔圣铃。"},
+      {"id": "shira-midir-bridge", "area": "ring", "text": "在共墓上方石桥迎战挡路的米狄尔，攻击到它坠入深处。"},
+      {"id": "shira-midir-boss", "area": "ring", "text": "击败洞穴里的吞噬黑暗的米狄尔。入口在环印城内壁附近的电梯中途穿过开口、再打开雕像房的幻影墙。", "boss": "Darkeater Midir", "confirm": true},
+      {"id": "shira-report", "area": "ring", "text": "回大台阶的双扇门外向希拉复命，领取楔形石原盘。", "risk": "先完成复命，再去教堂上层碰触公主怀里的卵。"},
+      {"id": "shira-wasteland", "area": "filianore", "text": "教堂之枪战后，上塔唤醒费莲诺尔。面向灰烬旷野前进，沿右侧找废墟，击败现身的希拉，取得狂王磔枪。再回原来关门的位置拿她的套装。"}
+    ]
+  },
+  {
+    "id": "gael-and-painter",
+    "names": ["奴隶骑士盖尔", "画家"],
+    "goal": "解救画家，在环印城击败盖尔后，将黑暗灵魂之血交给她作为颜料。",
+    "note": "盖尔在教堂的友好会面、部分 Boss 前的可选白灵、灰烬旷野的 Boss 战属于三个场景。画家的最后对话可以在盖尔战后返回绘画世界完成。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:slave-knight-gael",
+      "https://darksouls3.wikidot.com/npc:sir-vilhelm",
+      "https://darksouls3.wikidot.com/npc:the-painter",
+      "https://zkjellberg.github.io/dark-souls-3-cheat-sheet/"
+    ],
+    "steps": [
+      {"id": "gael-chapel", "area": "cathedral", "text": "到幽邃教堂的净身小教会篝火，在祭坛前与跪着的盖尔对话，让他把你送进艾雷德尔的绘画世界。若盖尔已离开，可触碰祭坛右侧的绘画碎片进入。"},
+      {"id": "painter-unlock", "area": "ariandel", "text": "穿过鸦村，在尽头的档案室击败敌对的维赫勒爵士。用他掉落的机关钥匙操作机关，打开通向楼上的路，与画家交谈。"},
+      {"id": "painter-attic", "area": "ariandel", "text": "回艾雷德尔礼拜堂，走侧面靠墙的梯子上阁楼，找画家并听她说完。继续在礼拜堂地下推进芙莉德战。"},
+      {"id": "gael-boss", "area": "filianore", "text": "击败教堂之枪后，前往公主寝房并触碰卵。从费莲诺尔的寝房篝火走入灰烬旷野，在远处破败王座附近击败奴隶骑士盖尔，取得黑暗灵魂之血。", "boss": "Slave Knight Gael"},
+      {"id": "painter-blood", "area": "ariandel", "text": "带血回艾雷德尔礼拜堂阁楼，把黑暗灵魂之血交给画家，并回答她询问名字的对话。"}
+    ]
+  },
+  {
+    "id": "friede-vilhelm",
+    "names": ["芙莉德修女", "维赫勒爵士"],
+    "goal": "取得咬霜戒指、缟玛瑙刃剑与机关钥匙，并解锁绘画世界通往聚集地的篝火。",
+    "note": "礼拜堂门外的维赫勒可交谈。鸦村档案室遇到的维赫勒才是敌对战斗；芙莉德 Boss 战要连续打三阶段。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:sister-friede",
+      "https://darksouls3.wikidot.com/npc:sir-vilhelm",
+      "https://darksouls3.wiki.fextralife.com/Sister_Friede"
+    ],
+    "steps": [
+      {"id": "friede-greeting", "area": "ariandel", "text": "穿过吊桥进入艾雷德尔礼拜堂，可先和门外的维赫勒交谈，再进门听芙莉德第一次劝你离开绘画世界。", "flags": [74500250]},
+      {"id": "friede-chillbite", "area": "ariandel", "text": "继续与礼拜堂里的芙莉德交谈，领取咬霜戒指。"},
+      {"id": "vilhelm-archive-fight", "area": "ariandel", "text": "穿过鸦村，在尽头档案室遇到敌对的维赫勒。击败他，捡取缟玛瑙刃剑与机关钥匙，用钥匙开启上楼的机关。"},
+      {"id": "friede-basement", "area": "ariandel", "text": "从雪山最终区域下到礼拜堂下方，有巨蝇的地下室内找到转盘，启动机关，使礼拜堂祭坛移开并露出楼梯。"},
+      {"id": "friede-boss", "area": "ariandel", "text": "从礼拜堂祭坛后的楼梯下去，触发艾雷德尔神父事件，打完芙莉德、神父和黑焰芙莉德三个阶段。完胜后可从场地新出现的篝火去聚集地。", "boss": "Sister Friede"}
+    ]
+  },
+  {
+    "id": "corvian-settlers",
+    "names": ["昏沉的游魂", "鸦村的鸦人"],
+    "goal": "看全两位绘画世界居民的对话，并在芙莉德战后从鸦村的鸦人领取楔形石原盘。",
+    "note": "入口洞口的 NPC 主要提供对话，原盘要找鸦村住宅内的另一位。别把可交谈的居民当成沿路敌人。",
+    "sources": [
+      "https://leminerva.github.io/Dark-Souls-Documents/dialogue3.html",
+      "https://darksouls3.wikidot.com/npc:drowsy-forlorn",
+      "https://darksouls3.wiki.fextralife.com/Corvian_Settler"
+    ],
+    "steps": [
+      {"id": "corvian-drowsy", "area": "ariandel", "text": "刚被带进绘画世界时，先在雪原起始洞口与旁边坐着的昏沉游魂交谈。"},
+      {"id": "corvian-first-visit", "area": "ariandel", "text": "从鸦村篝火穿过村内第一段，在民居找可对话的鸦人，听他说明绘画世界发生的变化。"},
+      {"id": "corvian-friede-defeat", "area": "ariandel", "text": "完成礼拜堂下方的芙莉德 Boss 战。", "boss": "Sister Friede", "confirm": true},
+      {"id": "corvian-slab", "area": "ariandel", "text": "战后回鸦村，在他先前坐着的住宅附近找鸦人，检查外侧平台并与他交谈，领取楔形石原盘。"}
+    ]
+  }
+]

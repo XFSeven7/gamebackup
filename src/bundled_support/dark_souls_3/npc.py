@@ -33,7 +33,7 @@ def archive_types():
                      for kind in parse_qs(urlsplit(page).query).get("type", []) if kind.isascii() and kind.isalnum())
 
 
-def npc_quests(reward_rows, flag_at):
+def npc_quests(reward_rows, flag_at, *, locations=None, guide_people=None):
     rules, portraits = _npc_data()
     quests = []
     seen = set()
@@ -44,10 +44,16 @@ def npc_quests(reward_rows, flag_at):
             "id": npc_id, "name": name, "dlc": dlc,
             "status": f"已取得：{'、'.join(dict.fromkeys(obtained))}" if obtained else None,
         })
-    quests.extend({"id": npc_id, "name": rule["name"], "dlc": rule.get("dlc", False), "status": None}
-                  for npc_id, rule in rules.items() if npc_id not in seen and "name" in rule)
+    extra_people = dict(guide_people or {})
+    extra_people.update({npc_id: (rule["name"], rule.get("dlc", False))
+                         for npc_id, rule in rules.items() if "name" in rule})
+    quests.extend({"id": npc_id, "name": name, "dlc": dlc, "status": None,
+                   "guide_only": npc_id not in rules}
+                  for npc_id, (name, dlc) in extra_people.items() if npc_id not in seen)
     for quest in quests:
         npc_id = quest["id"]
+        if locations and npc_id in locations:
+            quest["guide_locations"] = locations[npc_id]
         confirmed_heading = None
         if lines := rules.get(npc_id, {}).get("lines"):
             checked = [(flag_at(*_dialogue_flag(flag)), label, heading)

@@ -372,6 +372,16 @@ button.npc-quest-portrait:disabled { cursor: default; }
 .npc-quest-steps input { margin-top: 3px; accent-color: var(--accent); }
 .npc-quest-steps small { display: block; color: var(--muted); }
 .npc-quest-blocked { margin: 0; color: var(--accent); font-size: 12px; }
+.npc-guide-locations { margin: 2px 0 10px; }
+.npc-guide-locations summary { cursor: pointer; }
+.npc-guide-locations ul { margin: 6px 0; padding-inline-start: 18px; }
+.npc-guide-locations li + li { margin-top: 5px; }
+.npc-guide-route { padding: 10px 0; border-top: 1px solid var(--line); }
+.npc-guide-route h3 { margin: 0 0 4px; font-size: 14px; }
+.npc-guide-route .npc-step-area { margin-inline-start: 19px; font-size: 12px; }
+.npc-step-risk, .npc-step-record { margin: 3px 0 7px 19px; font-size: 12px; }
+.npc-step-risk { color: var(--current); }
+.npc-step-record { color: var(--muted); }
 .collection-split .collection-pane:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
 .collection-split .collection-pane > :not(.collection-table-scroll) { flex: none; }
 .collection-pane .collection-filter { margin-left: 0; }
@@ -448,10 +458,18 @@ button.npc-quest-portrait:disabled { cursor: default; }
   padding: 10px 12px; background: var(--panel);
 }
 #regionRouteDetail h2 { margin: 0; font-size: 16px; }
+.region-route-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.region-route-back { padding: 3px 6px; font-size: 12px; }
 #regionRouteDetail h3 { margin: 9px 0 4px; font-size: 13px; }
 #regionRouteDetail .save-summary-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
 #regionRouteDetail ul { margin: 0; padding-inline-start: 18px; font-size: 13px; }
 #regionRouteDetail li + li { margin-top: 3px; }
+#regionRouteDetail:has(.region-route-people) { position: static; }
+.region-route-warnings { margin: 9px 0; padding: 0 0 7px; border-bottom: 1px solid var(--line); }
+#regionRouteDetail .region-route-warnings h3 { color: var(--current); }
+#regionRouteDetail .region-route-people { list-style: none; padding: 0; }
+.region-route-people li { padding: 5px 0; border-top: 1px solid var(--line); }
+.region-route-people p { margin: 2px 0 0; }
 .route-npc-link {
   border: 0; padding: 0; background: transparent; color: var(--milestone-mark);
   font: inherit; text-decoration: underline; text-underline-offset: 2px;

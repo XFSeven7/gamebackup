@@ -210,5 +210,21 @@
   "Fire Keeper": {
     "image": "https://leminerva.github.io/Dark-Souls-Documents/icons/dialogue3/firekeeper.webp",
     "page": "https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?rmk=2&game=3&type=firekeeper&lines=141&title=%5Cu9632%5Cu706b%5Cu5973"
+  },
+  "Holy Knight Hodrick": {
+    "image": "https://leminerva.github.io/Dark-Souls-Documents/icons/dialogue3/hodrick.webp",
+    "page": "https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?rmk=2&game=3&type=hodrick&lines=36&title=\\u5723\\u9a91\\u58eb\\u4f5b\\u591a\\u6797\\u514b"
+  },
+  "Slave Knight Gael": {
+    "image": "https://leminerva.github.io/Dark-Souls-Documents/icons/dialogue3/gael.webp",
+    "page": "https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?rmk=2&game=3&type=gael&lines=85&title=\\u5974\\u96b6\\u9a91\\u58eb\\u76d6\\u5c14"
+  },
+  "The Painter": {
+    "image": "https://leminerva.github.io/Dark-Souls-Documents/icons/dialogue3/painter.webp",
+    "page": "https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?rmk=2&game=3&type=painter&lines=88&title=\\u753b\\u5bb6"
+  },
+  "Rosaria, Mother of Rebirth": {
+    "image": "https://darksouls3.wdfiles.com/local--files/npc-image:rosaria/rosaria.jpg",
+    "page": null
   }
 }

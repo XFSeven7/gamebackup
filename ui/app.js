@@ -16,6 +16,7 @@ let summaryKey = "";
 let summaryLoadId = 0;
 let summarySlots = [];
 let summaryRegionRoute = null;
+let openRouteArea = null;
 let summaryAchievements = [];
 let summaryCollections = [];
 let summarySlotIndex = null;
@@ -718,10 +719,17 @@ function renderNpcQuests(slot) {
   const details = $("npcQuestDetails");
   const list = $("npcQuestList");
   const search = $("npcQuestSearch");
+  const searchLabel = quests.some(({guide_locations}) => guide_locations?.length) ? "搜索 NPC 名字或区域" : "搜索 NPC 名字";
+  search.placeholder = searchLabel;
+  search.setAttribute("aria-label", searchLabel);
   const empty = $("npcQuestSearchEmpty");
   const track = $("npcQuestTrack");
+  const tracksAvailable = routes.some((route) => route.track);
+  const routeGuide = supportText(summaryLayout?.labels, "npcGuide", "现在优先做");
+  $("npcQuestPriorityHeading").textContent = routeGuide;
+  track.parentElement.hidden = !tracksAvailable;
   const key = "gb-npc-steps:" + JSON.stringify([
-    ...JSON.parse(summaryKey || "[]").slice(0, 2), slot.index, slot.facts?.角色, slot.facts?.当前周目,
+    ...JSON.parse(summaryKey || "[]").slice(0, 2), slot.index, slot.facts?.角色 || slot.name, slot.facts?.当前周目,
   ]);
   const checked = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
   const stepKey = (route, step) => route.id + "/" + step.id;
@@ -750,10 +758,11 @@ function renderNpcQuests(slot) {
         entry?.click();
         entry?.focus();
       };
-      item.append(button, document.createTextNode(step.text));
+      item.append(button, document.createTextNode(step.risk || step.text));
       return item;
     });
     $("npcQuestPriorities").replaceChildren(...rows);
+    $("npcQuestGuide").hidden = !routes.length || (dialogueScope && !rows.length);
     $("npcQuestPriorityEmpty").hidden = rows.length > 0;
   };
   renderPriorities();
@@ -761,16 +770,16 @@ function renderNpcQuests(slot) {
   const entries = quests.map((quest) => ({
     ...quest,
     display_name: quest.dlc ? `${quest.name} (DLC)` : quest.name,
-    badge: quest.supported === false ? "暂不支持" : quest.status || (dialogueScope && quest.dialogue) ? "" : "未确认",
+    badge: quest.supported === false ? "暂不支持" : quest.guide_only || quest.status || (dialogueScope && quest.dialogue) ? "" : "未确认",
     highlight: quest.dialogue ? "已对话" : "",
     subtitle: quest.current_location ? quest.location : "",
   }));
   const showDetails = ({name, display_name, description, status, location, current_location, badge, dialogue,
-                        dialogue_url, dialogue_anchor, dialogue_reference, portrait_url},
+                        dialogue_url, dialogue_anchor, dialogue_reference, portrait_url, guide_locations, guide_only},
     target = details) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
-    const route = routes.find(({names}) => names.includes(name));
+    const guides = routes.filter(({names}) => names.includes(name));
     const archive = typeof dialogue_url === "string" &&
       dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?");
     const wiki = typeof dialogue_reference === "string" &&
@@ -783,31 +792,48 @@ function renderNpcQuests(slot) {
     target.innerHTML = `<div class="npc-quest-title">
       <h2 id="${headingId}">${escapeHtml(display_name)}</h2>${reference}${close}</div>
       ${description ? `<p class="npc-quest-bio">${escapeHtml(description)}</p>` : ""}
-      <dl class="save-summary-facts">
+      ${guide_only ? "" : `<dl class="save-summary-facts">
         <div><dt>${dialogueScope ? "奖励记录" : "存档状态"}</dt><dd>${escapeHtml(status || badge || "未确认")}</dd></div>
         ${current_location === undefined ? "" : `<div><dt>当前所在</dt><dd>${escapeHtml(current_location || "未确认")}</dd></div>`}
         ${location && !current_location ? `<div><dt>相关区域</dt><dd>${escapeHtml(location)}</dd></div>` : ""}
         ${dialogue === undefined ? "" : `<div><dt>对话记录</dt>
           <dd>${dialogue ? "已确认对话" : dialogue === null ? "暂不支持判断" : "没有可确认的记录"}
             ${dialogue ? `<small class="npc-dialogue-evidence">${escapeHtml(dialogue)}</small>` : ""}</dd></div>`}
-      </dl>
+      </dl>`}
       ${status || dialogueScope ? "" : `<p class="save-summary-meta">${note}</p>`}
-      ${route ? `<h3>${escapeHtml(route.goal)}</h3>
-        <p class="save-summary-meta">${escapeHtml(route.note)}</p>
+      ${guide_locations?.length ? `<details class="npc-guide-locations" ${guides.length ? "" : "open"}>
+        <summary>出现位置（${guide_locations.length}）</summary>
+        <ul>${guide_locations.map(({area, name, detail}) => `<li>
+          <button type="button" class="route-npc-link" data-guide-area="${escapeHtml(area)}">${escapeHtml(name)}</button>
+          ${escapeHtml(detail)}</li>`).join("")}</ul></details>` : ""}
+      ${guides.map((route) => `<section class="npc-guide-route">
+        <h3>${escapeHtml(route.goal)}</h3>
+        ${route.note ? `<p class="save-summary-meta">${escapeHtml(route.note)}</p>` : ""}
         ${route.blocked ? '<p class="npc-quest-blocked">存档显示这条推荐路线已中断。</p>' : ""}
         <ol class="npc-quest-steps">${route.steps.map((step, index) => {
           const done = complete(route, step);
-          const state = step.done ? "存档确认" : step.missed && !done ? "窗口已过" : "手动标记";
-          return `<li><label><input type="checkbox" data-step="${index}" ${done ? "checked" : ""}
+          const state = step.done ? "存档确认" : done ? "已手动标记" : step.missed ? "窗口已过" : "手动标记";
+          return `<li><label><input type="checkbox" data-route="${escapeHtml(route.id)}" data-step="${index}" ${done ? "checked" : ""}
             ${step.done || (step.missed && !done) ? "disabled" : ""}><span>${escapeHtml(step.text)}
-            <small>${state}</small></span></label></li>`;
-        }).join("")}</ol>` : ""}`;
+            <small data-step-state>${state}</small></span></label>
+            ${step.recorded && !step.done ? '<p class="npc-step-record">存档有对应事件记录，可核对这一步的其余操作。</p>' : ""}
+            ${step.area_name ? `<button type="button" class="route-npc-link npc-step-area" data-guide-area="${escapeHtml(step.area)}">${escapeHtml(step.area_name)}</button>` : ""}
+            ${step.risk ? `<p class="npc-step-risk">易错过 · ${escapeHtml(step.risk)}</p>` : ""}
+            ${step.past_deadline ? `<p class="npc-step-risk" data-deadline ${done ? "hidden" : ""}>存档已击败${escapeHtml(step.past_deadline)}，请核对是否赶上这一步。</p>` : ""}</li>`;
+        }).join("")}</ol></section>`).join("")}`;
     target.firstElementChild.prepend(createNpcPortrait(display_name, portrait_url));
     if (archive) target.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(display_name, dialogue_url, dialogue_anchor);
-    target.dataset.npcRoute = route?.id || "";
     target.scrollTop = 0;
+    target.onclick = (event) => {
+      const area = event.target.closest("button[data-guide-area]");
+      if (!area || !openRouteArea) return;
+      if (inDialog) $("routeNpcPanel").close();
+      activateSaveTab("tabRegionRoute");
+      openRouteArea(area.dataset.guideArea);
+    };
     target.onchange = (event) => {
       const input = event.target.closest("input[data-step]");
+      const route = guides.find(({id}) => id === input?.dataset.route);
       const step = route?.steps[Number(input?.dataset.step)];
       if (!step) return;
       if (input.checked) checked.add(stepKey(route, step));
@@ -815,17 +841,23 @@ function renderNpcQuests(slot) {
       if (checked.size) localStorage.setItem(key, JSON.stringify([...checked]));
       else localStorage.removeItem(key);
       const other = inDialog ? details : $("routeNpcDetails");
-      if (other.dataset.npcRoute === route.id) {
-        const matching = other.querySelector(`input[data-step="${input.dataset.step}"]`);
-        if (matching) matching.checked = input.checked;
+      const matching = [...other.querySelectorAll("input[data-step]")].find((candidate) =>
+        candidate.dataset.route === route.id && candidate.dataset.step === input.dataset.step);
+      for (const control of [input, matching].filter(Boolean)) {
+        control.checked = input.checked;
+        const row = control.closest("li");
+        row.querySelector("[data-step-state]").textContent = input.checked ? "已手动标记" : "手动标记";
+        const warning = row.querySelector("[data-deadline]");
+        if (warning) warning.hidden = input.checked;
       }
       renderPriorities();
     };
   };
+  const aliases = Object.entries(summaryRegionRoute?.npc_aliases || {});
   const renderList = () => {
     const query = search.value.trim().toLowerCase();
-    const aliases = Object.entries(summaryRegionRoute?.npc_aliases || {});
-    const matches = entries.filter(({name}) => name.toLowerCase().includes(query) ||
+    const matches = entries.filter(({name, guide_locations}) => name.toLowerCase().includes(query) ||
+      guide_locations?.some(({name: area}) => area.toLowerCase().includes(query)) ||
       aliases.some(([alias, canonical]) => canonical === name && alias.toLowerCase().includes(query)));
     empty.hidden = matches.length > 0;
     details.hidden = !matches.length;
@@ -1077,6 +1109,7 @@ function hideSaveSummary() {
 
 function showSaveSummaryMessage(message, retry = false) {
   summaryRegionRoute = null;
+  openRouteArea = null;
   renderRegionRoute(null, {}, null, message);
   $("saveSummaryStatus").textContent = message;
   $("saveSummaryStatus").hidden = false;
@@ -1219,7 +1252,7 @@ function renderSaveSlot(slot) {
   renderAchievementCollections(slot.achievement_collections);
   renderExploration(slot.exploration_collections, slot.world_progress);
   const openNpc = renderNpcQuests(slot);
-  renderRegionRoute(summaryRegionRoute, slot, openNpc);
+  openRouteArea = renderRegionRoute(summaryRegionRoute, slot, openNpc);
   renderSaveInventory(slot.inventory);
   renderSaveCharacter(slot);
   $("achievementContext").textContent = slot.achievement_context || "";

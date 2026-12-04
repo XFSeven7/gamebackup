@@ -36,8 +36,14 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
   }
 
   const nodes = new Map(guide.nodes.map((node) => [node.id, node]));
+  const npcNames = new Map((slot.npc_quests || []).map(({id, name}) => [id, name]));
   const formatText = routeNpcText(guide.npc_aliases, slot.npc_quests);
   detail.onclick = (event) => {
+    if (event.target.closest(".region-route-back")) {
+      revealRegionRouteSelection();
+      map.querySelector('[aria-pressed="true"]')?.focus({preventScroll: true});
+      return;
+    }
     const link = event.target.closest("button[data-npc]");
     if (link) openNpc?.(link.dataset.npc);
   };
@@ -110,12 +116,22 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
     }
     const list = (heading, rows) => `<h3>${heading}</h3><ul>${rows.map((row) => `<li>${formatText(row)}</li>`).join("")}</ul>`;
     const confirmed = slot.region_route_progress?.[node.id];
-    detail.innerHTML = `<h2>${formatText(node.name)}</h2><p class="save-summary-meta">${formatText(node.summary)}</p>
+    const npcs = node.npc_locations?.map(([id, name, location]) => {
+      const key = npcNames.get(id);
+      const heading = key ? `<button class="route-npc-link" data-npc="${escapeHtml(key)}" type="button"
+        aria-haspopup="dialog">${escapeHtml(name)}</button>` : `<strong>${escapeHtml(name)}</strong>`;
+      return `<li>${heading}<p>${formatText(location)}</p></li>`;
+    });
+    detail.innerHTML = `<div class="region-route-heading"><h2>${formatText(node.name)}</h2>
+      ${node.npc_locations ? '<button type="button" class="region-route-back">返回路线图</button>' : ""}</div>
+      <p class="save-summary-meta">${formatText(node.summary)}</p>
       ${renderRoutePreparation(node.preparation)}
       ${confirmed?.length ? list("存档已确认", confirmed) : ""}
+      ${node.warnings?.length ? `<section class="region-route-warnings">${list("容易错过", node.warnings)}</section>` : ""}
+      ${npcs?.length ? `<h3>本区域的 NPC</h3><ul class="region-route-people">${npcs.join("")}</ul>` : ""}
       ${list("区域目标", node.tasks)}
       ${renderRouteAssistance(guide.boss_assistance?.[node.assistance], formatText)}
-      ${node.npcs.length ? list("NPC 与支线", node.npcs) : ""}
+      ${!npcs?.length && node.npcs.length ? list("NPC 与支线", node.npcs) : ""}
       ${node.note ? `<p class="region-route-note">${formatText(node.note)}</p>` : ""}`;
     if (node.next.length) {
       const heading = document.createElement("h3");
@@ -136,6 +152,12 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
   }
 
   select(suggested || guide.nodes[0], true);
+  return (area) => {
+    const node = nodes.get(area);
+    if (!node) return;
+    select(node, true);
+    detail.querySelector("h2").focus({preventScroll: true});
+  };
 }
 
 function renderRoutePreparation(preparation) {

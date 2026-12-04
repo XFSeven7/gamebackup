@@ -1,0 +1,204 @@
+[
+  {
+    "id": "anri",
+    "names": ["亚斯特拉的安里", "沉默骑士霍拉斯"],
+    "goal": "帮助安里击败其世界的艾尔德利奇，从鲁道斯处取得安里的直剑。",
+    "note": "这是保护安里的路线。若要走尤利娅的篡火路线，幽儿希卡教会的隆道尔巡礼者必须存活。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:anri-of-astora",
+      "https://www.gamerguides.com/dark-souls-iii/guide/appendix/npc-quests-2827/anri-of-astora/",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"anri-road","area":"road","text":"在路半边寨篝火旁找与霍拉斯同行的安里，继续交谈，听安里介绍霍拉斯。","flags":[73300151],"confirm":true},
+      {"id":"anri-deacons","area":"cathedral","text":"击败幽邃主教群，取得进入冷冽谷结界的小人偶。","boss":"Deacons of the Deep","confirm":true},
+      {"id":"anri-shrine","area":"shrine","text":"回传火祭祀场，找与霍拉斯同行的安里，听安里谈及空棺与前往冷冽谷的打算。","flags":[74000700],"confirm":true},
+      {"id":"anri-catacombs","area":"catacombs","text":"在第一处滚动骷髅球楼梯前的侧廊，以及通往沃尼尔的木吊桥旁上方小径寻找安里。被问到霍拉斯时，先回答不知道。","flags":[73800100],"risk":"霍拉斯仍活着时透露熏烟湖，会让安里去找他并遇害。"},
+      {"id":"anri-horace","area":"lake","text":"砍断木吊桥并沿桥爬下，经废弃地下墓地进入熏烟湖。沿入口右侧崖壁进洞击败敌对的霍拉斯。可回去告诉安里地点，或继续保密。","risk":"若安里已离开墓地，可到幽儿希卡教会再会并领取邪眼戒指。"},
+      {"id":"anri-church","area":"irithyll","text":"在幽儿希卡教会篝火旁与安里再会，谈到失踪的霍拉斯。","flags":[73700150],"confirm":true},
+      {"id":"anri-protect","area":"irithyll","text":"在推进教宗战前检查教会入口附近角落，击杀伪装成雕像的巡礼者，保住安里的独立路线。","risk":"若想完成尤利娅的婚礼，此处要让巡礼者活着。"},
+      {"id":"anri-summon","area":"anor","text":"从亚诺尔隆德篝火登上大阶梯，在大门外找安里的召唤记号。进入安里的世界帮忙击败艾尔德利奇，这场协助与自己世界的 Boss 战分开。"},
+      {"id":"anri-sword","area":"shrine","text":"回传火祭祀场与鲁道斯交谈，领取安里的直剑。若想追寻结局，可去熏烟湖霍拉斯洞穴，或去幽邃教堂远处小教会篝火上方的墓地寻找安里。"}
+    ]
+  },
+  {
+    "id": "lord-of-hollows",
+    "names": ["隆道尔的尤艾尔", "隆道尔的尤利娅", "亚斯特拉的安里", "隆道尔巡礼者"],
+    "goal": "集齐八个黑暗印记，达成「篡夺火焰」结局。",
+    "note": "保留八个黑暗印记直到结局，勿找防火女治愈黑暗印记。与安里成婚和保护安里是两条互斥路线。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:yoel-of-londor",
+      "https://darksouls3.wikidot.com/npc:yuria-of-londor",
+      "https://darksouls3.wikidot.com/ending",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"hollows-recruit","area":"settlement","text":"从高墙下方篝火沿反方向走到朝圣者尸群，在断桥尽头找还活着的尤艾尔，接受他作为随从。","flags":[73100152],"confirm":true},
+      {"id":"hollows-five-sigils","area":"shrine","text":"在传火祭祀场底层侧廊找尤艾尔，选取五次「引导出真正的力量」。游魂化达到 0、2、6、12、15 时依次开放，死亡会按已持有的黑暗印记累加游魂化。","risk":"击败深渊监视者后先核对五个印记再下楼。进入卡萨斯地下墓地却还没领齐，尤艾尔会死，尤利娅不会接替。","deadline":"Abyss Watchers"},
+      {"id":"hollows-yuria","area":"shrine","text":"领齐五个印记，离开并重新载入祭祀场。到尤艾尔身旁和尤利娅谈话，确认她称你为游魂之王。","flags":[74000600],"confirm":true},
+      {"id":"hollows-anri","area":"catacombs","text":"沿安里路线从路半边寨推进到墓地，主教群倒下后先回祭祀场谈话。随后在墓地两处与安里交谈。若不去熏烟湖击败霍拉斯，保持不透露地点。"},
+      {"id":"hollows-church","area":"irithyll","text":"在幽儿希卡教会篝火旁与安里交谈。","flags":[73700150],"confirm":true},
+      {"id":"hollows-pilgrim","area":"irithyll","text":"保留幽儿希卡教会入口角落的拟态巡礼者。击败教宗后回祭祀场，让尤利娅确认婚礼已备好。","risk":"击杀巡礼者会使婚礼路线中断。"},
+      {"id":"hollows-marriage","area":"anor","text":"从亚诺尔隆德螺旋升降塔的低层进入暗月灵庙。若入口尚未打开，击打葛温雕像的幻影墙。与门口巡礼者交谈领取定约剑，在深处安里身旁完成仪式，确认背包已有八个黑暗印记。"},
+      {"id":"hollows-ending","area":"kiln","text":"击败薪王们的化身。八个黑暗印记仍在时，直接与初始之火互动，触发「篡夺火焰」。若本战召唤尤利娅且她存活，结局后可在祭祀场原位捡到她的装备。","risk":"选择防火女召唤记号会走另一种结局。"}
+    ]
+  },
+  {
+    "id": "sirris",
+    "names": ["薄暮之国的希里丝"],
+    "blocked_flags": [74000753],
+    "goal": "取得暗月誓约鞠躬、祝福破甲细剑、银猫戒指及薄暮护符。",
+    "note": "先完成希里丝，再向罗莎莉亚献发青舌头提高誓约等级。只拿誓约徽记、装备徽记、洗点或改变外貌，可以保留这条路线。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:sirris-of-the-sunless-realms",
+      "https://darksouls3.wikidot.com/covenant:rosaria-s-fingers",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"sirris-intro","area":"shrine","text":"点燃活祭品之路路半边寨篝火后，回祭祀场和希里丝初次交谈。","flags":[74000750],"confirm":true},
+      {"id":"sirris-ashes","area":"farron","text":"从法兰老狼篝火出门，沿外侧台阶上去，击打墙壁找到幻影墙后的追梦人骨灰。交给祭祀场侍女，重新载入后再与希里丝交谈，学会暗月誓约鞠躬。"},
+      {"id":"sirris-bridge","area":"irithyll","text":"到达伊鲁席尔市街篝火后，重新载入地图，再回入口大桥找希里丝的召唤记号，进入她的世界协助击败流浪骑士克雷顿。"},
+      {"id":"sirris-reward","area":"shrine","text":"回祭祀场与希里丝交谈。她感谢你在桥上的援助，并给你银猫戒指和祝福破甲细剑。","flags":[74000752]},
+      {"id":"sirris-aldrich","area":"anor","text":"击败本世界的艾尔德利奇，推进希里丝与圣骑士佛多林克的决斗。","boss":"Aldrich, Devourer of Gods","confirm":true},
+      {"id":"sirris-hodrick","area":"settlement","text":"击败咒蚀大树，把炼成炉交给鲁道斯，再回大树战前的通道找希里丝的召唤记号，帮她击败圣骑士佛多林克。战后可去游魂的穴屋拾取黄昏套装。"},
+      {"id":"sirris-vow","area":"shrine","text":"回祭祀场接受她的效忠。祭祀场外的墓前可取得黄昏盾。打完双王子后再去同处找薄暮护符，并可向侍女购买薄暮套装。"}
+    ]
+  },
+  {
+    "id": "leonhard",
+    "names": ["无名指李奥纳德", "重生之母罗莎莉亚"],
+    "goal": "取得血红眼眸宝珠、称赞手势、银面具、月牙曲剑和罗莎莉亚的灵魂。",
+    "note": "把前半段与希里丝并行，献发青舌头等到希里丝任务完成。罗莎莉亚倒下后仍可使用誓约及重生服务。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:ringfinger-leonhard",
+      "https://darksouls3.wikidot.com/covenant:rosaria-s-fingers",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"leonhard-intro","area":"shrine","text":"点燃高墙边塔篝火后，在祭祀场洛斯里克王子的王座旁找李奥纳德，领取龟裂血红眼眸宝珠。","flags":[74000850]},
+      {"id":"leonhard-key","area":"shrine","text":"拿到一个发青舌头后回王座旁找他要钥匙。可在不死聚落杰克巴尔多与你共斗的火焰恶魔广场拾取舌头。若未给钥匙，先点亮悬崖下地下室篝火再返回。"},
+      {"id":"leonhard-orb","area":"wall","text":"用升降机房间的钥匙打开高墙边塔下层锁门，乘升降机到底杀死吸魂鬼，取得血红眼眸宝珠。回祭祀场再谈，学会称赞并听他劝你投靠罗莎莉亚。","flags":[74000853]},
+      {"id":"leonhard-rosaria","area":"cathedral","text":"从大教堂屋梁落到上层回廊，找到罗莎莉亚的寝室。向罗莎莉亚选「献上发青舌头」，随后重新载入地图并与门口的李奥纳德交谈。","risk":"献舌头改变誓约进度，会让尚未完成的希里丝路线中断。洗点消耗的舌头不会完成这一步。"},
+      {"id":"leonhard-black-orb","area":"cathedral","text":"推进到罪业之都后重返寝室。若还未出现变化，击败尤姆再回来看。罗莎莉亚遇害后，从她遗体上拾取漆黑眼眸宝珠。"},
+      {"id":"leonhard-invasion","area":"anor","text":"击败艾尔德利奇后，在战场侧边乘升降机上楼，到空置的公主房间。宝珠提示异动时使用它入侵李奥纳德，击败他取得银面具、月牙曲剑和罗莎莉亚的灵魂。"},
+      {"id":"leonhard-soul","area":"cathedral","text":"决定如何使用罗莎莉亚的灵魂。可归还她复活，也可交给鲁道斯炼成奇迹「阳光滋润」。","risk":"同一份灵魂只能作一种用途。"}
+    ]
+  },
+  {
+    "id": "siegward",
+    "names": ["卡塔利纳的杰克巴尔多", "不屈的帕奇"],
+    "goal": "取得原力并射、楔形石原盘，与杰克巴尔多并肩迎战巨人尤姆。",
+    "note": "想让他救葛雷瑞特时，先归还盔甲并确认他在伊鲁席尔厨房。葛雷瑞特回来前，先不要进入伊鲁席尔地下监牢。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:siegward-of-catarina",
+      "https://darksouls3.wikidot.com/npc:greirat-of-the-undead-settlement",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"siegward-lift","area":"settlement","text":"在有射箭巨人的高塔底层，和从升降机出来的杰克巴尔多交谈。","flags":[73100350],"confirm":true},
+      {"id":"siegward-demon","area":"settlement","text":"让当前平台先下降，换上行平台，在半途听到他声音时滚到横梁，再到外侧找他。随后下到广场一起击败火焰恶魔，继续交谈领取酒并学会干杯、睡觉。"},
+      {"id":"siegward-well","area":"cathedral","text":"从教堂内打开通往外侧墓地的大正门，返回净身小教会外的井边。确认杰克巴尔多被困后，从帕奇处买齐卡塔利纳四件防具，选择「把铠甲丢下去」。","flags":[73500102],"risk":"如果打算让帕奇救葛雷瑞特，帕奇必须仍持有这套盔甲。先决定让谁去救。"},
+      {"id":"siegward-kitchen","area":"irithyll","text":"从街边废屋往水边走，穿过有下水道蜈蚣的通道，上楼到暖炉厨房与他多次交谈，取得原力并射，并听他谈到罪业之都的约定。","flags":[73700205],"risk":"进入地下监牢会推进他的所在地。要保住这段厨房对话和葛雷瑞特的救援窗口，先不要下监牢。"},
+      {"id":"siegward-cell","area":"capital","text":"在地下监牢的巨人与老鼠区域附近找宝箱取得古老监牢的钥匙。由罪业之都篝火下到毒沼泽，从教堂屋顶跳进对面高窗，用钥匙放他出来并交谈，领取楔形石原盘。","flags":[73900152],"deadline":"Yhorm the Giant"},
+      {"id":"siegward-yhorm","area":"capital","text":"在已救出他并完成厨房相会后，进入尤姆雾门与他并肩作战。战后先交谈，再检查地上留下的装备。","flags":[73900164]}
+    ]
+  },
+  {
+    "id": "greirat",
+    "names": ["不死聚落的葛雷瑞特"],
+    "goal": "解锁葛雷瑞特的商店和搜刮货品，活着等他从伊鲁席尔归来。",
+    "note": "第二次搜刮要安排杰克巴尔多或帕奇救援。第三次赴洛斯里克城没有生还路线，想保留商人可拒绝派遣。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:greirat-of-the-undead-settlement",
+      "https://darksouls3.wikidot.com/npc:unbreakable-patches",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"greirat-cell","area":"wall","text":"在高墙边塔下方建筑里找到监牢钥匙，到塔最底层开牢门，答应替葛雷瑞特把蓝泪石戒指交给罗蕾塔。","flags":[73000132]},
+      {"id":"greirat-shrine","area":"shrine","text":"获救后到传火祭祀场下层侧廊找葛雷瑞特，听他说明可以为你提供货品。","flags":[74000300],"confirm":true},
+      {"id":"greirat-bone","area":"settlement","text":"从不死聚落篝火前进，在第一处房屋外的悬挂尸体上取罗蕾塔的骨头，交给祭祀场的葛雷瑞特。重新载入后再找他，直到他提议出门。"},
+      {"id":"greirat-first","area":"shrine","text":"同意第一趟去不死聚落。击败一名 Boss 后回祭祀场与归来的葛雷瑞特交谈，确认第一趟新货到手。","flags":[74000304]},
+      {"id":"greirat-send","area":"shrine","text":"持小人偶穿过伊鲁席尔结界后返回祭祀场，接受葛雷瑞特提议，派他去冷冽谷搜刮。","flags":[74000306],"confirm":true},
+      {"id":"greirat-escort","area":"irithyll","text":"确认杰克巴尔多已离开教堂井口、坐在下水道楼上的厨房。若杰克巴尔多仍困在井里，改找还没卖出卡塔利纳套装的帕奇，并告诉他葛雷瑞特的去向。","risk":"先不要进入地下监牢，也别在救援未安排时击败下一个 Boss。仅同意搜刮无法保证生还。"},
+      {"id":"greirat-return","area":"shrine","text":"安排好救援后再击败一名 Boss，以还没打的教宗最顺路。回祭祀场与葛雷瑞特交谈，核实他已经安全返回。若失败，可到伊鲁席尔厨房前的下水道拾取骨灰。","flags":[74000307]},
+      {"id":"greirat-last-run","area":"archives","text":"打开洛斯里克城区域后，若决定接受他的第三次搜刮请求，击败一名 Boss，再从大书库屋顶第一只石像鬼下方的平台拾取葛雷瑞特的骨灰。交给祭祀场侍女购买这趟货物。","risk":"第三次一定会死。告诉帕奇去向也救不了他。"}
+    ]
+  },
+  {
+    "id": "patches",
+    "names": ["不屈的帕奇"],
+    "goal": "让帕奇成为商人，取得下跪和帕奇式坐法，并按需要安排他救葛雷瑞特。",
+    "note": "教堂事件可由祭祀场塔楼事件替代。若要用帕奇救葛雷瑞特，暂时别买他的卡塔利纳套装。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:unbreakable-patches",
+      "https://darksouls3.wikidot.com/npc:greirat-of-the-undead-settlement",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"patches-cathedral","area":"cathedral","text":"从教堂内打开通往墓地的大门后，在二楼通路找穿卡塔利纳盔甲的帕奇。他会把你引到可升降的狭窄通道。绕上屋梁落到罗莎莉亚寝室一侧，再到机关旁和他交谈。","flags":[73500251],"risk":"若已从屋梁先到寝室、找不到伪装的帕奇，可以直接走祭祀场塔楼事件。"},
+      {"id":"patches-tower","area":"shrine","text":"花两万灵魂向侍女买塔的钥匙。上祭祀场外塔楼、乘升降机后若被锁住，可沿石棺落到塔底或用返回骨片。出来后回祭祀场上层走廊找帕奇对质。"},
+      {"id":"patches-apology","area":"shrine","text":"听帕奇道歉。选「不原谅」可领取生锈金币，先前没学下跪时也会补学。"},
+      {"id":"patches-squat","area":"shrine","text":"商店出现后离开并重新载入祭祀场，再与蹲着的帕奇交谈可学帕奇式坐法。"},
+      {"id":"patches-rescue","area":"shrine","text":"若杰克巴尔多还困在井里、卡塔利纳套装仍在帕奇手上，且葛雷瑞特已经出发去冷冽谷，回答帕奇问起的去向。确认帕奇暂离，再击败 Boss 并检查葛雷瑞特是否归来。","risk":"帕奇手上没有整套盔甲，或你已进入地下监牢，就不要把他当作可靠救援。"}
+    ]
+  },
+  {
+    "id": "orbeck",
+    "names": ["彼海姆的欧贝克"],
+    "goal": "买齐欧贝克传授的魔法，取得龙徽戒指、密探及欧贝克的骨灰。",
+    "note": "招募后优先交第一份卷轴，避免连续推进 Boss 导致他离开。尤利娅的委托可以等他自然离场再交骨灰。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:orbeck-of-vinheim",
+      "https://darksouls3.wikidot.com/npc:yuria-of-londor",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"orbeck-meet","area":"road","text":"从磔罚森林通往结晶老者的遗迹入口上楼，在二楼窗边找欧贝克。智力至少 10 时答应为他寻找魔法卷轴，他会搬到祭祀场。","flags":[73300131]},
+      {"id":"orbeck-first-scroll","area":"farron","text":"尽快在法兰要塞取得老者卷轴或黄金卷轴并交给欧贝克。老者卷轴在靠近要塞遗迹的沼泽尸体旁，黄金卷轴在沼泽边缘的洞内。","risk":"第一份卷轴应在招募后击败四名 Boss 前交付。不要把每份卷轴都留到最后。"},
+      {"id":"orbeck-shrine","area":"shrine","text":"在祭祀场通往铁匠的走道旁再次和欧贝克交谈，开启他的魔法商店。","flags":[74000550]},
+      {"id":"orbeck-study","area":"shrine","text":"交至少一份卷轴并买四种法术后选「说话」，领取稚嫩龙徽戒指。买齐放出声响、法兰快剑、密探和致命水银，再找他领沉眠龙徽戒指和密探手势。"},
+      {"id":"orbeck-logan","area":"capital","text":"在罪业之都毒沼泽教堂屋顶附近击败持石像鬼灯火锤的敌对法师，取得罗根卷轴并带回祭祀场。"},
+      {"id":"orbeck-crystal","area":"archives","text":"在大书库追杀会瞬移的结晶老者，取得结晶卷轴。把第四份卷轴交给欧贝克，买齐所有法术后和他告别。"},
+      {"id":"orbeck-ashes","area":"archives","text":"击败双王子后，回大书库有多名蜡头学者的上层区域，在桌旁找欧贝克的遗体和骨灰。若尤利娅委托仍可进行，可把骨灰交给她换摩利安刃剑。"}
+    ]
+  },
+  {
+    "id": "irina",
+    "names": ["卡利姆的伊莉娜", "卡利姆的伊果", "卡露拉"],
+    "goal": "救出伊莉娜，完成她成为防火女的路线，并保留暗奇迹的学习渠道。",
+    "note": "光明路线应把暗系圣典留给卡露拉。购买伊莉娜出售的任何一种暗奇迹都会推进黑暗路线。",
+    "sources": [
+      "https://darksouls3.wikidot.com/npc:irina-of-carim",
+      "https://darksouls3.wikidot.com/npc:eygon-of-carim",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"irina-grave-key","area":"settlement","text":"在不死聚落巨人射箭的墓地捡安葬者骨灰，交给祭祀场侍女，花 1500 灵魂购买墓地的钥匙。"},
+      {"id":"irina-rescue","area":"settlement","text":"到颓旧桥端附近有老鼠的下水道，用墓地钥匙开支路的门，穿过墓道和小峡谷到伊莉娜牢房。选择触碰并接受侍奉。","flags":[73100130]},
+      {"id":"irina-carim","area":"road","text":"从路半边寨附近木桥的下方平台取得卡利姆点字圣典。回祭祀场牢房状侧廊交给伊莉娜，购买初始及这份圣典的全部奇迹。"},
+      {"id":"irina-lothric","area":"castle","text":"从猎龙铠甲战前附近缺口落到下层，有腐败龙爪的房间内取得洛斯里克点字圣典。交给伊莉娜并买齐这份圣典的光明奇迹。"},
+      {"id":"irina-light","area":"shrine","text":"买齐所有光明奇迹后重新载入，在祭祀场外塔楼底层寻找成为防火女的伊莉娜。若此前交过暗系圣典却没购买暗奇迹，可从她身旁捡回圣典。"},
+      {"id":"irina-karla","area":"dungeon","text":"若还想学暗奇迹，先在罪业之都毒沼泽附近取得狱卒的钥匙，再回地下监牢下层放出卡露拉。回祭祀场把幽邃与隆道尔点字圣典交给她，第一次被拒绝后可再次请求。"},
+      {"id":"irina-dark","area":"cemetery","text":"若已购买伊莉娜的暗奇迹，重新载入后到灰烬审判者古达篝火通向祭祀场的门外找她和伊果。伊果变成敌对时，击败他并再和伊莉娜交谈可带她回祭祀场。","risk":"这一步属于黑暗分支。带她回去也不能撤销已购买的暗奇迹。"}
+    ]
+  },
+  {
+    "id": "fire-keeper",
+    "names": ["防火女"],
+    "goal": "解锁「火的终结」，并在终战后选定想看的结局。",
+    "note": "防火女的眼眸与塔楼的防火女灵魂是两件物品。眼眸用来解锁熄火结局，灵魂开放治愈黑暗印记的服务。",
+    "sources": [
+      "https://darksouls3.wikidot.com/ending",
+      "https://darksouls3.wikidot.com/npc:fire-keeper",
+      "https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1"
+    ],
+    "steps": [
+      {"id":"keeper-eyes","area":"untended","text":"击败妖王欧斯罗艾斯后穿过尽头幻影墙，到无主墓地击败英雄古达。进黑暗的祭祀场，在与伊莉娜平时位置对应的空处击打幻影墙，取防火女的眼眸。"},
+      {"id":"keeper-wish","area":"shrine","text":"把眼眸交给正常祭祀场的防火女，再选「说话」。当她问起意愿时，选择冀望火已不再的世界。","flags":[74000130],"confirm":true,"risk":"这一选择只开放熄火选项。若同时准备篡火，勿用塔楼灵魂开启的服务治愈黑暗印记。"},
+      {"id":"keeper-rite","area":"shrine","text":"把四份薪柴放在王座上，与防火女交谈，听她说五位薪王已经归位。","flags":[74000101],"confirm":true},
+      {"id":"keeper-kneel","area":"shrine","text":"在篝火前依照防火女的提示跪下，随后前往初始火炉。"},
+      {"id":"keeper-final-boss","area":"kiln","text":"击败薪王们的化身。此时在战场留意防火女的召唤记号和初始之火。","boss":"Soul of Cinder","confirm":true},
+      {"id":"keeper-choice","area":"kiln","text":"想看「火的终结」就用召唤记号，并在演出末段不攻击防火女。若在演出末段短暂恢复操作时攻击她，会进入夺取火焰变体且没有独立成就。直接触碰初始之火则按八个黑暗印记条件走普通传火或篡火。"}
+    ]
+  }
+]

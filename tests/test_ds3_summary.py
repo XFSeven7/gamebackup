@@ -8,11 +8,46 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from app import Api
 from backup import add_folder, repo_dir, save_now
 from bundled_support.dark_souls_3.npc import npc_quests
+from bundled_support.dark_souls_3.progress import npc_rows
+from bundled_support.dark_souls_3.quest_routes import quest_routes
+from bundled_support.dark_souls_3.route import region_route
 from scheduler import Scheduler
 from store import graph
 
 
 class DarkSouls3SummaryTest(unittest.TestCase):
+    def test_quest_deadline_is_a_reminder_until_completion_is_proven(self):
+        guide = {"id": "example", "names": ["示例"], "goal": "目标", "note": "提醒", "steps": [
+            {"id": "talk", "area": "shrine", "text": "在祭祀场交谈", "risk": "首领战前交谈",
+             "flags": [74000850], "deadline": "Example Boss", "confirm": True},
+            {"id": "composite", "area": "shrine", "text": "交谈后继续下一操作", "flags": [74000850]},
+        ]}
+        defeated = [{"id": "Example Boss", "name": "示例首领", "unlocked": True}]
+        with patch("bundled_support.dark_souls_3.quest_routes.guide_routes", return_value=[guide]):
+            pending = quest_routes(lambda *_: False, defeated, {}, "wall")[0]["steps"][0]
+            done, partial = quest_routes(lambda *_: True, defeated, {}, "wall")[0]["steps"]
+        self.assertEqual(pending["area_name"], "传火祭祀场")
+        self.assertEqual(pending["past_deadline"], "示例首领")
+        self.assertFalse(pending["done"])
+        self.assertFalse(pending["missed"])
+        self.assertTrue(done["done"])
+        self.assertFalse(done["past_deadline"])
+        self.assertTrue(partial["recorded"])
+        self.assertFalse(partial["done"])
+
+    def test_ds3_regions_and_quest_steps_link_to_known_areas(self):
+        nodes = region_route()["nodes"]
+        areas = {node["id"] for node in nodes}
+        self.assertEqual(len(areas), len(nodes))
+        self.assertTrue({"shrine", "archives", "capital", "untended", "filianore"} <= areas)
+        for node in nodes:
+            self.assertTrue({area for area, _ in node["next"]} <= areas)
+        guides = quest_routes(lambda *_: None, [], {}, None)
+        self.assertGreaterEqual(len(guides), 15)
+        self.assertTrue(all(step["area"] in areas for route in guides for step in route["steps"]))
+        names = {npc["name"] for npc in npc_rows(lambda *_: None)}
+        self.assertTrue({name for guide in guides for name in guide["names"]} <= names)
+
     def test_npc_dialogue_needs_direct_evidence_independent_of_rewards(self):
         rows = [("Andre", "铁匠安德烈", False, [(20, 1, "奖励")]), ("Other", "其他 NPC", False, [])]
         rules = {"Andre": {"lines": [[74000200, "传火祭祀场 · 初次交谈", "t400200/20000000"]]}}

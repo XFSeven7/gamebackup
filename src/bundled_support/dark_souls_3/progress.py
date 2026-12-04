@@ -5,6 +5,7 @@ from functools import cache
 from pathlib import Path
 
 from .npc import npc_quests
+from .quest_routes import npc_guide_data
 
 
 @cache
@@ -28,6 +29,11 @@ def boss_rows(flag_at):
             "unlocked": flag_at(*current),
         })
     return rows
+
+
+def npc_rows(flag_at):
+    locations, people = npc_guide_data()
+    return npc_quests(_tables()["npc_rewards"], flag_at, locations=locations, guide_people=people)
 
 
 def build_progress(flag_at, *, covenant_id=None):
@@ -90,7 +96,7 @@ def build_progress(flag_at, *, covenant_id=None):
         "boss_history": boss_history,
         "world_progress": world,
         "exploration_collections": exploration,
-        "npc_quests": npc_quests(tables["npc_rewards"], flag_at),
+        "npc_quests": npc_rows(flag_at),
         "covenants": covenants,
         "facts": facts,
     }

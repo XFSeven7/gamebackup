@@ -12,8 +12,9 @@ from dulwich.repo import Repo
 
 from .achievements import steam_achievements
 from .items import achievement_collections, grouped_items, item_label, spell_collection
-from .progress import boss_rows, build_progress, respawn_name
-from .route import REGION_ROUTE, route_progress
+from .progress import boss_rows, build_progress, npc_rows, respawn_name
+from .quest_routes import quest_routes
+from .route import region_route, route_progress
 from .save import GESTURE_NAMES, event_flag, read_save
 
 
@@ -108,11 +109,16 @@ def _slot_summary(slot):
             "spells": [{"slot": f"记忆栏 {index}", **item_label(item)} for index, item in attunement.items()]
             if attunement is not None else None,
         }
+    flag_at = partial(event_flag, slot.get("flags"))
     if slot.get("flags") is not None:
-        progress = build_progress(partial(event_flag, slot["flags"]), covenant_id=slot.get("covenant_id"))
+        progress = build_progress(flag_at, covenant_id=slot.get("covenant_id"))
         facts.update(progress.pop("facts"))
         summary.update(progress)
         summary.update(route_progress(progress["boss_progress"]))
+    else:
+        summary["npc_quests"] = npc_rows(flag_at)
+    summary["npc_quest_routes"] = quest_routes(flag_at, summary.get("boss_progress", []),
+                                              summary.get("region_route_progress", {}), summary.get("region_route_next"))
     return summary
 
 
@@ -201,7 +207,7 @@ def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
         old = previous.get(slot["index"])
         same = _same_character(slot, old)
         slots.append({**slot, "has_previous": same, "changes": _changes(slot, old) if same else []})
-    return {"slots": slots, "region_route": REGION_ROUTE, "achievements": steam_achievements(owner)}
+    return {"slots": slots, "region_route": region_route(), "achievements": steam_achievements(owner)}
 
 
 def _index_path(repo, cache_version):
