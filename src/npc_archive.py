@@ -11,6 +11,7 @@ from urllib.request import urlopen
 from xml.etree import ElementTree
 
 from bundled_support.dark_souls.dialogue_links import ARCHIVE_ROOT, archive_characters
+from bundled_support.dark_souls_3.npc import archive_types as ds3_archive_types
 
 
 _CHARACTERS = archive_characters()
@@ -45,9 +46,13 @@ class NpcArchive:
         page = urlsplit(url)
         query = parse_qs(page.query)
         kind = query.get("type", [None])[0]
-        if kind not in _CHARACTERS or query.get("game") != ["1"] or query.get("rmk") != ["2"]:
+        game = query.get("game")
+        if query.get("rmk") != ["2"] or game not in (["1"], ["3"]):
             return None
-        lines = self._read_dialogue(kind)
+        characters = _CHARACTERS if game == ["1"] else ds3_archive_types()
+        if query.get("type") != [kind] or kind not in characters:
+            return None
+        lines = self._read_dialogue(kind, game[0])
         if lines is None:
             return None
         stage = unquote(page.fragment.removeprefix(":~:text="))
@@ -62,7 +67,7 @@ class NpcArchive:
     def _cache_portrait(self, kind):
         self._get(f"{kind}.webp", f"icons/dialogue1/{kind}.webp", _is_webp)
 
-    def _read_dialogue(self, kind):
+    def _read_dialogue(self, kind, game="1"):
         def parse(data):
             root = ElementTree.fromstring(data)
             if root.tag != "entries":
@@ -75,7 +80,8 @@ class NpcArchive:
                     lines.append({"index": index, "text": text, "heading": "#0" in line, "unused": "##" in line})
             return lines
 
-        return self._get(f"{kind}.chn.xml", f"text/chn1/dialogue/{kind}.xml", parse)
+        filename = f"{kind}.chn.xml" if game == "1" else f"ds3-{kind}.chn.xml"
+        return self._get(filename, f"text/chn{game}/dialogue/{kind}.xml", parse)
 
     def _get(self, filename, path, parse):
         dest = self.root / filename

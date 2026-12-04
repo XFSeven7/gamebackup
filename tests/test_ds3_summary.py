@@ -7,11 +7,23 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from app import Api
 from backup import add_folder, repo_dir, save_now
+from bundled_support.dark_souls_3.npc import npc_quests
 from scheduler import Scheduler
 from store import graph
 
 
 class DarkSouls3SummaryTest(unittest.TestCase):
+    def test_npc_dialogue_needs_direct_evidence_independent_of_rewards(self):
+        rows = [("Andre", "铁匠安德烈", False, [(20, 1, "奖励")]), ("Other", "其他 NPC", False, [])]
+        rules = {"Andre": {"lines": [[74000200, "传火祭祀场 · 初次交谈", "t400200/20000000"]]}}
+        with patch("bundled_support.dark_souls_3.npc._npc_data", return_value=(rules, {})):
+            recorded, other = npc_quests(rows, lambda offset, bit: (offset, bit) in {(20, 1), (192137, 7)})
+            reward_only, _ = npc_quests(rows, lambda offset, bit: (offset, bit) == (20, 1))
+        self.assertEqual(recorded["dialogue"], "传火祭祀场 · 初次交谈")
+        self.assertEqual(reward_only["dialogue"], "")
+        self.assertEqual(reward_only["status"], "已取得：奖励")
+        self.assertIsNone(other["dialogue"])
+
     def test_boss_index_labels_only_same_journey_new_defeats(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "backup"

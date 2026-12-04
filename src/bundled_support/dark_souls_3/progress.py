@@ -4,6 +4,8 @@ import json
 from functools import cache
 from pathlib import Path
 
+from .npc import npc_quests
+
 
 @cache
 def _tables():
@@ -64,14 +66,6 @@ def build_progress(flag_at, *, covenant_id=None):
             "value": sum(item["owned"] for item in items), "target": len(items),
         })
 
-    quests = []
-    for npc_id, name, dlc, rewards in tables["npc_rewards"]:
-        obtained = [reward for offset, bit, reward in rewards if flag_at(offset, bit)]
-        quests.append({
-            "id": npc_id, "name": name, "dlc": dlc,
-            "status": f"已取得：{'、'.join(dict.fromkeys(obtained))}" if obtained else None,
-        })
-
     covenants = []
     for name, emblem_id, marks in tables["covenants"]:
         active = emblem_id == covenant_id
@@ -96,7 +90,7 @@ def build_progress(flag_at, *, covenant_id=None):
         "boss_history": boss_history,
         "world_progress": world,
         "exploration_collections": exploration,
-        "npc_quests": quests,
+        "npc_quests": npc_quests(tables["npc_rewards"], flag_at),
         "covenants": covenants,
         "facts": facts,
     }

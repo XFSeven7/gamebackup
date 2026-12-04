@@ -329,7 +329,8 @@ li.line.current { font-weight: 700; color: var(--current); }
 #npcQuestDetails h3 { margin-top: 10px; }
 .npc-quest-title { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 8px; }
 .npc-quest-title h2 { margin: 0; }
-.npc-dialogue-open { font-size: 12px; white-space: nowrap; }
+.npc-dialogue-open, .npc-dialogue-link { font-size: 12px; white-space: nowrap; }
+.npc-dialogue-link { color: var(--accent); }
 #routeNpcPanel { width: min(640px, calc(100% - 32px)); }
 #routeNpcDetails .npc-quest-title { grid-template-columns: 52px minmax(0, 1fr) auto auto; }
 #routeNpcDetails .npc-quest-title form { grid-column: 4; }

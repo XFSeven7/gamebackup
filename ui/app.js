@@ -705,8 +705,10 @@ function renderExploration(areas, world) {
 function renderNpcQuests(slot) {
   const quests = slot.npc_quests;
   const routes = slot.npc_quest_routes || [];
+  const dialogueScope = supportText(summaryLayout?.labels, "npcDialogueScope", "");
+  const dialogueCount = dialogueScope && quests?.length ? ` · ${dialogueScope} ${quests.filter(({dialogue}) => dialogue).length} 位` : "";
   $("npcQuestStatus").textContent = quests?.length
-    ? `${quests[0].kaathe_order === undefined ? "" : "按推荐相遇顺序 · "}共 ${quests.length} 位 NPC · ${supportText(summaryLayout?.labels, "npcScope", "本周目已确认状态")} ${quests.filter(({status}) => status).length} 位`
+    ? `${quests[0].kaathe_order === undefined ? "" : "按推荐相遇顺序 · "}共 ${quests.length} 位 NPC · ${supportText(summaryLayout?.labels, "npcScope", "本周目已确认状态")} ${quests.filter(({status}) => status).length} 位${dialogueCount}`
     : "这份存档没有可读取的 NPC 支线进度。";
   $("npcQuestRetry").hidden = true;
   $("npcQuestGuide").hidden = !routes.length;
@@ -759,18 +761,22 @@ function renderNpcQuests(slot) {
   const entries = quests.map((quest) => ({
     ...quest,
     display_name: quest.dlc ? `${quest.name} (DLC)` : quest.name,
-    badge: quest.supported === false ? "暂不支持" : quest.status ? "" : "未确认",
+    badge: quest.supported === false ? "暂不支持" : quest.status || (dialogueScope && quest.dialogue) ? "" : "未确认",
     highlight: quest.dialogue ? "已对话" : "",
     subtitle: quest.current_location ? quest.location : "",
   }));
-  const showDetails = ({name, display_name, description, status, location, current_location, badge, dialogue, dialogue_url, dialogue_anchor, portrait_url},
+  const showDetails = ({name, display_name, description, status, location, current_location, badge, dialogue,
+                        dialogue_url, dialogue_anchor, dialogue_reference, portrait_url},
     target = details) => {
     const note = badge === "暂不支持" ? "暂未支持从存档读取该 NPC 的状态。"
       : "这份存档没有可以确认该 NPC 阶段的记录。";
     const route = routes.find(({names}) => names.includes(name));
-    const reference = typeof dialogue_url === "string" &&
-      dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?")
-      ? '<button type="button" class="npc-dialogue-open" aria-haspopup="dialog">查看台词</button>' : "";
+    const archive = typeof dialogue_url === "string" &&
+      dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?");
+    const wiki = typeof dialogue_reference === "string" &&
+      /^https:\/\/(?:darksouls3\.wikidot\.com\/npc:[a-z0-9-]+#(?:dialogue|toc[0-9]+)|darksouls3\.wiki\.fextralife\.com\/[a-z0-9+_%'-]+#[a-z0-9_-]+)$/i.test(dialogue_reference);
+    const reference = archive ? '<button type="button" class="npc-dialogue-open" aria-haspopup="dialog">查看台词</button>' :
+      wiki ? `<a class="npc-dialogue-link" href="${escapeHtml(dialogue_reference)}" target="_blank" rel="noopener noreferrer">查看台词 ↗</a>` : "";
     const inDialog = target !== details;
     const headingId = inDialog ? "routeNpcHeading" : "npcQuestHeading";
     const close = inDialog ? '<form method="dialog"><button type="submit" autofocus>关闭</button></form>' : "";
@@ -778,14 +784,14 @@ function renderNpcQuests(slot) {
       <h2 id="${headingId}">${escapeHtml(display_name)}</h2>${reference}${close}</div>
       ${description ? `<p class="npc-quest-bio">${escapeHtml(description)}</p>` : ""}
       <dl class="save-summary-facts">
-        <div><dt>存档状态</dt><dd>${escapeHtml(status || badge)}</dd></div>
+        <div><dt>${dialogueScope ? "奖励记录" : "存档状态"}</dt><dd>${escapeHtml(status || badge || "未确认")}</dd></div>
         ${current_location === undefined ? "" : `<div><dt>当前所在</dt><dd>${escapeHtml(current_location || "未确认")}</dd></div>`}
         ${location && !current_location ? `<div><dt>相关区域</dt><dd>${escapeHtml(location)}</dd></div>` : ""}
         ${dialogue === undefined ? "" : `<div><dt>对话记录</dt>
           <dd>${dialogue ? "已确认对话" : dialogue === null ? "暂不支持判断" : "没有可确认的记录"}
             ${dialogue ? `<small class="npc-dialogue-evidence">${escapeHtml(dialogue)}</small>` : ""}</dd></div>`}
       </dl>
-      ${status ? "" : `<p class="save-summary-meta">${note}</p>`}
+      ${status || dialogueScope ? "" : `<p class="save-summary-meta">${note}</p>`}
       ${route ? `<h3>${escapeHtml(route.goal)}</h3>
         <p class="save-summary-meta">${escapeHtml(route.note)}</p>
         ${route.blocked ? '<p class="npc-quest-blocked">存档显示这条推荐路线已中断。</p>' : ""}
@@ -797,7 +803,7 @@ function renderNpcQuests(slot) {
             <small>${state}</small></span></label></li>`;
         }).join("")}</ol>` : ""}`;
     target.firstElementChild.prepend(createNpcPortrait(display_name, portrait_url));
-    if (reference) target.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(display_name, dialogue_url, dialogue_anchor);
+    if (archive) target.querySelector(".npc-dialogue-open").onclick = () => showNpcDialogue(display_name, dialogue_url, dialogue_anchor);
     target.dataset.npcRoute = route?.id || "";
     target.scrollTop = 0;
     target.onchange = (event) => {
@@ -860,9 +866,13 @@ let downloadingNpcArchive;
 function createNpcPortrait(name, url, loading = "eager") {
   const kind = typeof url === "string" &&
     /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/([a-z0-9_-]+)\.webp$/.exec(url)?.[1];
-  const portrait = document.createElement(kind ? "button" : "span");
+  const ds3 = typeof url === "string" && (
+    /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue3\/[a-z0-9_-]+\.webp$/.test(url) ||
+    /^https:\/\/darksouls3\.wdfiles\.com\/local--files\/npc-image:[a-z0-9-]+\/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$/i.test(url) ||
+    url === "https://static0.fextralifeimages.com/file/darksouls3/a/a3/Londor_pale_shade.png");
+  const portrait = document.createElement(kind || ds3 ? "button" : "span");
   portrait.className = "npc-quest-portrait";
-  if (kind) {
+  if (kind || ds3) {
     portrait.type = "button";
     portrait.disabled = true;
     portrait.setAttribute("aria-label", `放大${name}的头像`);
@@ -881,12 +891,17 @@ function createNpcPortrait(name, url, loading = "eager") {
       $("npcPortraitPanel").showModal();
     };
     portrait.append(image);
-    cachedNpcPortraits ??= api().npc_portraits().catch(() => ({}));
-    downloadingNpcArchive ??= cachedNpcPortraits.then(() => api().download_npc_archive()).catch(() => ({}));
-    cachedNpcPortraits.then(async (local) => {
-      const source = local[kind] || (await downloadingNpcArchive)[kind];
-      if (portrait.isConnected && source) image.src = source;
-    });
+    if (ds3) {
+      image.referrerPolicy = "no-referrer";
+      image.src = url;
+    } else {
+      cachedNpcPortraits ??= api().npc_portraits().catch(() => ({}));
+      downloadingNpcArchive ??= cachedNpcPortraits.then(() => api().download_npc_archive()).catch(() => ({}));
+      cachedNpcPortraits.then(async (local) => {
+        const source = local[kind] || (await downloadingNpcArchive)[kind];
+        if (portrait.isConnected && source) image.src = source;
+      });
+    }
   }
   return portrait;
 }

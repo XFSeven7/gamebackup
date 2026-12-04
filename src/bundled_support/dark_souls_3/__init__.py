@@ -165,6 +165,11 @@ def _changes(slot, old):
         quests = {npc["id"]: npc["status"] or "未确认" for npc in old.get("npc_quests", [])}
         for npc in slot.get("npc_quests", []):
             change(f"支线 · {npc['name']}", quests.get(npc["id"]), npc["status"])
+        conversations = {npc["id"]: npc.get("dialogue") for npc in old.get("npc_quests", [])}
+        for npc in slot.get("npc_quests", []):
+            before, after = conversations.get(npc["id"]), npc.get("dialogue")
+            if before is not None and after:
+                change(f"对话 · {npc['name']}", before or "未确认", after)
     return changes
 
 

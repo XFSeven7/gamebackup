@@ -16,6 +16,7 @@
       "bossCompleted": "已击败",
       "bossPending": "未击败",
       "npcScope": "已确认奖励记录",
+      "npcDialogueScope": "已确认对话",
       "achievementScope": "Steam 账号",
       "achievementUnavailable": "没有找到该存档所属 Steam 账号的本地成就记录。"
     }

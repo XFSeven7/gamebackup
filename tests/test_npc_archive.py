@@ -12,6 +12,21 @@ from npc_archive import NpcArchive
 
 
 class NpcArchiveTests(unittest.TestCase):
+    def test_ds3_archive_uses_separate_cache_for_npcs_shared_with_ds1(self):
+        xml = b"<entries><text>#0First visit</text><text>DS3 sample</text></entries>"
+        url = f"{ARCHIVE_ROOT}/dialogue.html?rmk=2&game=3&type=andre#:~:text=First%20visit"
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "andre.chn.xml").write_bytes(b"<entries><text>DS1 sample</text></entries>")
+            archive = NpcArchive(root)
+            with patch("npc_archive.urlopen", return_value=io.BytesIO(xml)) as download:
+                self.assertEqual(archive.dialogue(url)["stage_index"], 0)
+                download.assert_called_once_with(f"{ARCHIVE_ROOT}/text/chn3/dialogue/andre.xml", timeout=6)
+            with patch("npc_archive.urlopen", side_effect=AssertionError("Offline")):
+                self.assertEqual(archive.dialogue(url)["lines"][1]["text"], "DS3 sample")
+                self.assertEqual(archive.dialogue(url.replace("game=3", "game=1"))["lines"][0]["text"], "DS1 sample")
+                self.assertIsNone(archive.dialogue(url.replace("andre", "unknown")))
+
     def test_chinese_download_is_reused_offline_with_all_dialogue_sections(self):
         portrait = b"RIFF\x00\x00\x00\x00WEBP"
         xml = "<entries><text>#0初次见面</text><text>你好。</text><text>#0再次见面</text><text>又见面了。</text></entries>"
