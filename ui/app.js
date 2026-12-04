@@ -1834,8 +1834,22 @@ async function addFolder(game) {
     const base = path.split(/[/\\]/).filter(Boolean).pop() || "存档";
     const name = game?.display_name || game?.name || await askText("给这个游戏起个名字，方便以后找", base);
     if (name === null) return;
-    setBusy(true, "正在准备首次备份…");
-    const r = await api().add_folder(path, name, game?.app_id || "");
+    const appId = game?.app_id || "";
+    setBusy(true, "正在检查存档文件夹…");
+    let r = await api().add_folder(path, name, appId);
+    if (r.confirm_large_folder) {
+      setBusy(false);
+      const confirmed = await ask({
+        kind: "confirm",
+        message: `存档文件夹超过 500 MB，请确认选中了实际存档所在的文件夹。\n\n${r.confirm_large_folder}`,
+        okLabel: "继续备份",
+        cancelLabel: "取消",
+        focusCancel: true,
+      });
+      if (!confirmed) return;
+      setBusy(true, "正在准备首次备份…");
+      r = await api().add_folder(r.confirm_large_folder, name, appId, true);
+    }
     if (!r.ok) return askOk(r.error);
     await selectItem(r.item.id);
   } catch (e) {

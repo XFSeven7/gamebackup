@@ -18,6 +18,39 @@ from dulwich.repo import Repo
 
 
 class BackupLocationTest(unittest.TestCase):
+    def test_add_folder_rejects_drive_root_before_backup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "backup"
+            drive_root = Path(Path(directory).anchor)
+            api = Api(Scheduler(root))
+            with patch("app.ROOT", root), patch("app.add_folder") as create:
+                for app_id, confirmed in (("", False), ("374320", True)):
+                    result = api.add_folder(str(drive_root), "Game", app_id, confirmed)
+                    self.assertFalse(result["ok"])
+                    self.assertIn("根目录", result["error"])
+                create.assert_not_called()
+
+    def test_add_folder_requests_confirmation_before_backing_up_large_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "backup"
+            live = Path(directory) / "live"
+            nested = live / "slot"
+            nested.mkdir(parents=True)
+            (live / "profile.sav").write_bytes(b"abcd")
+            (nested / "slot.sav").write_bytes(b"1234")
+            api = Api(Scheduler(root))
+            with patch("app.ROOT", root), patch("app.LARGE_SAVE_FOLDER_BYTES", 7):
+                result = api.add_folder(str(live), "Game")
+                self.assertFalse(result["ok"])
+                self.assertEqual(result["confirm_large_folder"], str(live.resolve()))
+                self.assertFalse(root.exists())
+                self.assertTrue(api.add_folder(str(live), "Game", "", True)["ok"])
+            self.assertEqual(len(load(root).items), 1)
+
+            exact_root = Path(directory) / "exact"
+            with patch("app.ROOT", exact_root), patch("app.LARGE_SAVE_FOLDER_BYTES", 8):
+                self.assertTrue(api.add_folder(str(live), "Game")["ok"])
+
     def test_my_games_sorts_by_latest_backup_across_branches(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -32,6 +32,7 @@ from store import (
     graph, init_repo, latest_backup_time, put_note, reclaim_backup_space, rename_line,
     simplification_candidates, simplify_history,
 )
+from sync import mirror_exceeds_size
 from updater import check_release, stage_release, start_installer
 
 DEFAULT_ROOT = default_backup_root()
@@ -40,6 +41,7 @@ UI = ui_index()
 ICON_PATH = UI.with_name("gamebackup.ico")
 APP_VERSION = "v1.1.19"
 APP_TITLE = f"存档助手 {APP_VERSION}"
+LARGE_SAVE_FOLDER_BYTES = 500 * 1024**2
 
 
 def _icon_image() -> Image.Image:
@@ -256,12 +258,14 @@ class Api:
         return str(result[0])
 
     @_data_operation
-    def add_folder(self, path: str, name: str, steam_app_id: str = "") -> dict:
+    def add_folder(self, path: str, name: str, steam_app_id: str = "", allow_large_folder: bool = False) -> dict:
         p = Path(path)
         if not path or not p.is_dir():
             return {"ok": False, "error": "找不到这个文件夹"}
         try:
             selected = p.resolve()
+            if selected == Path(selected.anchor):
+                return {"ok": False, "error": "不能选择盘符根目录，请选择实际存档所在的文件夹。"}
             backup_dir = ROOT.resolve()
             if selected.is_relative_to(backup_dir) or backup_dir.is_relative_to(selected):
                 return {"ok": False, "error": "存档文件夹不能与备份目录重叠"}
@@ -278,7 +282,13 @@ class Api:
                     other_save = Path(other["save_path"])
                     if selected.is_relative_to(other_save) or other_save.is_relative_to(selected):
                         return {"ok": False, "error": f"所选目录与「{other['name']}」的存档重叠，请重新选择。"}
-            item = add_folder(ROOT, p, name.strip() or p.name, steam_app_id)
+            if allow_large_folder is not True:
+                try:
+                    if mirror_exceeds_size(selected, LARGE_SAVE_FOLDER_BYTES):
+                        return {"ok": False, "confirm_large_folder": str(selected)}
+                except (OSError, RuntimeError):
+                    return {"ok": False, "error": "无法检查存档文件夹的大小，请检查目录权限或选择其他文件夹。"}
+            item = add_folder(ROOT, selected, name.strip() or p.name, steam_app_id)
         except ValueError as e:
             return {"ok": False, "error": str(e)}
         return {"ok": True, "item": asdict(item)}

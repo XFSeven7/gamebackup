@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -16,6 +17,31 @@ def _is_git_path(path: Path, root: Path) -> bool:
     except ValueError:
         return False
     return parts[:1] == (".git",) or ".git" in parts
+
+
+def mirror_exceeds_size(src: Path, limit: int) -> bool:
+    total = 0
+
+    def visit(directory: Path, ancestors: set[Path]) -> bool:
+        nonlocal total
+        resolved = directory.resolve()
+        if resolved in ancestors:
+            raise OSError("存档文件夹包含循环链接。")
+        ancestors = ancestors | {resolved}
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                if entry.name == ".git":
+                    continue
+                if entry.is_dir():
+                    if visit(Path(entry.path), ancestors):
+                        return True
+                else:
+                    total += entry.stat().st_size
+                    if total > limit:
+                        return True
+        return False
+
+    return visit(src, set())
 
 
 def mirror(src: Path, dst: Path) -> None:
