@@ -1,0 +1,23 @@
+{
+  "id": "dark_souls_3",
+  "name": "黑暗之魂 3",
+  "version": "1.0.0",
+  "api_min": 1,
+  "api_max": 1,
+  "notes": "查看角色、装备、法术、背包与木箱、本周目 Boss、篝火、探索拾取、NPC 奖励和推图路线，以及存档所属账号的 Steam 成就。",
+  "match": {"steam_app_ids": ["374320"], "path_suffix": ["DarkSoulsIII"]},
+  "layout": {
+    "tabs": {"boss": "Boss 进度", "exploration": "探索收集", "quests": "NPC 支线", "route": "推图路线", "achievements": "Steam 成就", "inventory": "背包", "character": "角色"},
+    "sections": ["facts", "changes", "boss"],
+    "labels": {
+      "heading": "存档详情",
+      "boss": "本周目 Boss 进度",
+      "bossOrder": "本周目 · 按区域",
+      "bossCompleted": "已击败",
+      "bossPending": "未击败",
+      "npcScope": "已确认奖励记录",
+      "achievementScope": "Steam 账号",
+      "achievementUnavailable": "没有找到该存档所属 Steam 账号的本地成就记录。"
+    }
+  }
+}

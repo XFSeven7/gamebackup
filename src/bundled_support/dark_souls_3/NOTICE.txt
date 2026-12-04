@@ -1,0 +1,28 @@
+Save File Analyzer
+Copyright 2026 Jubair Hasan (DarthDemono)
+
+This product includes software developed by Jubair Hasan (DarthDemono).
+
+SteamBackup adapts the save layout and progress tables from Save File Analyzer
+under the Apache License 2.0 (LICENSE.Apache-2.0.txt).
+https://github.com/darthdemono/save-file-analyzer/tree/0b935a76020908545e1562deda6e3798b9e1a317/games/fromsoftware
+
+SteamBackup also adapts read-only item and world-section traversal from
+Dark Souls 3 Save Editor for PS4/PS5, copyright (c) 2024 Ahmed, under the MIT
+License (LICENSE.alfizari.txt).
+https://github.com/alfizari/Dark-Souls-3-Save-Editor-PS4-PC/blob/d818207fd4ecc16bd226b3157ff925810e34c725/src/main_ds3.py
+
+Independent format references for the Steam slot structure and player fields:
+https://www.fig14.com/ds3/save.html
+https://github.com/The-Grand-Archives/Dark-Souls-III-CT-TGA/blob/6f6a1e0f726f313b43814c6fa939cf60f9d8b05b/DS3_The-Grand-Archives.CT
+
+The DS Death Counter documents the in-memory death counter and respawn point:
+https://github.com/Theuzin69/ds-death-counter/blob/430f8965c890a81e131570373425ebbc2d426d28/docs/how-it-was-made.md#adding-dark-souls-iii
+Steam build 10167187's save loader independently confirms that these fields
+are restored from the same serialized section. In that executable, the loader
+stores the counter at RVA 0x597F48 and calls the respawn setter at RVA 0x597FBC.
+The byte offsets were checked against the local Steam slot and three public
+Steam-format saves, including a level-one save with zero deaths:
+https://savegame.pro/pc-dark-souls-iii-savegame/
+https://www.gamepressure.com/download/dark-souls-iii-pvp-save-file-ng0-sl70-mod/z513827
+https://www.gamepressure.com/download/dark-souls-iii-max-souls-save-mod/zf13263

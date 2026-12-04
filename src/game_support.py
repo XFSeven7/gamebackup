@@ -203,7 +203,7 @@ class GameSupportRegistry:
                 return pack
         parts = tuple(part.casefold() for part in Path(item.path).parts)
         candidates = [parts]
-        if parts and parts[-1].isascii() and parts[-1].isdecimal():
+        if parts and (re.fullmatch(r"[0-9]+", parts[-1]) or re.fullmatch(r"01100001[0-9a-f]{8}", parts[-1])):
             candidates.append(parts[:-1])
         return next((pack for candidate in candidates for pack in packs if pack.path_suffix and
                      candidate[-len(pack.path_suffix):] == pack.path_suffix), None)

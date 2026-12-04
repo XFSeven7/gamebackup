@@ -518,7 +518,7 @@ function achievementStar(label) {
   </span>`;
 }
 
-function renderBossProgress(bosses, unlockedCount) {
+function renderBossProgress(bosses, unlockedCount, history = []) {
   const labels = summaryLayout?.labels;
   const order = supportText(labels, "bossOrder", "剧情顺序");
   const complete = supportText(labels, "bossCompleted", "已解锁");
@@ -535,6 +535,11 @@ function renderBossProgress(bosses, unlockedCount) {
       <strong>${escapeHtml(display_name || name)}${achievement ? achievementStar(`击败${display_name || name}`) : ""}</strong>
       <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}">${escapeHtml(detail || (unlocked ? complete : pending))}</span>
     </li>`).join("");
+  $("bossHistory").hidden = !history.length;
+  $("bossHistory").open = false;
+  const victories = history.filter(({unlocked}) => unlocked === true);
+  $("bossHistoryHeading").textContent = `历周目击败记录（${victories.length}/${history.length}）`;
+  $("bossHistoryNames").textContent = victories.map(({name}) => name).join("、") || "暂无可确认记录。";
 }
 
 function renderAchievements(achievements) {
@@ -611,7 +616,7 @@ function renderAchievementCollections(collections = []) {
       (collection.achievement_id && entry.id === collection.achievement_id) || entry.name === collection.name);
     if (steam) matched.add(steam);
     return {...collection, id: steam?.id || collection.achievement_id, steam,
-      unlocked: steam?.unlocked ?? collection.value >= collection.target};
+      unlocked: steam?.unlocked ?? (collection.steam_only_unlock ? null : collection.value >= collection.target)};
   });
   categories.push(...summaryAchievements.filter((entry) => !matched.has(entry))
     .map((entry) => ({id: entry.id, name: entry.name, unlocked: entry.unlocked,
@@ -636,7 +641,7 @@ function renderAchievementCollections(collections = []) {
       : "";
     const steam = category.steam;
     const status = steam?.unlocked === true ? "Steam 已解锁" :
-      steam?.unlocked === false ? "Steam 未解锁" : steam ? "Steam 解锁状态未读取" : "";
+      steam?.unlocked === false ? "Steam 未解锁" : steam || category.steam_only_unlock ? "Steam 解锁状态未读取" : "";
     const date = steam?.unlocked_at ? ` · ${escapeHtml(steam.unlocked_at)}` : "";
     checklist.innerHTML = `<h2 id="collectionHeading">${escapeHtml(category.name)}</h2>
       ${steam?.description ? `<p class="save-summary-meta">${escapeHtml(steam.description)}</p>` : ""}
@@ -701,7 +706,7 @@ function renderNpcQuests(slot) {
   const quests = slot.npc_quests;
   const routes = slot.npc_quest_routes || [];
   $("npcQuestStatus").textContent = quests?.length
-    ? `${quests[0].kaathe_order === undefined ? "" : "按推荐相遇顺序 · "}共 ${quests.length} 位 NPC · 本周目已确认 ${quests.filter(({status}) => status).length} 位的状态`
+    ? `${quests[0].kaathe_order === undefined ? "" : "按推荐相遇顺序 · "}共 ${quests.length} 位 NPC · ${supportText(summaryLayout?.labels, "npcScope", "本周目已确认状态")} ${quests.filter(({status}) => status).length} 位`
     : "这份存档没有可读取的 NPC 支线进度。";
   $("npcQuestRetry").hidden = true;
   $("npcQuestGuide").hidden = !routes.length;
@@ -813,7 +818,9 @@ function renderNpcQuests(slot) {
   };
   const renderList = () => {
     const query = search.value.trim().toLowerCase();
-    const matches = entries.filter(({name}) => name.toLowerCase().includes(query));
+    const aliases = Object.entries(summaryRegionRoute?.npc_aliases || {});
+    const matches = entries.filter(({name}) => name.toLowerCase().includes(query) ||
+      aliases.some(([alias, canonical]) => canonical === name && alias.toLowerCase().includes(query)));
     empty.hidden = matches.length > 0;
     details.hidden = !matches.length;
     if (!matches.length) {
@@ -1062,6 +1069,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("bossProgressStatus").textContent = message;
   $("bossProgressRetry").hidden = !retry;
   $("bossProgressList").replaceChildren();
+  $("bossHistory").hidden = true;
   renderExploration(null, null);
   $("explorationStatus").textContent = message;
   $("explorationRetry").hidden = !retry;
@@ -1239,7 +1247,7 @@ function renderSaveSlot(slot) {
   const bosses = slot.boss_progress || [];
   const unlocked = bosses.filter((boss) => boss.unlocked).map((boss) => boss.display_name || boss.name);
   const locked = bosses.filter((boss) => !boss.unlocked).map((boss) => boss.display_name || boss.name);
-  renderBossProgress(bosses, unlocked.length);
+  renderBossProgress(bosses, unlocked.length, slot.boss_history);
   const sections = {
     goal: slot.facts ? "" : `<p class="save-summary-meta">${label("goal", "当前目标")}</p>
     <p class="save-summary-goal">${escapeHtml(slot.goal || "暂无目标记录")}</p>`,
