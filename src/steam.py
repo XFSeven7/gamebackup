@@ -137,6 +137,16 @@ def _save_folder(accounts: list[Path], app_id: str, install_path: Path) -> str:
                         candidates.add(directory)
             except OSError:
                 continue
+    if not candidates and app_id == "374320" and (roaming := os.environ.get("APPDATA")):
+        try:
+            base = (Path(roaming) / "DarkSoulsIII").resolve()
+            for file in base.glob("*/DS30000.sl2"):
+                if file.is_file():
+                    resolved = file.resolve()
+                    if resolved.parent.parent == base and resolved.parent == file.parent:
+                        candidates.add(resolved.parent)
+        except OSError:
+            return ""
     return str(candidates.pop()) if len(candidates) == 1 else ""
 
 

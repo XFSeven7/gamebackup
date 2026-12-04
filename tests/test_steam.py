@@ -131,6 +131,29 @@ class SteamScanTest(unittest.TestCase):
                 {"app_id": "200", "name": '测试 "游戏"', "path": second_path, "save_path": save_dirs[1]},
             ])
 
+    def test_finds_dark_souls_iii_local_save_without_steam_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Steam"
+            install_path = root / "steamapps" / "common" / "DARK SOULS III"
+            install_path.mkdir(parents=True)
+            (root / "steamapps" / "appmanifest_374320.acf").write_text(
+                vdf.dumps({"AppState": {"appid": "374320", "name": "DARK SOULS III",
+                                        "installdir": install_path.name}}), encoding="utf-8",
+            )
+            roaming = Path(tmp) / "Roaming"
+            first = roaming / "DarkSoulsIII" / "011000010000002a"
+            second = first.with_name("011000010000002b")
+            first.mkdir(parents=True)
+            second.mkdir()
+            (second / "DS30000.sl2.bak").write_bytes(b"backup")
+
+            with patch("steam._steam_root", return_value=root), patch.dict("os.environ", APPDATA=str(roaming)):
+                self.assertEqual(scan_installed_games()[0]["save_path"], "")
+                (first / "DS30000.sl2").write_bytes(b"progress")
+                self.assertEqual(scan_installed_games()[0]["save_path"], str(first.resolve()))
+                (second / "DS30000.sl2").write_bytes(b"other progress")
+                self.assertEqual(scan_installed_games()[0]["save_path"], "")
+
     def test_no_steam_installation_returns_empty_list(self):
         with patch("steam._steam_root", return_value=None):
             self.assertEqual(scan_installed_games(), [])
