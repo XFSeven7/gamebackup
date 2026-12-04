@@ -3,12 +3,9 @@ function revealRegionRouteSelection() {
   const node = scroll.querySelector('[aria-pressed="true"]');
   if (!node || !scroll.clientHeight) return;
   scroll.scrollLeft = node.offsetLeft - scroll.clientWidth / 2;
-  const summary = document.getElementById("saveSummary");
-  const tabsBottom = document.getElementById("saveSummaryTabs").getBoundingClientRect().bottom;
-  const bottom = summary.getBoundingClientRect().bottom;
-  const bounds = node.getBoundingClientRect();
-  if (bounds.top < tabsBottom) summary.scrollTop += bounds.top - tabsBottom - 12;
-  else if (bounds.bottom > bottom) summary.scrollTop += bounds.bottom - bottom + 12;
+  if (node.offsetTop < scroll.scrollTop) scroll.scrollTop = node.offsetTop - 12;
+  const end = node.offsetTop + node.offsetHeight;
+  if (end > scroll.scrollTop + scroll.clientHeight) scroll.scrollTop = end - scroll.clientHeight + 12;
 }
 
 function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有可读取的推图路线。") {
@@ -91,10 +88,7 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
         path.setAttribute("marker-end", "url(#regionRouteArrow)");
         svg.append(path);
       }
-      const button = makeButton(from.name, () => {
-        select(from, false);
-        if (getComputedStyle(detail).position === "static") detail.scrollIntoView({block: "start"});
-      });
+      const button = makeButton(from.name, () => select(from, false));
       button.className = from.optional ? "region-route-node optional" : "region-route-node";
       button.dataset.id = from.id;
       button.style.left = `${(from.column + 0.5) * 20}%`;
@@ -148,6 +142,7 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
       detail.append(heading, next);
     }
     detail.querySelector("h2").tabIndex = -1;
+    detail.scrollTop = 0;
     if (reveal) revealRegionRouteSelection();
   }
 
