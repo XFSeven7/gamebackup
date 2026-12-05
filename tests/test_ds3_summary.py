@@ -53,6 +53,12 @@ class DarkSouls3SummaryTest(unittest.TestCase):
         regional_npcs = {npc_id for node in region_route()["nodes"] for npc_id, _, _ in node["npc_locations"]}
         self.assertEqual(regional_npcs - portraits, set())
 
+    def test_ds3_npc_backgrounds_are_available_without_progress(self):
+        rows = npc_rows(lambda *_: None)
+        self.assertTrue(rows)
+        self.assertTrue(any(npc.get("guide_only") for npc in rows))
+        self.assertEqual([npc["name"] for npc in rows if not npc.get("description", "").strip()], [])
+
     def test_npc_dialogue_needs_direct_evidence_independent_of_rewards(self):
         rows = [("Andre", "铁匠安德烈", False, [(20, 1, "奖励")]), ("Other", "其他 NPC", False, [])]
         rules = {"Andre": {"lines": [[74000200, "传火祭祀场 · 初次交谈", "t400200/20000000"]]}}

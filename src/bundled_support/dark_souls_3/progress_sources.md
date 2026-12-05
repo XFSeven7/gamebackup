@@ -13,3 +13,5 @@
 上游的标记参考来源包括 [SoulSplitter](https://github.com/FrankvdStam/SoulSplitter)、[Dark Souls III Cheat Engine Table](https://github.com/The-Grand-Archives/Dark-Souls-III-CT-TGA) 和 [SoulsRandomizers](https://github.com/thefifthmatt/SoulsRandomizers)。物品显示名参考了 [DarkSouls3.TextViewer 的英简词条](https://github.com/mrexodia/DarkSouls3.TextViewer/tree/8e7112e01c9583c8cadfaf1d8574e8624bf2da0b)。保留标记值、名称和简短地标，原始游戏脚本、对话、资产及来源代码均未随数据表分发。
 
 `portraits.json` 记录 NPC 头像和台词的在线来源。主要来源是 LeMinerva 的[《黑暗之魂 3 对话》](https://leminerva.github.io/Dark-Souls-Documents/dialogue3.html)，其他头像和拉普的英语台词来自 [Dark Souls III Wikidot](https://darksouls3.wikidot.com/npcs)。隆道尔的白影、法兰老狼和费莲诺尔的头像来自 [Fextralife](https://darksouls3.wiki.fextralife.com/NPCs)。支持包只分发来源链接。
+
+`npc_profiles.json` 按角色整理背景简介，参考[游戏对话](https://leminerva.github.io/Dark-Souls-Documents/dialogue3.html)和 [Dark Souls III Wikidot 角色与装备页收录的游戏内描述](https://darksouls3.wikidot.com/npcs)。例如雷多的交游见[雷多大锤的说明](https://darksouls3.wikidot.com/equipmentgroup:ledo-s-great-hammer)，丹涅尔的经历见[咒术送别火与浮空混沌的说明](https://darksouls3.wikidot.com/npc:livid-pyromancer-dunnel#toc0)。简介为中文转述，剧情传闻与装备线索保留其不确定性。

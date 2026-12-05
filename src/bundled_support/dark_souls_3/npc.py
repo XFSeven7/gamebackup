@@ -26,6 +26,11 @@ def _npc_data():
 
 
 @cache
+def _profiles():
+    return json.loads(Path(__file__).with_name("npc_profiles.json").read_text(encoding="utf-8"))
+
+
+@cache
 def archive_types():
     _, portraits = _npc_data()
     return frozenset(kind for row in portraits.values() if (page := row.get("page", ""))
@@ -35,6 +40,7 @@ def archive_types():
 
 def npc_quests(reward_rows, flag_at, *, locations=None, guide_people=None):
     rules, portraits = _npc_data()
+    profiles = _profiles()
     quests = []
     seen = set()
     for npc_id, name, dlc, rewards in reward_rows:
@@ -52,6 +58,8 @@ def npc_quests(reward_rows, flag_at, *, locations=None, guide_people=None):
                   for npc_id, (name, dlc) in extra_people.items() if npc_id not in seen)
     for quest in quests:
         npc_id = quest["id"]
+        if description := profiles.get(npc_id):
+            quest["description"] = description
         if locations and npc_id in locations:
             quest["guide_locations"] = locations[npc_id]
         confirmed_heading = None
