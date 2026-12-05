@@ -712,7 +712,7 @@ function renderNpcQuests(slot) {
     ? `${quests[0].kaathe_order === undefined ? "" : "按推荐相遇顺序 · "}共 ${quests.length} 位 NPC · ${supportText(summaryLayout?.labels, "npcScope", "本周目已确认状态")} ${quests.filter(({status}) => status).length} 位${dialogueCount}`
     : "这份存档没有可读取的 NPC 支线进度。";
   $("npcQuestRetry").hidden = true;
-  $("npcQuestGuide").hidden = !routes.length;
+  $("npcQuestGuide").hidden = !routes.length || !quests?.length;
   $("npcQuestLayout").hidden = !quests?.length;
   if (!quests?.length) return;
 
@@ -724,17 +724,22 @@ function renderNpcQuests(slot) {
   search.setAttribute("aria-label", searchLabel);
   const empty = $("npcQuestSearchEmpty");
   const track = $("npcQuestTrack");
-  const tracksAvailable = routes.some((route) => route.track);
+  const tracks = new Set(routes.map(({track}) => track));
+  const options = [["sif", "优先希夫特殊开场"], ["kaathe", "优先卡斯与吸魂鬼誓约"]]
+    .filter(([value]) => tracks.has(value))
+    .map(([value, label]) => new Option(label, value));
+  track.replaceChildren(...options);
+  track.parentElement.hidden = options.length < 2;
+  const preferred = localStorage.getItem("gb-npc-track");
+  if (options.some(({value}) => value === preferred)) track.value = preferred;
   const routeGuide = supportText(summaryLayout?.labels, "npcGuide", "现在优先做");
   $("npcQuestPriorityHeading").textContent = routeGuide;
-  track.parentElement.hidden = !tracksAvailable;
   const key = "gb-npc-steps:" + JSON.stringify([
     ...JSON.parse(summaryKey || "[]").slice(0, 2), slot.index, slot.facts?.角色 || slot.name, slot.facts?.当前周目,
   ]);
   const checked = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
   const stepKey = (route, step) => route.id + "/" + step.id;
   const complete = (route, step) => step.done || checked.has(stepKey(route, step));
-  track.value = localStorage.getItem("gb-npc-track") === "kaathe" ? "kaathe" : "sif";
 
   const renderPriorities = () => {
     const next = routes.filter((route) => !route.blocked && (!route.track || route.track === track.value))
