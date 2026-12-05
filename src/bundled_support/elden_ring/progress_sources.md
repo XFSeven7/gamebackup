@@ -7,3 +7,7 @@
 `collections.json` 的成就编号和标题来自 Steam 游戏缓存，道具编号与简体名称对照[游戏文本提取记录](https://github.com/HigorFr/Elden-Ring-Unpacked-msg/tree/4c9b6171e1820af9d3a75a740fd8a9ebe1e806ff/Json_msg)。获取提示参考[传说收集清单](https://eldenring.redmaw.dev/sheets/achievements)和 [Eldenpedia 传说武器](https://eldenring.wiki.gg/wiki/Legendary_Armaments)。推图路线的黄金树幽影入场条件参考[万代南梦宫入场指引](https://en.bandainamcoent.eu/elden-ring/news/elden-ring-how-enter-the-realm-of-shadow)。地图按实际取得道具的区域收录，提示里会列出其他地图的前置步骤。
 
 传说道具持有状态来自角色背包和赐福木箱，Boss 状态来自所选存档的事件标记。Steam 成就单独读取属于存档账号的本地成就缓存。
+
+`npc_quests_base.json` 和 `npc_quests_dlc.json` 按区域编排 NPC 的位置、支线分岔和错过条件。「查看台词」打开 [BWIKI 法环 NPC 对话档案](https://wiki.biligame.com/eldenring/NPC对话文本)的对应人物页。简介和攻略为中文转述。DLC 入场先决条件见[万代南梦宫的说明](https://en.bandainamcoent.eu/elden-ring/news/elden-ring-how-enter-the-realm-of-shadow)。
+
+`npc_dialogue_evidence.json` 只记录能在原版 Talk ESD 中找到直接交谈写入路径的标记，对应游戏脚本来自 [ESDLang v0.5.1 的原版 ESD 转储](https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1)，存档块编号取自上文所列的 BST 表。怪物击败、NPC 迁移和道具持有情况都不能单独证明交谈发生过。部分标记会随游戏进度清除，无法确认时保留未知。支线攻略提供手动勾选。

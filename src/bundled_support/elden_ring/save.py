@@ -4,6 +4,7 @@ import hashlib
 import struct
 
 from .bosses import boss_facts, boss_progress
+from .npc import read_dialogues
 
 # Layout references:
 # https://github.com/ClayAmore/EldenRingSaveTemplate/blob/master/SL2.bt
@@ -135,13 +136,13 @@ def _world_offsets(block: memoryview, storage: int) -> tuple[int, int] | None:
 
 def _character_facts(
     block: memoryview, name: str, level: int,
-) -> tuple[dict, list[dict] | None, frozenset[tuple[int, int]] | None]:
+) -> tuple[dict, list[dict] | None, frozenset[tuple[int, int]] | None, dict]:
     if not _valid_block(block):
-        return {}, None, None
+        return {}, None, None, {}
     try:
         character, instances = _character_layout(block)
         if _name(block, character + 0x94) != name or _number(block, character + 0x60) != level:
-            return {}, None, None
+            return {}, None, None, {}
         facts = {}
         job = block[character + 0xB7]
         if job < len(_CLASSES):
@@ -150,12 +151,12 @@ def _character_facts(
         facts["持有卢恩"] = _number(block, character + 0x64)
         facts["累计获得卢恩"] = _number(block, character + 0x68)
     except (IndexError, struct.error, UnicodeError):
-        return {}, None, None
+        return {}, None, None, {}
     items = None
     try:
         offsets = _inventory_offsets(block, character)
         if offsets is None:
-            return facts, None, None
+            return facts, None, None, {}
         held, storage = offsets
         items = _owned_items(block, held, storage, instances)
         world = _world_offsets(block, storage)
@@ -165,15 +166,15 @@ def _character_facts(
             journey = f"第 {clear_count + 1} 周目"
             facts["当前周目"] = f"{journey}（NG+{clear_count}）" if clear_count else journey
             facts["死亡次数"] = _number(block, death)
-            flags_start = death + 26
-            bosses = boss_progress(block[flags_start:flags_start + _FLAGS_SIZE],
-                                   expansion=_number(block, 16) >= _DLC_FORMAT_VERSION)
+            flags = block[death + 26:death + 26 + _FLAGS_SIZE]
+            expansion = _number(block, 16) >= _DLC_FORMAT_VERSION
+            bosses = boss_progress(flags, expansion=expansion)
             facts.update(boss_facts(bosses, False))
             facts.update(boss_facts(bosses, True))
-            return facts, bosses, items
+            return facts, bosses, items, read_dialogues(flags, expansion=expansion)
     except (IndexError, struct.error, UnicodeError):
         pass
-    return facts, None, items
+    return facts, None, items, {}
 
 
 def save_account(data: bytes) -> int:
@@ -203,11 +204,11 @@ def read_save(data: bytes) -> list[dict]:
         hours, rest = divmod(seconds, 3600)
         minutes, remainder = divmod(rest, 60)
         start = _CHARACTER_START + index * _CHARACTER_SIZE
-        facts, progress, items = _character_facts(view[start:start + _CHARACTER_SIZE], name, level)
+        facts, progress, items, dialogues = _character_facts(view[start:start + _CHARACTER_SIZE], name, level)
         slots.append({
             "index": index, "label": f"槽 {index + 1} · {name}", "seconds": seconds,
             "play_time": f"{hours}:{minutes:02d}:{remainder:02d}", "facts": {"等级": level, **facts},
-            "boss_progress": progress, "owned_items": items,
+            "boss_progress": progress, "owned_items": items, "npc_dialogues": dialogues,
         })
     if not slots:
         raise ValueError("这份《艾尔登法环》备份没有可读取的角色。")

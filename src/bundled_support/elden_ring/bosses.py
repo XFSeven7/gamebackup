@@ -5,6 +5,8 @@ from collections import Counter
 from functools import cache
 from pathlib import Path
 
+from .events import read_flag
+
 
 @cache
 def _catalog():
@@ -17,12 +19,7 @@ def _catalog():
 def boss_progress(flags=None, *, expansion=False):
     progress = []
     for markers, name, location, area, group, dlc, repeated in _catalog():
-        states = []
-        if flags is not None and (not dlc or expansion):
-            for flag, block in markers:
-                byte, bit = divmod(flag % 1000, 8)
-                offset = block * 125 + byte if block is not None else len(flags)
-                states.append(bool(flags[offset] & (0x80 >> bit)) if offset < len(flags) else None)
+        states = [read_flag(flags, flag, block) for flag, block in markers] if not dlc or expansion else []
         unlocked = True if True in states else False if states and None not in states else None
         row = {"id": markers[0][0], "name": name, "location": location, "group": group, "route_area": area,
                "dlc": dlc, "unlocked": unlocked}

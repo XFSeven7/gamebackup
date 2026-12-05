@@ -13,11 +13,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bundled_support.elden_ring import annotate_nodes, load_index, read_save, save_index, scan_index, steam_achievements, summarize
 from bundled_support.elden_ring.bosses import boss_progress
 from bundled_support.elden_ring.collections import collection_progress
+from bundled_support.elden_ring.npc import read_dialogues
 from bundled_support.elden_ring.route import region_route
 from store import commit_manual, graph, init_repo
 
 
-def example_save(level=42, seconds=3723, body=False, clear_count=0, boss=False, *, format_version=252, items=False):
+def example_save(level=42, seconds=3723, body=False, clear_count=0, boss=False, *,
+                 format_version=252, items=False, dialogue=False):
     data = bytearray(0x19603B0)
     data[:4] = b"BND4"
     struct.pack_into("<I", data, 12, 12)
@@ -50,12 +52,29 @@ def example_save(level=42, seconds=3723, body=False, clear_count=0, boss=False, 
         struct.pack_into("<I", data, deaths, 7)
         if boss:
             data[deaths + 26 + 11067 * 125 + 800 // 8] = 0x80
+        if dialogue:
+            # Conversation with miniature Ranni, flag 1034509407 in block 3121.
+            data[deaths + 26 + 3121 * 125 + 407 // 8] |= 0x80 >> (407 % 8)
         save_body = memoryview(data)[slot + 16:slot + 0x280010]
         data[slot:slot + 16] = hashlib.md5(save_body, usedforsecurity=False).digest()
     return data
 
 
 class EldenRingSummaryTest(unittest.TestCase):
+    def test_npc_dialogue_requires_a_readable_and_enabled_interaction_flag(self):
+        evidence = {
+            "ranni": [{"flag": 7011, "block": 7, "text": "已确认的交谈"}],
+            "leda": [{"flag": 7012, "block": 7, "text": "DLC 交谈", "dlc": True}],
+            "unknown": [{"flag": 7013, "block": 900, "text": "超出可读范围"}],
+        }
+        flags = bytearray(900)
+        flags[7 * 125 + 1] = 0x08
+        with patch("bundled_support.elden_ring.npc._evidence", return_value=evidence):
+            self.assertEqual(read_dialogues(flags, expansion=False), {"ranni": ""})
+            self.assertEqual(read_dialogues(flags, expansion=True), {"ranni": "", "leda": "DLC 交谈"})
+            flags[7 * 125 + 1] |= 0x10
+            self.assertEqual(read_dialogues(flags, expansion=True)["ranni"], "已确认的交谈")
+
     def test_legendary_collections_read_equipment_upgrades_and_both_containers(self):
         route_areas = {node["id"] for node in region_route()["nodes"]}
         for version in (81, 252):
@@ -109,7 +128,7 @@ class EldenRingSummaryTest(unittest.TestCase):
             live = repo / "ER0000.sl2"
             live.write_bytes(example_save(body=True))
             commit_manual(repo, "before")
-            live.write_bytes(example_save(43, 3783, body=True, clear_count=7, boss=True))
+            live.write_bytes(example_save(43, 3783, body=True, clear_count=7, boss=True, dialogue=True))
             selected = commit_manual(repo, "after")
             live.write_bytes(b"uncommitted")
 
@@ -130,6 +149,11 @@ class EldenRingSummaryTest(unittest.TestCase):
             self.assertEqual(slot["region_route_progress"]["stormveil"], ["已击败接肢葛瑞克"])
             self.assertEqual(slot["region_route_next"], "liurnia")
             self.assertIn("liurnia", {node["id"] for node in result["region_route"]["nodes"]})
+            ranni = next(npc for npc in slot["npc_quests"] if npc["id"] == "ranni")
+            self.assertTrue(ranni["dialogue_reference"])
+            self.assertIn("娇小菈妮", ranni["dialogue"])
+            self.assertIn("moonlight", {row["area"] for row in ranni["guide_locations"]})
+            self.assertTrue(any(ranni["name"] in route["names"] for route in slot["npc_quest_routes"]))
             self.assertEqual(live.read_bytes(), b"uncommitted")
 
     def test_indexes_boss_defeat_between_commits_on_same_journey(self):

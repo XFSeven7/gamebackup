@@ -1,0 +1,1350 @@
+{
+  "npcs": [
+    {
+      "id": "ranni",
+      "name": "菈妮",
+      "description": "隐居三姊妹塔的魔女。她借蕾娜之名初次登场，后来招募褪色者，试图摆脱双指对自己命运的控制。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E5%A5%B3%E8%95%BE%E5%A8%9C%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "aliases": [
+        "魔女蕾娜"
+      ]
+    },
+    {
+      "id": "blaidd",
+      "name": "布莱泽",
+      "description": "效忠菈妮的半狼剑士。他的寻人委托在雾林展开，随后会和你一同追查永恒之城。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E5%8D%8A%E7%8B%BC%E2%80%9D%E5%B8%83%E8%8E%B1%E6%B3%BD%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "iji",
+      "name": "伊吉",
+      "description": "为卡利亚王室效力的山妖铁匠。路过城寨可以找他锻造，也能从他口中了解布莱泽的处境。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%93%81%E5%8C%A0%E4%BC%8A%E5%90%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "seluvis",
+      "name": "赛尔维斯",
+      "description": "侍奉菈妮的魔法教授，私下研究傀儡。他的药水涉及涅斐丽和食粪者的互斥选择。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E6%95%99%E6%8E%88%E8%B5%9B%E5%B0%94%E7%BB%B4%E6%96%AF%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "roderika",
+      "name": "罗德莉卡",
+      "description": "在风暴山丘与同伴失散的褪色者。她在修古的指导下学会调灵，为玩家强化骨灰。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E7%BD%97%E5%BE%B7%E8%8E%89%E5%8D%A1%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "millicent",
+      "name": "米莉森",
+      "description": "饱受猩红腐败折磨的剑士。她治病后北上寻找玛莲妮亚，也试图弄清自己与腐败的关系。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E7%B1%B3%E8%8E%89%E6%A3%AE%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "gowry",
+      "name": "格威",
+      "description": "住在魔法镇瑟利亚南边的贤者。他知道如何修复纯净金针，也是米莉森支线的委托人。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E8%B4%A4%E8%80%85%E6%A0%BC%E5%A8%81%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "nepheli",
+      "name": "涅斐丽·露",
+      "description": "受基甸收养的战士。她在白金村目睹屠杀后与义父决裂，之后可在宁姆格福找到自己的位置。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E6%88%98%E5%A3%AB%E6%B6%85%E6%96%90%E4%B8%BD%C2%B7%E9%9C%B2%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "aliases": [
+        "涅斐丽"
+      ]
+    },
+    {
+      "id": "kenneth",
+      "name": "肯尼斯·海德",
+      "description": "自称宁姆格福继任者的贵族。他希望收复海德要塞，后来转而寻找适合统治当地的人。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E8%82%AF%E5%B0%BC%E6%96%AF%C2%B7%E6%B5%B7%E5%BE%B7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "aliases": [
+        "肯尼斯"
+      ]
+    },
+    {
+      "id": "gostoc",
+      "name": "葛托克",
+      "description": "史东薇尔城的门卫，熟悉绕开正门守军的小径。他能在涅斐丽就任后成为王座厅的商人。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%97%A8%E5%8D%AB%E8%91%9B%E6%89%98%E5%85%8B%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "fia",
+      "name": "菲雅",
+      "description": "圆桌厅堂的死眠少女。她与死诞者有关，会在深根底层委托玩家寻找死亡的咒痕。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%AD%BB%E7%9C%A0%E5%B0%91%E5%A5%B3%E2%80%9D%E8%8F%B2%E9%9B%85%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "rogier",
+      "name": "罗杰尔",
+      "description": "在史东薇尔城调查地下遗骸的魔法师。他追查黑刀阴谋，可以引见菈妮，并留下通往 D 的弟弟的线索。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E5%B8%88%E7%BD%97%E6%9D%B0%E5%B0%94%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "d",
+      "name": "狩猎死亡 D",
+      "description": "猎杀死诞者的黄金律法信徒。他可以引荐古兰格，留下的孪生套装也能交给他的弟弟。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E7%8B%A9%E7%8C%8E%E6%AD%BB%E4%BA%A1%E2%80%9DD%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "aliases": [
+        "狩猎死亡"
+      ]
+    },
+    {
+      "id": "varre",
+      "name": "白面具梵雷",
+      "description": "在引导之始等候褪色者的白面具。他质疑双指的指引，并招揽玩家加入鲜血君王的王朝。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E7%99%BD%E9%9D%A2%E5%85%B7%E2%80%9D%E6%A2%B5%E9%9B%B7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "aliases": [
+        "梵雷"
+      ]
+    },
+    {
+      "id": "yura",
+      "name": "尤拉",
+      "description": "追猎血指的武士。他的旅程从蒙流延伸到学院和亚坛高原，最后遇上一直追踪的艾琉诺拉。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E8%A1%80%E6%8C%87%E7%8C%8E%E4%BA%BA%E2%80%9D%E5%B0%A4%E6%8B%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "alexander",
+      "name": "亚历山大",
+      "description": "四处寻找强敌的战士壶。他在碎星祭典和玩家并肩作战，最终希望与玩家决斗。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%88%98%E5%A3%AB%E5%A3%B6%E2%80%9D%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "sellen",
+      "name": "瑟濂",
+      "description": "被学院放逐的魔法师，追寻遭禁的起源魔法。她可教授辉石魔法，并委托玩家寻找两位大师。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E5%B8%88%E7%91%9F%E6%BF%82%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "jerren",
+      "name": "杰廉",
+      "description": "红狮子城的祭典主持人。送别拉塔恩后，他离开红狮子城，继续追捕瑟濂。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9F%8E%E4%B8%BB%E6%9D%B0%E5%BB%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "patches",
+      "name": "帕奇",
+      "description": "蒙流洞窟里的商人，常以情报、宝箱或地上的光石引人入局。留下他可继续官邸委托和后续的回访。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%B8%95%E5%A5%87%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "rya",
+      "name": "菈雅",
+      "description": "火山官邸的招募者，受塔妮丝照顾。她在官邸逐渐发现自己的出身，会请玩家替她保守秘密。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%8B%9B%E5%8B%9F%E8%80%85%E2%80%9D%E8%8F%88%E9%9B%85%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "aliases": [
+        "泽菈雅丝"
+      ]
+    },
+    {
+      "id": "tanith",
+      "name": "塔妮丝",
+      "description": "经营火山官邸的女主人。她以书信派发狩猎委托，并为完成委托的褪色者引见拉卡德。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E7%81%AB%E5%B1%B1%E5%AE%98%E9%82%B8%E4%B9%8B%E4%B8%BB%E2%80%9D%E5%A1%94%E5%A6%AE%E4%B8%9D%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "bernahl",
+      "name": "贝纳尔",
+      "description": "曾在习战者的破屋传授战技的骑士。加入火山官邸后，可以和他合作猎杀王城里的两名褪色者。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AA%91%E5%A3%AB%E8%B4%9D%E7%BA%B3%E5%B0%94%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "corhyn",
+      "name": "柯林",
+      "description": "在圆桌厅堂传授祷告的圣职人员。他离开圆桌后追随金面具先生，一同研究黄金律法。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9C%A3%E8%81%8C%E4%BA%BA%E5%91%98%E6%9F%AF%E6%9E%97%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "goldmask",
+      "name": "金面具先生",
+      "description": "极少开口的黄金律法研究者。他用手指动作推演律法，柯林则负责记录他的发现。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%87%91%E9%9D%A2%E5%85%B7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "aliases": [
+        "金面具"
+      ]
+    },
+    {
+      "id": "hyetta",
+      "name": "海妲",
+      "description": "循着灯火旅行的盲眼少女。她以葡萄指引旅途，会在王城地下解释三指与癫火的主张。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%8E%A2%E5%AF%BB%E7%81%AF%E7%81%AB%E2%80%9D%E6%B5%B7%E5%A6%B2%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "dung_eater",
+      "name": "食粪者",
+      "description": "以红色身影出现在圆桌厅堂的人物，肉身被关在王城地下。他收集温床的诅咒，为绝望诅咒时代结局留下修复卢恩。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%A3%9F%E7%B2%AA%E8%80%85%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "irina",
+      "name": "伊蕾娜",
+      "description": "逃出摩恩城的少女。她留在献祭大桥南侧，请玩家把信交给仍在城中坚守的父亲。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E6%91%A9%E6%81%A9%E7%9A%84%E4%BC%8A%E8%95%BE%E5%A8%9C%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "edgar",
+      "name": "艾德格",
+      "description": "守卫摩恩城的城主，也是伊蕾娜的父亲。获知女儿遇害后，他离开啜泣半岛并踏上复仇之路。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9F%8E%E4%B8%BB%E8%89%BE%E5%BE%B7%E6%A0%BC%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    },
+    {
+      "id": "boggart",
+      "name": "流氓",
+      "description": "在煮虾子的破屋做生意的褪色者。处理菈雅的项链后可向他购买食物，他后来也会遇到食粪者。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E6%B5%81%E6%B0%93%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+    }
+  ],
+  "routes": [
+    {
+      "id": "ranni",
+      "npc_ids": [
+        "ranni",
+        "blaidd",
+        "iji",
+        "seluvis"
+      ],
+      "goal": "取得暗月大剑，解锁「群星时代」。",
+      "note": "艾雷教堂初见和希芙拉河调查可以跳过。若想兼顾罗杰尔和赛尔维斯，先做完罗杰尔的调查再应允菈妮，并在交猎杀指头刀前拿到魔力对蝎。",
+      "steps": [
+        {
+          "id": "ranni_elleh",
+          "area": "limgrave",
+          "where": "艾雷教堂",
+          "text": "获得托雷特后，夜间回到教堂。若自称蕾娜的魔女现身，告诉她你能召唤灵马，可得到召魂铃和离群野狼的骨灰。错过会面后，可向圆桌厅堂的孪生老妪购买。",
+          "npc_ids": [
+            "ranni"
+          ]
+        },
+        {
+          "id": "ranni_service",
+          "area": "caria",
+          "where": "菈妮的魔法师塔",
+          "text": "击败卡利亚城寨的禁卫骑士罗蕾塔后去三姊妹塔，登塔应允菈妮。下楼与在场的布莱泽、伊吉、赛尔维斯幻影谈过，再回顶层复命。若拉塔恩祭典已开启、塔内见不到她，先完成祭典。",
+          "risk": "罗杰尔的黑刀调查应在应允菈妮前推进至引见环节。"
+        },
+        {
+          "id": "ranni_siofra",
+          "area": "nokron",
+          "where": "希芙拉河岸悬崖",
+          "text": "从雾林的希芙拉河入口井下去，在河岸东侧悬崖边见布莱泽。找赛尔维斯索取引荐信，再交给驿站街遗迹的瑟濂，得知拉塔恩封住了星星的运行。返回转告布莱泽。若已开启祭典，可直接去红狮子城。",
+          "risk": "击败拉塔恩后会跳过这段希芙拉河调查。",
+          "deadline": 1252380800,
+          "npc_ids": [
+            "blaidd",
+            "seluvis"
+          ]
+        },
+        {
+          "id": "ranni_radahn",
+          "area": "radahn",
+          "where": "红狮子城广场与恸哭沙丘",
+          "text": "开启祭典后，到广场听杰廉宣告，从城后的传送门前往沙丘。击败碎星拉塔恩，海德要塞西北方会出现通往诺克隆恩的陨石坑。战后可在赐福附近和布莱泽谈话。",
+          "npc_ids": [
+            "blaidd",
+            "ranni"
+          ]
+        },
+        {
+          "id": "ranni_blade",
+          "area": "nokron",
+          "where": "黑夜神域",
+          "text": "由陨石坑下到诺克隆恩，打倒仿身泪滴，过长桥后从祖灵森林沿屋顶向下，在黑夜神域最深处的宝箱拿猎杀指头刀。宝箱需要先向菈妮效忠。",
+          "npc_ids": [
+            "ranni"
+          ]
+        },
+        {
+          "id": "ranni_statue",
+          "area": "caria",
+          "where": "菈妮的魔法师塔与蕾娜的魔法师塔",
+          "text": "把猎杀指头刀交给菈妮，得到卡利亚颠倒像。可用它翻转卡利亚书斋并到神授塔取死亡的咒痕，供菲雅支线使用。蕾娜的魔法师塔此后开放，塔顶传送门通往安瑟尔河主流。",
+          "risk": "交刀会终止赛尔维斯生前的傀儡委托，先领魔力对蝎。",
+          "npc_ids": [
+            "ranni",
+            "seluvis"
+          ]
+        },
+        {
+          "id": "ranni_miniature",
+          "area": "ainsel",
+          "where": "安瑟尔河主流与诺克史黛拉水潭",
+          "text": "在传送落点附近捡娇小菈妮，坐赐福反复选择与她交谈，直到她回应。经过诺克史黛拉，到水潭下游对付灾厄影子，战后获得被丢弃的王室钥匙。",
+          "npc_ids": [
+            "ranni"
+          ]
+        },
+        {
+          "id": "ranni_ring",
+          "area": "academy",
+          "where": "雷亚卢卡利亚大书库",
+          "text": "击败满月女王蕾娜菈后，用王室钥匙打开她身旁的上锁宝箱，拿暗月戒指。",
+          "npc_ids": [
+            "ranni"
+          ]
+        },
+        {
+          "id": "ranni_astel",
+          "area": "ainsel",
+          "where": "腐败湖、大回廊与艾丝缇的场地",
+          "text": "穿过腐败湖，到大回廊底部乘石棺挑战黑暗弃子艾丝缇。持暗月戒指穿过 Boss 场地后方的封印，乘升降梯上月光祭坛。",
+          "npc_ids": [
+            "ranni"
+          ]
+        },
+        {
+          "id": "ranni_moonlight",
+          "area": "moonlight",
+          "where": "玛努斯·瑟利斯大教堂",
+          "text": "从教堂内的洞口沿岩石落到底部，给菈妮戴上暗月戒指。结束对话后拾取暗月大剑。",
+          "npc_ids": [
+            "ranni"
+          ]
+        },
+        {
+          "id": "ranni_ending",
+          "area": "ending",
+          "where": "击败艾尔登之兽后的场地",
+          "text": "要看群星时代，触碰玛莉卡附近菈妮的蓝色召唤记号。可先离开场地处理其他支线。",
+          "risk": "继承且尚未清除癫火时，其他结局会被锁定。",
+          "npc_ids": [
+            "ranni"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blaidd_iji",
+      "npc_ids": [
+        "blaidd",
+        "iji"
+      ],
+      "goal": "完成布莱泽与伊吉的支线，取得王室巨剑及伊吉的装备。",
+      "note": "雾林引荐能提前开放伊吉的卡利亚徽章。错过雾林仍可沿菈妮支线抵达后续。",
+      "steps": [
+        {
+          "id": "blaidd_mistwood",
+          "area": "limgrave",
+          "where": "雾林废墟与艾雷教堂",
+          "text": "听到废墟的狼嚎后回艾雷教堂向咖列问起狼嚎，学会弹指。回废墟高塔下做动作，和落地的布莱泽交谈。",
+          "npc_ids": [
+            "blaidd"
+          ]
+        },
+        {
+          "id": "blaidd_darriwil",
+          "area": "limgrave",
+          "where": "无主猎犬的封印监牢",
+          "text": "进入监牢击败猎犬骑士达瑞威尔，战中可用金色记号召唤布莱泽。出监牢后找他领失色锻造石，并记下他对伊吉的引荐。",
+          "npc_ids": [
+            "blaidd"
+          ]
+        },
+        {
+          "id": "iji_road",
+          "area": "caria",
+          "where": "通往城寨的道路赐福",
+          "text": "在王室领地废墟以北找伊吉。提到布莱泽的引荐，或在菈妮塔加入她的麾下，可开放卡利亚徽章的购买。",
+          "npc_ids": [
+            "iji"
+          ]
+        },
+        {
+          "id": "blaidd_evergaol",
+          "area": "limgrave",
+          "where": "无主猎犬的封印监牢",
+          "text": "打败拉塔恩后回监牢，调查封印听见被关在里面的布莱泽。可自行决定是否放他出来，也可回城寨道路问伊吉关押缘由。"
+        },
+        {
+          "id": "blaidd_finale",
+          "area": "caria",
+          "where": "菈妮的魔法师塔入口",
+          "text": "推进菈妮支线至取得暗月戒指并击败艾丝缇后，回来迎战已变敌对的布莱泽。胜后可拾取王室巨剑和他的防具。黑狼面具在赛尔维斯塔旁的残墙上另行拾取。",
+          "npc_ids": [
+            "blaidd"
+          ]
+        },
+        {
+          "id": "iji_finale",
+          "area": "caria",
+          "where": "通往城寨的道路赐福",
+          "text": "把布莱泽的死讯告诉伊吉。重新加载区域，回铁砧处拾取伊吉的铃珠与镜面盔。",
+          "npc_ids": [
+            "iji"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seluvis",
+      "npc_ids": [
+        "seluvis",
+        "nepheli",
+        "dung_eater",
+        "ranni"
+      ],
+      "goal": "完成傀儡交易并取得魔力对蝎。",
+      "note": "先选定药水去向。交给基甸可保留两条 NPC 任务。想换食粪者傀儡时，先把食粪者推到外城壕沟决斗后的监牢阶段。",
+      "steps": [
+        {
+          "id": "seluvis_potion",
+          "area": "caria",
+          "where": "赛尔维斯的魔法师塔",
+          "text": "向菈妮效忠并与塔里的幻影交谈之后，去东南方的赛尔维斯的魔法师塔，接下赛尔维斯的药水。",
+          "npc_ids": [
+            "seluvis"
+          ]
+        },
+        {
+          "id": "seluvis_choice",
+          "area": "roundtable",
+          "where": "圆桌厅堂书房与地下楼梯",
+          "text": "想保留涅斐丽与食粪者支线，把药水交给基甸处理，再回报赛尔维斯。也可交给被基甸抛弃的涅斐丽，或给外城壕沟决斗后回到监牢的食粪者，以解锁对应的傀儡。",
+          "risk": "给涅斐丽会关闭她的王座厅支线，给食粪者会关闭其修复卢恩路线。",
+          "npc_ids": [
+            "seluvis",
+            "nepheli",
+            "dung_eater"
+          ]
+        },
+        {
+          "id": "seluvis_cellar",
+          "area": "caria",
+          "where": "菈妮塔与蕾娜塔之间的废墟",
+          "text": "攻击废墟地上的幻影地板进入傀儡密室，阅读密室内留言。回塔询问傀儡并领取一个，再备好星光碎片购买更多傀儡，推进到他的私下计划。",
+          "npc_ids": [
+            "seluvis"
+          ]
+        },
+        {
+          "id": "seluvis_scorpion",
+          "area": "altus",
+          "where": "亚坛大道的三叉口东北方",
+          "text": "从赐福沿小径进入狭谷，在米凯拉与玛莲妮亚的雕像前拾取琥珀星光，交给赛尔维斯领取魔力对蝎。再推进可得到他想交给菈妮的琥珀色药水。",
+          "risk": "应在把猎杀指头刀交给菈妮前领取魔力对蝎。给菈妮尝试喂药会让她拒绝继续委托，需到结缘教堂赎罪才能修复关系。",
+          "npc_ids": [
+            "seluvis",
+            "ranni"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roderika",
+      "npc_ids": [
+        "roderika"
+      ],
+      "goal": "解锁调灵与骨灰强化。",
+      "note": "若罗德莉卡已离开风暴山丘，可继续圆桌厅堂的对话。",
+      "steps": [
+        {
+          "id": "roderika_shack",
+          "area": "limgrave",
+          "where": "风暴山丘的破屋",
+          "text": "与罗德莉卡交谈到重复，取得灵魂水母的骨灰。她提到与自己同行的人去了史东薇尔城。"
+        },
+        {
+          "id": "roderika_memento",
+          "area": "stormveil",
+          "where": "接肢贵族后裔大厅旁的尸堆",
+          "text": "可从史东薇尔城接肢贵族后裔大厅边的门进入有恶犬的侧院，从尸堆拾取蛹群的遗物。若罗德莉卡仍在破屋，把遗物交给她，再到圆桌厅堂找她。",
+          "risk": "推进到利耶尼亚会使她提前移居，破屋的交还对话可能会跳过。"
+        },
+        {
+          "id": "roderika_tuning",
+          "area": "roundtable",
+          "where": "壁炉与铁匠修古的铁砧",
+          "text": "先与壁炉旁的罗德莉卡交谈；问修古她的来历，返回转告罗德莉卡，再回修古处请他指导她。坐赐福或重载后，她会在修古对面开设调灵服务。初见若错过骨灰，可继续向她询问。"
+        },
+        {
+          "id": "roderika_hood",
+          "area": "stormveil",
+          "where": "拾取蛹群的遗物的尸堆",
+          "text": "解锁调灵后，可重访侧院原来拾遗物的尸堆，得到深红风帽。"
+        }
+      ]
+    },
+    {
+      "id": "millicent",
+      "npc_ids": [
+        "millicent",
+        "gowry"
+      ],
+      "goal": "在两种米莉森结局中取舍，协助路线还可换取解除癫火的米凯拉的针。",
+      "note": "排水通道旁有金色和红色两个记号。协助米莉森可得腐败翼剑徽章和纯净金针，挑战她可得米莉森的义手。",
+      "steps": [
+        {
+          "id": "millicent_gowry",
+          "area": "caelid",
+          "where": "格威的破屋与艾奥尼亚沼泽",
+          "text": "在瑟利亚南边破屋听格威的委托，去沼泽击败老将欧尼尔取纯净金针。把针交给格威，重载区域后再领修复过的针。",
+          "npc_ids": [
+            "gowry"
+          ]
+        },
+        {
+          "id": "millicent_church",
+          "area": "caelid",
+          "where": "腐败病教堂与格威的破屋",
+          "text": "将针交给病倒的米莉森，休息后再与她谈话可得义手剑士的传说。重访格威的破屋，在格威不在时与来访的米莉森谈话，此后再到亚坛高原。"
+        },
+        {
+          "id": "millicent_prosthesis",
+          "area": "altus",
+          "where": "近黄金树的山丘与日荫城",
+          "text": "在近黄金树的山丘赐福北面与米莉森说话。去日荫城，从内城西北方、尊腐骑士把守的房间宝箱取女武神的义手，带回交给她。",
+          "npc_ids": [
+            "millicent"
+          ]
+        },
+        {
+          "id": "millicent_windmill",
+          "area": "altus",
+          "where": "风车村高台",
+          "text": "击败风车村高台的神皮使徒，休息后在高台赐福旁与米莉森交谈到重复。",
+          "npc_ids": [
+            "millicent"
+          ]
+        },
+        {
+          "id": "millicent_snow",
+          "area": "mountaintops",
+          "where": "古遗迹降雪谷赐福",
+          "text": "到古遗迹降雪谷赐福附近和米莉森交谈。随后经化圣雪原、圣树前往艾布雷菲尔。",
+          "npc_ids": [
+            "millicent"
+          ]
+        },
+        {
+          "id": "millicent_signs",
+          "area": "haligtree",
+          "where": "祈祷室与排水通道腐败池",
+          "text": "先在祈祷室见米莉森。击败排水通道附近腐败池里的腐烂树灵，重载后到池边查看两枚记号。选择金色记号可协助她击退四姐妹，胜后获得腐败翼剑徽章。红色记号会让你与她交战，胜后获得米莉森的义手。",
+          "risk": "两枚记号的奖励互斥。想换取米凯拉的针，应选择金色记号。",
+          "npc_ids": [
+            "millicent"
+          ]
+        },
+        {
+          "id": "millicent_needle",
+          "area": "haligtree",
+          "where": "腐败池边与玛莲妮亚战后的花",
+          "text": "协助战胜四姐妹后，在池边和米莉森交谈。重载后取回纯净金针。打倒玛莲妮亚后，用针调查 Boss 场地内留下的大花，换取米凯拉的针和古龙岩失色锻造石。",
+          "npc_ids": [
+            "millicent"
+          ]
+        },
+        {
+          "id": "millicent_gowry_end",
+          "area": "caelid",
+          "where": "格威的破屋",
+          "text": "完成米莉森的结局后回访格威，听他对最终选择的反应。此时若击杀仍活着的格威，可取得群聚信徒的立誓布和格威的铃珠。",
+          "npc_ids": [
+            "gowry",
+            "millicent"
+          ]
+        },
+        {
+          "id": "millicent_cure",
+          "area": "farum",
+          "where": "龙王普拉顿桑克斯的场地",
+          "text": "已经继承癫火时，可在龙王场地从道具栏使用米凯拉的针。可在龙王存活或击败后使用。",
+          "risk": "使用后本周目解除癫火结局锁定，之前因继承癫火触发的剧情仍已发生。"
+        }
+      ]
+    },
+    {
+      "id": "nepheli",
+      "npc_ids": [
+        "nepheli",
+        "kenneth",
+        "gostoc"
+      ],
+      "goal": "让涅斐丽在王座厅就任，可取得两块古龙岩锻造石。",
+      "note": "留葛托克可解锁他在王座厅出售的那一块。涅斐丽自己的奖励来自她的支线。",
+      "steps": [
+        {
+          "id": "kenneth_fort",
+          "area": "limgrave",
+          "where": "雾林北侧断墙与海德要塞",
+          "text": "在断墙顶接肯尼斯委托，清除海德要塞顶上的葛瑞克骑士。回断墙处报告并接受邀请，再到要塞顶找他，听他打算为宁姆格福寻找合格的领主。",
+          "npc_ids": [
+            "kenneth"
+          ]
+        },
+        {
+          "id": "gostoc_gate",
+          "area": "stormveil",
+          "where": "史东薇尔城正门",
+          "text": "与门卫葛托克交谈，可选让他打开正门，或沿城墙侧路绕入。击败葛瑞克后可在他的赐福旁再次遇见葛托克。",
+          "risk": "留葛托克活着可在王座厅额外购买一块古龙岩锻造石。",
+          "npc_ids": [
+            "gostoc"
+          ]
+        },
+        {
+          "id": "nepheli_stormveil",
+          "area": "stormveil",
+          "where": "葛瑞克雾门前、黄金种子树旁的侧房",
+          "text": "在打葛瑞克前和涅斐丽交谈，可在雾门外召唤她。战后回圆桌厅堂她会送出众武护符。",
+          "risk": "击败葛瑞克后会跳过城里的初见和该场 Boss 的协助。",
+          "deadline": 10000800,
+          "npc_ids": [
+            "nepheli"
+          ]
+        },
+        {
+          "id": "nepheli_village",
+          "area": "liurnia",
+          "where": "白金村入口桥下",
+          "text": "和桥下的涅斐丽交谈，击败村内的恶兆猎人。回圆桌厅堂的铁匠旁楼梯底部找她，向基甸询问她被抛弃的原因，再和她交谈。",
+          "npc_ids": [
+            "nepheli"
+          ]
+        },
+        {
+          "id": "nepheli_hawk",
+          "area": "liurnia",
+          "where": "四钟楼的候王礼拜堂传送门",
+          "text": "在四钟楼用魔石剑钥匙开启带有候王礼拜堂提示的传送门。返回开局区域，经过接肢贵族后裔的场地和吊桥，走礼拜堂侧面的门和楼梯取得风暴鹰古王，交给圆桌厅堂楼下的涅斐丽。",
+          "risk": "请勿把赛尔维斯的药水交给想继续支线的涅斐丽。",
+          "npc_ids": [
+            "nepheli"
+          ]
+        },
+        {
+          "id": "nepheli_throne",
+          "area": "stormveil",
+          "where": "葛瑞克赐福后方的王座厅",
+          "text": "击败蒙葛特后，回葛瑞克战场和相邻的「深处小房间」休息或往返刷新，再往战场北侧进王座厅。找涅斐丽领一块古龙岩锻造石；若葛托克在场，可另花 20000 卢恩买一块。"
+        }
+      ]
+    },
+    {
+      "id": "rogier",
+      "npc_ids": [
+        "rogier",
+        "fia",
+        "ranni",
+        "d"
+      ],
+      "goal": "跟随罗杰尔调查黑刀阴谋，再进入菈妮支线。",
+      "note": "按他的委托推进到菈妮答应招募后，回圆桌厅堂告知罗杰尔，可以看到完整的引见对话。",
+      "steps": [
+        {
+          "id": "rogier_chapel",
+          "area": "stormveil",
+          "where": "城内教堂与地下巨脸",
+          "text": "在城墙塔附近的教堂见罗杰尔。再从升降机旁房间一带下到城堡底层，经过腐烂树灵后调查巨脸前的血迹，观看罗杰尔接触遗骸的经过。"
+        },
+        {
+          "id": "rogier_hold",
+          "area": "roundtable",
+          "where": "圆桌厅堂大阳台与菲雅房间",
+          "text": "葛瑞克战后见坐在阳台的罗杰尔，可获罗杰尔的刺剑＋8。问起巨脸，再让菲雅拥抱并密谈以取得黑刀烙印线索。",
+          "npc_ids": [
+            "rogier",
+            "fia"
+          ]
+        },
+        {
+          "id": "rogier_knifeprint",
+          "area": "liurnia",
+          "where": "黑刀地下墓地",
+          "text": "利用落下又升起的巨刀登上高处通道，打破通道尽头的幻影墙，击败隐藏房间里的黑刀刺客拿黑刀烙印。回圆桌厅堂交给罗杰尔，重载后再听调查结果。",
+          "risk": "应在加入菈妮麾下或让菲雅离开圆桌厅堂前办完调查。",
+          "npc_ids": [
+            "rogier",
+            "fia"
+          ]
+        },
+        {
+          "id": "rogier_ranni",
+          "area": "caria",
+          "where": "菈妮的魔法师塔与圆桌厅堂",
+          "text": "向菈妮询问死亡的咒痕。她拒绝后回报罗杰尔，按他的建议再次上塔应允效忠，再回圆桌向罗杰尔报告。",
+          "risk": "提前向菈妮效忠会使罗杰尔后续的调查对话跳过。",
+          "npc_ids": [
+            "rogier",
+            "ranni"
+          ]
+        },
+        {
+          "id": "rogier_letter",
+          "area": "roundtable",
+          "where": "大阳台罗杰尔的座位",
+          "text": "推进后可见罗杰尔沉睡。再次重载、继续推进剧情后，回他的座位拾取他的铃珠和魔法剑士套装。若留下信件，可读到关于 D 的弟弟的线索。",
+          "npc_ids": [
+            "rogier",
+            "d"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fia",
+      "npc_ids": [
+        "fia",
+        "d",
+        "ranni"
+      ],
+      "goal": "击败死龙弗尔桑克斯，取得死王子的修复卢恩。",
+      "note": "在深根底层需要死亡的咒痕。它来自菈妮交付的卡利亚颠倒像，以及翻转书斋后抵达的利耶尼亚神授塔。",
+      "steps": [
+        {
+          "id": "d_deathroot",
+          "area": "limgrave",
+          "where": "水唤村与圆桌厅堂",
+          "text": "可在水唤村西边见 D。击败村中的提比亚的唤声船拿到死根，再找 D 打听野兽祭司，由第三玛莉卡教堂北侧的传送门前往野兽神殿。",
+          "npc_ids": [
+            "d"
+          ]
+        },
+        {
+          "id": "fia_dagger",
+          "area": "roundtable",
+          "where": "菲雅的房间与铁匠旁的内室",
+          "text": "到亚坛高原并点过赐福后，回去接受菲雅的拥抱，私下交谈取得侵蚀短剑，把短剑交给 D。重载后去修古旁新打开的房间，和菲雅说话，取走 D 的孪生套装。",
+          "risk": "想看罗杰尔与菲雅的黑刀调查对话，先办完调查再交短剑。"
+        },
+        {
+          "id": "fia_cursemark",
+          "area": "liurnia",
+          "where": "卡利亚书斋与利耶尼亚神授塔",
+          "text": "把猎杀指头刀交给菈妮领卡利亚颠倒像。在卡利亚书斋入口使用它，走翻转后的通道，过神授塔桥，登上高塔取死亡的咒痕。",
+          "npc_ids": [
+            "fia",
+            "ranni"
+          ]
+        },
+        {
+          "id": "fia_brother",
+          "area": "nokron",
+          "where": "希芙拉导水桥的石像鬼雾门外",
+          "text": "可把孪生套装交给坐在雾门外、抱着头的 D 的弟弟。接着可打败英雄石像鬼，乘瀑布旁石棺去深根底层。",
+          "risk": "想看 D 的弟弟在菲雅身旁的收尾，交出套装并先完成菲雅的梦境战。"
+        },
+        {
+          "id": "fia_champions",
+          "area": "deeproot",
+          "where": "树根彼端、死王子宝座",
+          "text": "进入树根彼端后的广场击败菲雅的英雄。与菲雅交谈时愿意让她抱拥，交给她死亡的咒痕，再交谈并重载至她沉睡。",
+          "npc_ids": [
+            "fia"
+          ]
+        },
+        {
+          "id": "fia_dream",
+          "area": "deeproot",
+          "where": "死王子宝座",
+          "text": "调查沉睡的菲雅，进入死眠梦境击败死龙弗尔桑克斯。回场地取死王子的修复卢恩。若把孪生套装交给 D 的弟弟，可刷新查看他在菲雅身旁的收尾，再重载取回套装并拾取分岔大剑。",
+          "npc_ids": [
+            "fia",
+            "d"
+          ]
+        },
+        {
+          "id": "fia_ending",
+          "area": "ending",
+          "where": "击败艾尔登之兽后的场地",
+          "text": "与玛莉卡互动并选择使用死王子的修复卢恩，可看潜藏者结局。若继承了癫火，须先以米凯拉的针解除锁定。",
+          "npc_ids": [
+            "fia"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varre",
+      "npc_ids": [
+        "varre"
+      ],
+      "goal": "取得纯血骑士勋章，提前前往蒙格温王朝。",
+      "note": "联机只要求完成入侵次数，单机可挑战蠕血废墟的入侵目标。",
+      "steps": [
+        {
+          "id": "varre_first",
+          "area": "limgrave",
+          "where": "引导之始赐福旁",
+          "text": "初到宁姆格福可向白面具梵雷了解赐福的指引。获得大卢恩并到圆桌厅堂面见双指后，去利耶尼亚找他。"
+        },
+        {
+          "id": "varre_rose",
+          "area": "liurnia",
+          "where": "蔷薇教堂",
+          "text": "与梵雷交谈时表示双指给人的感觉不对，取得溃烂血指。进行三次在线入侵即可，无需获胜；离线玩家可到亚坛高原的蠕血废墟，通过红记号打败兽爪马格纳斯。"
+        },
+        {
+          "id": "varre_favor",
+          "area": "liurnia",
+          "where": "蔷薇教堂与镇静教堂",
+          "text": "返回向梵雷宣誓，拿到鲜血君王的立誓布。去镇静教堂，用死去的指头女巫的血浸染布；也可从四钟楼回候王礼拜堂使用那里的尸体。交回后继续交谈，领取血指和纯血骑士勋章。"
+        },
+        {
+          "id": "varre_mausoleum",
+          "area": "mohgwyn",
+          "where": "王朝灵庙（中段）附近",
+          "text": "使用勋章前往王朝灵庙。沿墓道找到梵雷的红色入侵记号，击败他再找他交谈，得到梵雷的花束。",
+          "risk": "想收外科医生套装时，要在击败鲜血君王蒙格前完成血池里的无名白面具入侵。"
+        }
+      ]
+    },
+    {
+      "id": "yura",
+      "npc_ids": [
+        "yura"
+      ],
+      "goal": "完成血指猎人的追踪，取得长牙与净血结晶露滴。",
+      "note": "在进入巨人山顶前依次处理蒙流、学院与玛莉卡第二教堂，可保留途中对话。",
+      "steps": [
+        {
+          "id": "yura_nerijus",
+          "area": "limgrave",
+          "where": "傍海古遗迹北面与蒙流洞窟外",
+          "text": "可先去亚基尔湖南方的大石拱下找尤拉。前往蒙流洞窟，让血指涅利乌斯入侵，拖到尤拉来援并取胜；事后往溪流北走，在石拱旁与尤拉说话。"
+        },
+        {
+          "id": "yura_academy",
+          "area": "academy",
+          "where": "学院正门赐福往北的断桥",
+          "text": "从学院正门往东北侧封印后的断桥步行，不要用封印传送。触碰桥上的红记号进入尤拉的世界，一起对付血指乌鸦山的杀手。回到桥上再与尤拉交谈，可得失色锻造石。"
+        },
+        {
+          "id": "yura_eleonora",
+          "area": "altus",
+          "where": "玛莉卡第二教堂",
+          "text": "与倒地的尤拉交谈并拾取长牙。击退入侵的纯紫血指艾琉诺拉，领取艾琉诺拉的双头刀与净血结晶露滴。该露滴可在灵药中装备，用来减轻鲜血君王蒙格的仪式伤害。",
+          "risk": "进巨人山顶后，尤拉的亲身对话可能被后续剧情替代。"
+        },
+        {
+          "id": "yura_shabriri",
+          "area": "mountaintops",
+          "where": "萨米尔废墟赐福",
+          "text": "来到雪区可听到占用尤拉身体的夏玻利利谈及癫火。要看尤拉自己的结局，先办完玛莉卡第二教堂的事件。"
+        }
+      ]
+    },
+    {
+      "id": "alexander",
+      "npc_ids": [
+        "alexander"
+      ],
+      "goal": "完成战士壶的约战，取得亚历山大的碎片。",
+      "note": "最初的救援可以错过。祭典结束后在战场和他对话，再找熔岩池里的他，可以接上法姆·亚兹拉的约战。",
+      "steps": [
+        {
+          "id": "alexander_stuck",
+          "area": "limgrave",
+          "where": "圣人桥西侧山坡",
+          "text": "靠近山坡时循求救声找到卡在地里的壶。从背后打几下把亚历山大敲出来，交谈领取姿势与奖励。也可在他前往祭典时于盖尔坑道后门听到对话。"
+        },
+        {
+          "id": "alexander_radahn",
+          "area": "radahn",
+          "where": "红狮子城广场与恸哭沙丘",
+          "text": "祭典开始后在红狮子城广场交谈，战中可召唤他。碎星拉塔恩战后，在战场赐福旁找到亚历山大并谈完对话。"
+        },
+        {
+          "id": "alexander_jarburg",
+          "area": "liurnia",
+          "where": "画家的破屋南方、壶村上方的崖边",
+          "text": "若看到他再次陷在洞里，先投油壶润滑，再从背后敲出。这个插曲可跳过。"
+        },
+        {
+          "id": "alexander_magma",
+          "area": "gelmir",
+          "where": "莱多要塞西边的熔岩湖",
+          "text": "从沸滚河绕过莱多要塞，在熔岩湖岩石附近与亚历山大交谈。他会送壶头罩；继续交谈有助于推进他在法姆·亚兹拉的会面。"
+        },
+        {
+          "id": "alexander_duel",
+          "area": "farum",
+          "where": "龙教堂（升降机）外的高台",
+          "text": "从龙教堂后方途经雾门，花石剑钥匙开启升降机，从赐福沿斜坡和倒塌建筑去高台。接受亚历山大的约战并战胜他，获得亚历山大的碎片和亚历山大的内容物。",
+          "risk": "提前击杀亚历山大只能拿到战士壶碎片，无法完成约战。"
+        }
+      ]
+    },
+    {
+      "id": "sellen",
+      "npc_ids": [
+        "sellen",
+        "jerren"
+      ],
+      "goal": "完成瑟濂与杰廉的抉择，领取对应装备或强化素材。",
+      "note": "协助瑟濂与协助杰廉的结局互斥。卢瑟特与亚兹勒的魔法探索可在最终抉择前办好。",
+      "steps": [
+        {
+          "id": "sellen_waypoint",
+          "area": "limgrave",
+          "where": "驿站街遗迹地下室",
+          "text": "击败发狂南瓜头士兵，再从里面房间拜师瑟濂。"
+        },
+        {
+          "id": "sellen_azur",
+          "area": "gelmir",
+          "where": "遁世者村后的起源魔法师亚兹勒赐福",
+          "text": "与亚兹勒互动并等他交出彗星亚兹勒。回驿站街遗迹展示魔法并答应帮忙，领取瑟利亚封印钥匙。",
+          "npc_ids": [
+            "sellen"
+          ]
+        },
+        {
+          "id": "sellen_lusat",
+          "area": "caelid",
+          "where": "瑟利亚隐藏洞窟",
+          "text": "从腐败病教堂往东北找墓地背后的幻影墙。进洞后下到结晶沟底，持封印钥匙打开卢瑟特所在的封印，交谈取得毁灭流星，回报瑟濂。",
+          "npc_ids": [
+            "sellen"
+          ]
+        },
+        {
+          "id": "sellen_primal",
+          "area": "weeping",
+          "where": "封印魔女的废墟",
+          "text": "在你见过亚兹勒、击败拉塔恩并按瑟濂的要求前往之后，与被囚禁的瑟濂交谈，取得瑟濂的源辉石。",
+          "npc_ids": [
+            "sellen"
+          ]
+        },
+        {
+          "id": "jerren_depart",
+          "area": "radahn",
+          "where": "红狮子城广场后的教堂",
+          "text": "击败碎星拉塔恩后，与杰廉交谈到他离开祭典。在取走源辉石后，可于封印魔女的废墟再和他交谈。",
+          "npc_ids": [
+            "jerren"
+          ]
+        },
+        {
+          "id": "sellen_body",
+          "area": "caria",
+          "where": "三姊妹塔废墟的傀儡密室",
+          "text": "从菈妮塔与蕾娜塔之间的幻影地板下去，敲开密室后方的幻影墙，将源辉石交给新身体。"
+        },
+        {
+          "id": "sellen_duel",
+          "area": "academy",
+          "where": "雷亚卢卡利亚大书库门口",
+          "text": "打倒蕾娜菈、完成移植并让杰廉离开红狮子城后，到大书库门外。金色记号可协助瑟濂，获偏心套装，并可继续找她拿辉石克力士；红色记号协助杰廉，可从他那领古龙岩锻造石。",
+          "risk": "两种结局互斥。想拿亚兹勒和卢瑟特的套装，先见过两位魔法师并协助瑟濂，再去他们原地拾取。"
+        }
+      ]
+    },
+    {
+      "id": "tanith",
+      "npc_ids": [
+        "tanith"
+      ],
+      "goal": "完成火山官邸三封书信并领取入侵奖励。",
+      "note": "愿意做全部委托时，把拉卡德留到领齐塔妮丝、贝纳尔与帕奇的奖励之后。最后一封书信要到巨人山顶才能完成。",
+      "steps": [
+        {
+          "id": "tanith_join",
+          "area": "gelmir",
+          "where": "火山官邸主人座位与客房",
+          "text": "向塔妮丝答应加入，拿客房钥匙。打开走廊里的会客室，从桌上取书信，地图会标出入侵目标。"
+        },
+        {
+          "id": "tanith_istvan",
+          "area": "limgrave",
+          "where": "习战者的破屋往北、断桥下方",
+          "text": "通过红记号入侵古老骑士伊修托邦，胜后获鳞片套装。回官邸向塔妮丝领取熔岩球，再取下一封书信。",
+          "risk": "应在击败拉卡德前完成并领奖。",
+          "deadline": 16000800
+        },
+        {
+          "id": "tanith_rileigh",
+          "area": "altus",
+          "where": "日荫城南方的谷底",
+          "text": "沿日荫城南边山谷到红记号处，入侵并击败黄昏将尽莱利，获得克雷普的小瓶。回官邸领取蛇骨刀，然后取红色书信。",
+          "risk": "应在击败拉卡德前完成并领奖。",
+          "deadline": 16000800
+        },
+        {
+          "id": "tanith_juno",
+          "area": "mountaintops",
+          "where": "古遗迹降雪谷以北、离群独行者的破屋附近",
+          "text": "按红记号入侵「血言骑士」尤诺·霍斯劳，获得他的套装和霍斯劳花瓣鞭。回官邸向塔妮丝领掠夺浮雕坠饰，她随后会引你觐见拉卡德。",
+          "risk": "应在击败拉卡德前完成并领奖。",
+          "deadline": 16000800
+        },
+        {
+          "id": "tanith_end",
+          "area": "gelmir",
+          "where": "觐见通道与拉卡德的场地",
+          "text": "完成委托后可由塔妮丝送去觐见，也可沿官邸隐藏城区自行抵达。战胜拉卡德后，回官邸和塔妮丝谈话，再回 Boss 场地看她的收尾。若已从帕奇取得舞娘的打击乐器，可在此交给她。"
+        }
+      ]
+    },
+    {
+      "id": "rya",
+      "npc_ids": [
+        "rya",
+        "tanith",
+        "boggart"
+      ],
+      "goal": "调查菈雅的出身，选择她的去向。",
+      "note": "想取得菈雅的信，保留她性命，也先别给她喝遗忘秘药。",
+      "steps": [
+        {
+          "id": "rya_necklace",
+          "area": "liurnia",
+          "where": "拉斯卡废墟西北的凉亭与煮虾子的破屋",
+          "text": "听菈雅讲项链被抢的经过，去破屋向流氓用 1000 卢恩买回项链，再交给她取火山官邸邀请函。可另买一份煮虾解锁流氓的后续交易。",
+          "risk": "最好在前往火山官邸之前处理项链和煮虾。",
+          "npc_ids": [
+            "rya",
+            "boggart"
+          ]
+        },
+        {
+          "id": "rya_escort",
+          "area": "altus",
+          "where": "迪可达斯大升降机上方或近黄金树的山丘",
+          "text": "依入高原的路线，可在大升降机上方或卢克斯废墟一带遇见菈雅，接受她直接引见到火山官邸。已经自行入官邸时，可继续找她。",
+          "npc_ids": [
+            "rya"
+          ]
+        },
+        {
+          "id": "rya_form",
+          "area": "gelmir",
+          "where": "火山官邸客房与牢镇教堂",
+          "text": "办完塔妮丝的前几封委托，每次回官邸都与菈雅和塔妮丝交谈。见到菈雅的蛇人形态后，从隔壁房间的幻影墙进隐藏城区，点亮牢镇教堂赐福，再回报菈雅所见。",
+          "risk": "希望看齐这段对话，应在击败拉卡德前推进。",
+          "deadline": 16000800,
+          "npc_ids": [
+            "rya",
+            "tanith"
+          ]
+        },
+        {
+          "id": "rya_amnion",
+          "area": "gelmir",
+          "where": "艾格蕾教堂与官邸客房",
+          "text": "击败艾格蕾教堂里的神皮贵族，从祭坛拾取蛇的羊膜，回官邸交给菈雅。刷新后发现她离开客房，再向塔妮丝打听并领取遗忘秘药。",
+          "risk": "先在拉卡德存活时交羊膜、确认菈雅的新位置。想听齐塔妮丝的相关对话，可在交最后一封委托前处理。",
+          "deadline": 16000800,
+          "npc_ids": [
+            "rya",
+            "tanith"
+          ]
+        },
+        {
+          "id": "rya_decision",
+          "area": "gelmir",
+          "where": "艾格蕾教堂上层、铁处女前后的偏室",
+          "text": "乘艾格蕾教堂升降机上楼，从阳台落到熔岩边小路，绕过铁处女，进有菈雅藏身的小房间。可给遗忘秘药、答应她的请求，或先保留她性命并留着药。",
+          "risk": "想收她的信，应选择留下菈雅并保留秘药。",
+          "npc_ids": [
+            "rya"
+          ]
+        },
+        {
+          "id": "rya_end",
+          "area": "gelmir",
+          "where": "官邸客房或艾格蕾教堂侧室",
+          "text": "拉卡德战后，若留她性命且没给药，回藏身处与她说话，再重载可取狄蒂卡之祸与她的信。给过药则回会客室见她，重载后可拿护符。",
+          "npc_ids": [
+            "rya"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "patches",
+      "npc_ids": [
+        "patches",
+        "tanith"
+      ],
+      "goal": "留住帕奇的商店，完成火山官邸委托与后续。",
+      "note": "蒙流洞窟初遇时他会求饶。留他性命才能继续见到后面的交易、委托和动作。",
+      "steps": [
+        {
+          "id": "patches_cave",
+          "area": "limgrave",
+          "where": "蒙流洞窟的宝箱房",
+          "text": "打开宝箱触发战斗，打到帕奇求饶时停手，等他重新交谈。刷新后他会成为商人；可留意再次打开宝箱触发的传送插曲。",
+          "npc_ids": [
+            "patches"
+          ]
+        },
+        {
+          "id": "patches_liurnia",
+          "area": "liurnia",
+          "where": "远眺岛赐福旁",
+          "text": "可在湖中的远眺岛找帕奇，听关于菈雅及学院底部铁处女的情报。前往格密尔火山后，也可在第一休息站附近遇见用光石指路的他。",
+          "npc_ids": [
+            "patches"
+          ]
+        },
+        {
+          "id": "patches_tragoth",
+          "area": "gelmir",
+          "where": "火山官邸入口和古遗迹断崖的土龙场地",
+          "text": "完成塔妮丝第一封委托后，从门厅找帕奇接委托。打倒土龙马卡尔后，在原战场的红记号入侵并击败「大角」忒拉格斯，拿山羊套装。回官邸报告，重载再追问报酬，可领熔岩烛台鞭。",
+          "risk": "击败拉卡德前完成委托并向帕奇领报酬。",
+          "deadline": 16000800,
+          "npc_ids": [
+            "patches"
+          ]
+        },
+        {
+          "id": "patches_castanets",
+          "area": "altus",
+          "where": "日荫城荆棘艾隆梅尔雾门前",
+          "text": "拉卡德战后先在官邸和帕奇谈话，再来日荫城看他并拿到舞娘的打击乐器。可以把它交给拉卡德场地内的塔妮丝。",
+          "npc_ids": [
+            "patches",
+            "tanith"
+          ]
+        },
+        {
+          "id": "patches_return",
+          "area": "limgrave",
+          "where": "蒙流洞窟",
+          "text": "重回最初的宝箱房，开箱触发第二次对峙。等帕奇认出你，便可获得帕奇坐姿，并可再访他的商店。",
+          "npc_ids": [
+            "patches"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bernahl",
+      "npc_ids": [
+        "bernahl"
+      ],
+      "goal": "完成贝纳尔的王城委托，取得战狼套装并追到法姆·亚兹拉。",
+      "note": "王城委托和法姆·亚兹拉的入侵各有奖励。王城阶段需保持原王城可探索。",
+      "steps": [
+        {
+          "id": "bernahl_shack",
+          "area": "limgrave",
+          "where": "习战者的破屋",
+          "text": "白天在破屋找贝纳尔，可向他学习战灰。加入火山官邸后，转到官邸客房找他。"
+        },
+        {
+          "id": "bernahl_letter",
+          "area": "gelmir",
+          "where": "火山官邸客房",
+          "text": "加入官邸并完成塔妮丝前两封委托，向客房的贝纳尔领取他私下交付的信，地图会标出王城目标。",
+          "risk": "要完整领取委托和祷告奖励，先于拉卡德战前办完。",
+          "deadline": 16000800
+        },
+        {
+          "id": "bernahl_leyndell",
+          "area": "leyndell",
+          "where": "圆桌厅堂原型建筑的一楼大厅",
+          "text": "在王城宅邸内找红色记号，与贝纳尔并肩入侵并击败白狼战鬼巴格莱姆、离群魔法师维赫勒。得到战狼套装后，回官邸向贝纳尔领取格密尔之怒。",
+          "risk": "王城变成灰城后无法前往这处入侵记号。",
+          "deadline": 13000800
+        },
+        {
+          "id": "bernahl_farum",
+          "area": "farum",
+          "where": "大桥侧边赐福对侧、古王护符所在塔楼前",
+          "text": "拉卡德战后继续和贝纳尔谈话。到法姆·亚兹拉后，自大桥侧边赐福爬上断桥，往玛利喀斯雾门反方向走。击败入侵的贝纳尔，掉落亵渎兽爪、吞世权杖和聚兽套装。"
+        }
+      ]
+    },
+    {
+      "id": "goldmask",
+      "npc_ids": [
+        "corhyn",
+        "goldmask"
+      ],
+      "goal": "解开黄金律法谜题，取得完美律法的修复卢恩。",
+      "note": "王城变成灰城前，完成拉达冈雕像谜题并把结果告诉金面具先生。回归性原理要求 37 智力，可暂时用装备、灵药或重新分配属性达到。",
+      "steps": [
+        {
+          "id": "corhyn_leaves",
+          "area": "roundtable",
+          "where": "圆桌厅堂赐福旁",
+          "text": "与柯林交谈，得知他传授祷告。抵达亚坛高原后回厅堂和他交谈，听他准备启程寻找金面具先生。",
+          "npc_ids": [
+            "corhyn"
+          ]
+        },
+        {
+          "id": "corhyn_goldmask",
+          "area": "altus",
+          "where": "亚坛大道的三叉口与穿林大桥北端",
+          "text": "在亚坛大道旁的地图石碑附近见柯林。找断桥北端的金面具先生，再转告柯林他的下落。回来与断桥上的二人交谈。"
+        },
+        {
+          "id": "goldmask_statue",
+          "area": "leyndell",
+          "where": "黄金树大教堂上层、拉达冈雕像与斗技场外围",
+          "text": "击败葛孚雷的金色幻影后，在大教堂上层吊椅一带取得黄金律法原本。交给柯林或米利耶，购入回归性原理。在大教堂外沿升降梯下到雕像，站在雕像前地面留言处施放祷告，并阅读新出现的讯息。到斗技场附近把结果告诉金面具先生。",
+          "risk": "要在击败黑剑玛利喀斯、王城转为灰城前解谜并向金面具先生报告。",
+          "deadline": 13000800
+        },
+        {
+          "id": "goldmask_snow",
+          "area": "mountaintops",
+          "where": "观星废墟东南方的桥",
+          "text": "在桥上和柯林、金面具先生交谈。若持有塔妮丝的遗忘秘药，可在此向柯林提议使用，他的后续位置会随此选择变化。"
+        },
+        {
+          "id": "goldmask_rune",
+          "area": "ashen",
+          "where": "灰城斗技场下方靠近悬崖的小径",
+          "text": "王城化灰后，到斗技场下方的悬崖边找金面具先生，拾取完美律法的修复卢恩。刷新后可再回来取他的衣装。柯林的收尾可按雪山阶段的选择在灰城或原来的桥上寻找。"
+        },
+        {
+          "id": "goldmask_ending",
+          "area": "ending",
+          "where": "击败艾尔登之兽后的场地",
+          "text": "与玛莉卡互动并选择使用完美律法的修复卢恩。若继承了癫火，须先以米凯拉的针解除锁定。",
+          "npc_ids": [
+            "goldmask"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hyetta",
+      "npc_ids": [
+        "hyetta",
+        "irina",
+        "edgar"
+      ],
+      "goal": "跟随海妲抵达癫火封印，取得癫火圣印记。",
+      "note": "继承癫火会锁定「癫火之王」。想看到梅琳娜额外演出，要在巨人火焰大锅点火前继承。",
+      "steps": [
+        {
+          "id": "irina_letter",
+          "area": "weeping",
+          "where": "献祭大桥南侧与摩恩城墙头",
+          "text": "过桥后从伊蕾娜处接信，到摩恩城上层城墙转交给艾德格。打败城后的狮子混种后向艾德格复命，再到桥南看伊蕾娜并和返回的艾德格交谈。",
+          "npc_ids": [
+            "irina",
+            "edgar"
+          ]
+        },
+        {
+          "id": "hyetta_first",
+          "area": "liurnia",
+          "where": "史东薇尔城后门与傍湖断崖",
+          "text": "从葛瑞克战场后的通道拾取一枚夏玻利利葡萄。伊蕾娜的剧情推进后，在傍湖断崖赐福旁向海妲交出第一枚葡萄。",
+          "npc_ids": [
+            "hyetta"
+          ]
+        },
+        {
+          "id": "hyetta_second",
+          "area": "liurnia",
+          "where": "受净化的废墟",
+          "text": "在废墟的木板下发现地下室，可拾取第二枚夏玻利利葡萄；海妲在临水一侧的废墟边等候。把第二枚葡萄交给她。",
+          "npc_ids": [
+            "hyetta"
+          ]
+        },
+        {
+          "id": "hyetta_third",
+          "area": "liurnia",
+          "where": "复仇者的破屋与门前镇大桥",
+          "text": "先在复仇者的破屋击败入侵的艾德格取得第三枚葡萄。到门前镇大桥赐福旁交给海妲，并告诉她葡萄的真相。休息后回来谈到重复。",
+          "npc_ids": [
+            "hyetta",
+            "edgar"
+          ]
+        },
+        {
+          "id": "hyetta_fingerprint",
+          "area": "liurnia",
+          "where": "彼鲁姆教堂与镇静教堂",
+          "text": "在去镇静教堂的山路上打败入侵的维克，拾取指痕葡萄。把这枚葡萄交给彼鲁姆教堂的海妲，她此后会去王城地下。",
+          "npc_ids": [
+            "hyetta"
+          ]
+        },
+        {
+          "id": "hyetta_seal",
+          "area": "sewer",
+          "where": "弃置恶兆的地底、癫火封印",
+          "text": "击败恶兆之子蒙格，在祭坛背后敲出隐藏通道，沿下方墓碑逐层跳到竖井底部。和海妲交谈。打倒蒙葛特后，脱掉所有身穿的防具再开门接受三指。出来触碰海妲，交谈后获得癫火圣印记。",
+          "risk": "接受三指会锁定癫火结局。若想保留其他结局，须在龙王场地使用米凯拉的针解除。",
+          "npc_ids": [
+            "hyetta"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dung_eater",
+      "npc_ids": [
+        "dung_eater",
+        "boggart"
+      ],
+      "goal": "收集五份温床的诅咒，取得忌讳诅咒的修复卢恩。",
+      "note": "王城两份、火山官邸一份、圣树两份刚好够用。流氓死后有第六份可备选。想保留他的煮螃蟹生意，应把外城壕沟入侵的时间与他的事件错开。",
+      "steps": [
+        {
+          "id": "dung_capital_curses",
+          "area": "leyndell",
+          "where": "王城东边城墙与城寨一楼",
+          "text": "在东边城墙赐福后的塔楼顶层取一份温床的诅咒，再到圆桌厅堂原型建筑的对应房间取第二份。",
+          "risk": "王城转为灰城后，原建筑室内的拾取点会消失。想保留流氓又凑齐五份，先取好两份。",
+          "deadline": 13000800,
+          "npc_ids": [
+            "dung_eater"
+          ]
+        },
+        {
+          "id": "dung_gaol",
+          "area": "roundtable",
+          "where": "孪生老妪后方新开的房间",
+          "text": "持至少一份温床的诅咒向红色身影的食粪者交谈，得到下水道监牢钥匙。此后往王城下水道找他的本体。",
+          "npc_ids": [
+            "dung_eater"
+          ]
+        },
+        {
+          "id": "dung_release",
+          "area": "sewer",
+          "where": "地下大道赐福附近的下水道监牢",
+          "text": "经有巨型花的管井抵达监牢，用钥匙开门，与食粪者交谈让他离开。回圆桌厅堂他原先的房间阅读留下的约战讯息。",
+          "npc_ids": [
+            "dung_eater"
+          ]
+        },
+        {
+          "id": "dung_moat",
+          "area": "leyndell",
+          "where": "王城城墙外的浅水壕沟",
+          "text": "按讯息在外城壕沟等食粪者入侵，击败他获得灭洛斯剑。如果流氓已迁到这里，继续向他追问食粪者会让他卷入事件，刷新后可拾取他掉落的一份诅咒。战后还要回圆桌厅堂和食粪者交谈。",
+          "risk": "想继续购买煮螃蟹，可先推完食粪者壕沟入侵，再推动湖区流氓迁居。"
+        },
+        {
+          "id": "dung_extra_curses",
+          "area": "haligtree",
+          "where": "火山官邸隐藏城区与艾布雷菲尔祈祷室沿途",
+          "text": "火山官邸可从艾格蕾教堂之后的石剑钥匙雾门一路跳下到底取一份。艾布雷菲尔从祈祷室出发，在俯瞰弩炮广场的高处以及尊腐骑士所在房间下层各取一份。",
+          "npc_ids": [
+            "dung_eater"
+          ]
+        },
+        {
+          "id": "dung_rune",
+          "area": "sewer",
+          "where": "下水道监牢",
+          "text": "壕沟战后按食粪者的指示，回监牢给被绑在椅子上的食粪者使用五份温床的诅咒，取得忌讳诅咒的修复卢恩。再次刷新可取恶兆套装。",
+          "risk": "给食粪者赛尔维斯的药水会结束这条修复卢恩路线。"
+        },
+        {
+          "id": "dung_ending",
+          "area": "ending",
+          "where": "击败艾尔登之兽后的场地",
+          "text": "与玛莉卡互动并选择使用忌讳诅咒的修复卢恩，可看绝望诅咒时代结局。若继承了癫火，须先以米凯拉的针解除锁定。",
+          "npc_ids": [
+            "dung_eater"
+          ]
+        }
+      ]
+    }
+  ]
+}

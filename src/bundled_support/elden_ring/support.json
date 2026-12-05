@@ -4,10 +4,10 @@
   "version": "1.0.1",
   "api_min": 1,
   "api_max": 1,
-  "notes": "支持 Steam 版角色、周目、属性、卢恩、死亡次数、本篇及黄金树幽影的 Boss、推图路线，以及四项传说收集成就的道具和获取位置。",
+  "notes": "支持 Steam 版角色、周目、属性、死亡次数、本篇及黄金树幽影的 Boss、NPC 支线和部分对话记录、推图路线与传说道具。",
   "match": {"steam_app_ids": ["1245620"]},
   "layout": {
-    "tabs": {"boss": "Boss 进度", "achievements": "Steam 成就", "route": "推图路线"},
+    "tabs": {"boss": "Boss 进度", "achievements": "Steam 成就", "route": "推图路线", "quests": "NPC 支线"},
     "sections": ["facts", "changes"],
     "labels": {
       "heading": "角色详情",
@@ -17,6 +17,9 @@
       "bossCompleted": "已击败",
       "bossPending": "未击败",
       "bossChange": "新击败 Boss",
+      "npcDialogueScope": "已确认对话",
+      "npcStatus": "支线状态",
+      "npcGuide": "推进前先检查",
       "achievementScope": "Steam 账号",
       "achievementStorage": "按角色背包和赐福木箱统计。",
       "achievementUnavailable": "没有找到该存档所属 Steam 账号的本地成就记录。"

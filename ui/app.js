@@ -712,9 +712,11 @@ function renderNpcQuests(slot) {
   const quests = slot.npc_quests;
   const routes = slot.npc_quest_routes || [];
   const dialogueScope = supportText(summaryLayout?.labels, "npcDialogueScope", "");
+  const questScope = supportText(summaryLayout?.labels, "npcScope", dialogueScope ? "" : "本周目已确认状态");
+  const statusCount = questScope && quests?.length ? ` · ${questScope} ${quests.filter(({status}) => status).length} 位` : "";
   const dialogueCount = dialogueScope && quests?.length ? ` · ${dialogueScope} ${quests.filter(({dialogue}) => dialogue).length} 位` : "";
   $("npcQuestStatus").textContent = quests?.length
-    ? `${quests[0].kaathe_order === undefined ? "" : "按推荐相遇顺序 · "}共 ${quests.length} 位 NPC · ${supportText(summaryLayout?.labels, "npcScope", "本周目已确认状态")} ${quests.filter(({status}) => status).length} 位${dialogueCount}`
+    ? `${quests[0].kaathe_order === undefined ? "" : "按推荐相遇顺序 · "}共 ${quests.length} 位 NPC${statusCount}${dialogueCount}`
     : "这份存档没有可读取的 NPC 支线进度。";
   $("npcQuestRetry").hidden = true;
   $("npcQuestGuide").hidden = !routes.length || !quests?.length;
@@ -758,8 +760,9 @@ function renderNpcQuests(slot) {
       button.type = "button";
       button.textContent = route.names[0];
       button.onclick = () => {
+        const quest = quests.find(({name}) => name === route.names[0]);
         const findEntry = () => [...list.querySelectorAll("button[data-key]")]
-          .find(({dataset}) => dataset.key === route.names[0]);
+          .find(({dataset}) => dataset.key === (quest?.id || route.names[0]));
         if (search.value && !findEntry()) {
           search.value = "";
           renderList();
@@ -792,8 +795,9 @@ function renderNpcQuests(slot) {
     const guides = routes.filter(({names}) => names.includes(name));
     const archive = typeof dialogue_url === "string" &&
       dialogue_url.startsWith("https://leminerva.github.io/Dark-Souls-Documents/dialogue.html?");
-    const wiki = typeof dialogue_reference === "string" &&
-      /^https:\/\/(?:darksouls3\.wikidot\.com\/npc:[a-z0-9-]+#(?:dialogue|toc[0-9]+)|darksouls3\.wiki\.fextralife\.com\/[a-z0-9+_%'-]+#[a-z0-9_-]+)$/i.test(dialogue_reference);
+    const wiki = typeof dialogue_reference === "string" && (
+      /^https:\/\/(?:darksouls3\.wikidot\.com\/npc:[a-z0-9-]+#(?:dialogue|toc[0-9]+)|darksouls3\.wiki\.fextralife\.com\/[a-z0-9+_%'-]+#[a-z0-9_-]+)$/i.test(dialogue_reference) ||
+      /^https:\/\/wiki\.biligame\.com\/eldenring\/[^/?#]+(?:#[^/?#]+)?$/.test(dialogue_reference));
     const reference = archive ? '<button type="button" class="npc-dialogue-open" aria-haspopup="dialog">查看台词</button>' :
       wiki ? `<a class="npc-dialogue-link" href="${escapeHtml(dialogue_reference)}" target="_blank" rel="noopener noreferrer">查看台词 ↗</a>` : "";
     const inDialog = target !== details;
@@ -803,7 +807,7 @@ function renderNpcQuests(slot) {
       <h2 id="${headingId}">${escapeHtml(display_name)}</h2>${reference}${close}</div>
       ${description ? `<p class="npc-quest-bio">${escapeHtml(description)}</p>` : ""}
       ${guide_only ? "" : `<dl class="save-summary-facts">
-        <div><dt>${dialogueScope ? "奖励记录" : "存档状态"}</dt><dd>${escapeHtml(status || badge || "未确认")}</dd></div>
+        <div><dt>${escapeHtml(supportText(summaryLayout?.labels, "npcStatus", dialogueScope ? "奖励记录" : "存档状态"))}</dt><dd>${escapeHtml(status || badge || "未确认")}</dd></div>
         ${current_location === undefined ? "" : `<div><dt>当前所在</dt><dd>${escapeHtml(current_location || "未确认")}</dd></div>`}
         ${location && !current_location ? `<div><dt>相关区域</dt><dd>${escapeHtml(location)}</dd></div>` : ""}
         ${dialogue === undefined ? "" : `<div><dt>对话记录</dt>

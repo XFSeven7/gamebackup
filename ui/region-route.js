@@ -125,7 +125,7 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
       ${npcs?.length ? `<h3>本区域的 NPC</h3><ul class="region-route-people">${npcs.join("")}</ul>` : ""}
       ${list("区域目标", node.tasks)}
       ${renderRegionAcquisitions(slot.achievement_collections, node.id)}
-      ${renderRouteAssistance(guide.boss_assistance?.[node.assistance], formatText)}
+      ${renderRouteAssistance(guide.boss_assistance?.[node.assistance], formatText, guide.summon_note)}
       ${!npcs?.length && node.npcs.length ? list("NPC 与支线", node.npcs) : ""}
       ${node.note ? `<p class="region-route-note">${formatText(node.note)}</p>` : ""}`;
     if (node.next.length) {
@@ -206,12 +206,12 @@ function routeNpcText(aliases, quests) {
   };
 }
 
-function renderRouteAssistance(assistance, formatText) {
+function renderRouteAssistance(assistance, formatText, summonNote = "召唤前需在篝火逆转活尸、恢复肉身，且该 Boss 尚未击败。") {
   if (!assistance) return "";
   const {boss, helpers, cutscene} = assistance;
   const locationLabel = cutscene ? "触发位置" : "召唤符位置";
   return `<h3>Boss 战协助 · ${escapeHtml(boss)}</h3>
-    <p class="save-summary-meta">${cutscene ? "开战前事件" : "召唤前需在篝火逆转活尸、恢复肉身，且该 Boss 尚未击败。"}</p>
+    <p class="save-summary-meta">${cutscene ? "开战前事件" : escapeHtml(summonNote)}</p>
     <ul>${helpers.map(({npc, condition, location}) => `<li>
       <strong>${formatText(npc)}</strong>
       <div>条件：${formatText(condition)}</div>

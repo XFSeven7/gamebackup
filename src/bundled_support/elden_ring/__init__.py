@@ -13,6 +13,7 @@ from dulwich.repo import Repo
 from .achievements import steam_achievements
 from .bosses import boss_progress
 from .collections import collection_progress
+from .npc import npc_aliases, npc_summary
 from .route import recommended_region, region_progress, region_route
 from .save import read_save, save_account
 
@@ -77,6 +78,8 @@ def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
     result = []
     for slot in slots:
         bosses = slot["boss_progress"] or boss_progress()
+        next_area = recommended_region(bosses)
+        quests, quest_routes = npc_summary(slot["npc_dialogues"], bosses, next_area)
         old = previous.get(slot["index"])
         if old is not None and not _same_character(slot, old):
             old = None
@@ -93,9 +96,11 @@ def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
             "facts": slot["facts"], "has_previous": old is not None, "changes": changes,
             "boss_progress": bosses, "boss_unlocked": _new_kills(slot, old),
             "achievement_collections": collection_progress(slot.get("owned_items")),
-            "region_route_next": recommended_region(bosses), "region_route_progress": region_progress(bosses),
+            "region_route_next": next_area, "region_route_progress": region_progress(bosses),
+            "npc_quests": quests, "npc_quest_routes": quest_routes,
         })
-    return {"slots": result, "achievements": steam_achievements(account), "region_route": region_route()}
+    return {"slots": result, "achievements": steam_achievements(account),
+            "region_route": {**region_route(), "npc_aliases": npc_aliases()}}
 
 
 def _index_path(repo: Path, version: str | None) -> Path:
