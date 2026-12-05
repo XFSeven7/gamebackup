@@ -1,7 +1,7 @@
 {
   "id": "elden_ring",
   "name": "艾尔登法环",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "api_min": 1,
   "api_max": 1,
   "notes": "支持 Steam 版角色、周目、属性、死亡次数、本篇及黄金树幽影的 Boss、NPC 支线和部分对话记录、推图路线与传说道具。",
