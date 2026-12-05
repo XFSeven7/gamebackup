@@ -18,14 +18,12 @@ def guide_routes():
 
 @cache
 def npc_guide_data():
-    names = {name for route in guide_routes() for name in route["names"]}
     locations = defaultdict(list)
     people = {}
     for area, name in AREA_NAMES.items():
         for npc_id, npc_name, detail in region_details()[area]["npcs"]:
             locations[npc_id].append({"area": area, "name": name, "detail": detail})
-            if npc_name in names:
-                people[npc_id] = (npc_name, area in {"ariandel", "heap", "ring", "filianore"})
+            people[npc_id] = (npc_name, area in {"ariandel", "heap", "ring", "filianore"})
     return locations, people
 
 

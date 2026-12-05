@@ -226,5 +226,17 @@
   "Rosaria, Mother of Rebirth": {
     "image": "https://darksouls3.wdfiles.com/local--files/npc-image:rosaria/rosaria.jpg",
     "page": null
+  },
+  "Old Wolf of Farron": {
+    "image": "https://static0.fextralifeimages.com/file/darksouls3/7/75/Old_wolf_of_farron.png",
+    "page": null
+  },
+  "Great Swamp Cuculus": {
+    "image": "https://darksouls3.wdfiles.com/local--files/npc-image:cuculus/Cuculus.jpg",
+    "page": null
+  },
+  "Filianore": {
+    "image": "https://static0.fextralifeimages.com/file/darksouls3/d/d2/Filianore_npc.png",
+    "page": null
   }
 }
