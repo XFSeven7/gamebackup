@@ -912,15 +912,17 @@ let downloadingNpcArchive;
 function createNpcPortrait(name, url, loading = "eager") {
   const kind = typeof url === "string" &&
     /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/([a-z0-9_-]+)\.webp$/.exec(url)?.[1];
-  const ds3 = typeof url === "string" && (
+  const direct = typeof url === "string" && (
     /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue3\/[a-z0-9_-]+\.webp$/.test(url) ||
     /^https:\/\/darksouls3\.wdfiles\.com\/local--files\/npc-image:[a-z0-9-]+\/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$/i.test(url) ||
     ["https://static0.fextralifeimages.com/file/darksouls3/a/a3/Londor_pale_shade.png",
       "https://static0.fextralifeimages.com/file/darksouls3/7/75/Old_wolf_of_farron.png",
-      "https://static0.fextralifeimages.com/file/darksouls3/d/d2/Filianore_npc.png"].includes(url));
-  const portrait = document.createElement(kind || ds3 ? "button" : "span");
+      "https://static0.fextralifeimages.com/file/darksouls3/d/d2/Filianore_npc.png"].includes(url) ||
+    /^https:\/\/static0\.fextralifeimages\.com\/file\/eldenring\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/(?:[a-z0-9_%().+'-]+\/\d+px-)?[a-z0-9_%().+'-]+\.(?:jpe?g|png|webp)$/i.test(url) ||
+    /^https:\/\/eldenring\.wiki\.gg\/images\/thumb\/[a-z0-9_%().+'-]+\/\d+px-[a-z0-9_%().+'-]+\.(?:jpe?g|png|webp)(?:\?[0-9a-f]+)?$/i.test(url));
+  const portrait = document.createElement(kind || direct ? "button" : "span");
   portrait.className = "npc-quest-portrait";
-  if (kind || ds3) {
+  if (kind || direct) {
     portrait.type = "button";
     portrait.disabled = true;
     portrait.setAttribute("aria-label", `放大${name}的头像`);
@@ -939,7 +941,7 @@ function createNpcPortrait(name, url, loading = "eager") {
       $("npcPortraitPanel").showModal();
     };
     portrait.append(image);
-    if (ds3) {
+    if (direct) {
       image.referrerPolicy = "no-referrer";
       image.src = url;
     } else {

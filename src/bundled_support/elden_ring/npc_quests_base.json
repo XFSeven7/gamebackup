@@ -3,197 +3,226 @@
     {
       "id": "ranni",
       "name": "菈妮",
-      "description": "隐居三姊妹塔的魔女。她借蕾娜之名初次登场，后来招募褪色者，试图摆脱双指对自己命运的控制。",
+      "description": "菈妮是蕾娜菈与拉达冈的女儿，也是双指选中的神人之一。她在黑刀之夜舍弃自己的肉身，后来以人偶之身活动。她召集布莱泽和伊吉等人追寻永恒之城的秘宝，想摆脱双指，为交界地开辟由自己选择的时代。",
       "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E5%A5%B3%E8%95%BE%E5%A8%9C%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
       "aliases": [
         "魔女蕾娜"
-      ]
+      ],
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/9/9c/Ranni-the-witch-npc-elden-ring-wiki-guide-300px.png"
     },
     {
       "id": "blaidd",
       "name": "布莱泽",
-      "description": "效忠菈妮的半狼剑士。他的寻人委托在雾林展开，随后会和你一同追查永恒之城。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E5%8D%8A%E7%8B%BC%E2%80%9D%E5%B8%83%E8%8E%B1%E6%B3%BD%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "布莱泽是双指赐给菈妮的影子，蕾娜菈接纳他之后，两人从小像兄妹一样长大。菈妮背弃双指时，他仍选择追随她。伊吉担心影子的使命终有一天会迫使布莱泽伤害他一心保护的人。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E5%8D%8A%E7%8B%BC%E2%80%9D%E5%B8%83%E8%8E%B1%E6%B3%BD%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/4/4e/Blaidd-wolfman-location2-npc-elden-ring-wiki-300px-min.png"
     },
     {
       "id": "iji",
       "name": "伊吉",
-      "description": "为卡利亚王室效力的山妖铁匠。路过城寨可以找他锻造，也能从他口中了解布莱泽的处境。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%93%81%E5%8C%A0%E4%BC%8A%E5%90%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "伊吉是卡利亚王室的山妖铁匠，也是菈妮的军师。他看着菈妮和布莱泽长大，在菈妮舍弃肉身后仍宣誓效忠。为了保护菈妮，他曾将布莱泽囚禁起来，后来承认自己低估了布莱泽的忠诚。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%93%81%E5%8C%A0%E4%BC%8A%E5%90%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/7/74/Smithing-master-iji-npc-elden-ring-wiki-guide.png"
     },
     {
       "id": "seluvis",
       "name": "赛尔维斯",
-      "description": "侍奉菈妮的魔法教授，私下研究傀儡。他的药水涉及涅斐丽和食粪者的互斥选择。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E6%95%99%E6%8E%88%E8%B5%9B%E5%B0%94%E7%BB%B4%E6%96%AF%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "赛尔维斯以魔法教授的身份侍奉菈妮，私下却研制能把活人变成傀儡的药水。他先打算对涅斐丽下手，甚至把菈妮也视为目标。他与同样掌管傀儡的毕迪有何关系，游戏只给出了线索。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E6%95%99%E6%8E%88%E8%B5%9B%E5%B0%94%E7%BB%B4%E6%96%AF%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/b/b4/Seluvis_npcs_elden_ring_wiki_guide.png"
     },
     {
       "id": "roderika",
       "name": "罗德莉卡",
-      "description": "在风暴山丘与同伴失散的褪色者。她在修古的指导下学会调灵，为玩家强化骨灰。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E7%BD%97%E5%BE%B7%E8%8E%89%E5%8D%A1%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "罗德莉卡与同伴来到交界地，只有她逃过了葛瑞克的接肢。她一度为独自活下来而自责，随后在圆桌厅堂发现自己能听见灵魂的声音。铁匠修古教她调灵，她由此找到帮助褪色者的办法。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E7%BD%97%E5%BE%B7%E8%8E%89%E5%8D%A1%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/7/72/Woman_with_a_red_hood_npc_elden_ring_wiki_guide_300px.png"
     },
     {
       "id": "millicent",
       "name": "米莉森",
-      "description": "饱受猩红腐败折磨的剑士。她治病后北上寻找玛莲妮亚，也试图弄清自己与腐败的关系。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E7%B1%B3%E8%8E%89%E6%A3%AE%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "米莉森在盖利德饱受猩红腐败折磨，借纯净金针暂时压制病情后，开始寻找玛莲妮亚。她说不清自己与玛莲妮亚究竟是什么关系，却想归还对方曾用来抵抗腐败的意志。格威为她安排的命运也因此成了她必须自己作出的选择。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E7%B1%B3%E8%8E%89%E6%A3%AE%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/thumb/2/21/Elden-ring-millicent-cover-%282%29_xnzeorc.png/500px-Elden-ring-millicent-cover-%282%29_xnzeorc.png"
     },
     {
       "id": "gowry",
       "name": "格威",
-      "description": "住在魔法镇瑟利亚南边的贤者。他知道如何修复纯净金针，也是米莉森支线的委托人。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E8%B4%A4%E8%80%85%E6%A0%BC%E5%A8%81%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "贤者格威把米莉森和她的几位姐妹称作自己的女儿，视米莉森为最有希望开花的花蕾。他请褪色者用纯净金针救她，心里却盼着她最终在背叛与绝望中绽放，成为猩红女武神。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E8%B4%A4%E8%80%85%E6%A0%BC%E5%A8%81%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/8/85/Gowry-location-npc-elden-ring-wiki-300px-min-min.png"
     },
     {
       "id": "nepheli",
       "name": "涅斐丽·露",
-      "description": "受基甸收养的战士。她在白金村目睹屠杀后与义父决裂，之后可在宁姆格福找到自己的位置。",
+      "description": "涅斐丽·露是基甸收养的双斧战士，曾相信义父要建立一个不再任人欺凌的世界。白金村的屠杀让她认清了基甸的手段，转而按自己的信念行动。肯尼斯后来在她身上看到了宁姆格福所需要的领主。",
       "dialogue_reference": "https://wiki.biligame.com/eldenring/%E6%88%98%E5%A3%AB%E6%B6%85%E6%96%90%E4%B8%BD%C2%B7%E9%9C%B2%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
       "aliases": [
         "涅斐丽"
-      ]
+      ],
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/c/cf/Nepheli-loux-npc-elden-ring-wiki-guide.png"
     },
     {
       "id": "kenneth",
       "name": "肯尼斯·海德",
-      "description": "自称宁姆格福继任者的贵族。他希望收复海德要塞，后来转而寻找适合统治当地的人。",
+      "description": "肯尼斯·海德是宁姆格福的贵族，自认是当地统治权的合法继承人。他反对葛瑞克的暴政，也主张同亚人沟通。收复海德要塞后，他把心力放在替宁姆格福寻找一位出身合宜、能够担起责任的领主上。",
       "dialogue_reference": "https://wiki.biligame.com/eldenring/%E8%82%AF%E5%B0%BC%E6%96%AF%C2%B7%E6%B5%B7%E5%BE%B7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
       "aliases": [
         "肯尼斯"
-      ]
+      ],
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/5/59/Kenneth_haight_npcs_elden_ring_wiki_300px.png"
     },
     {
       "id": "gostoc",
       "name": "葛托克",
-      "description": "史东薇尔城的门卫，熟悉绕开正门守军的小径。他能在涅斐丽就任后成为王座厅的商人。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%97%A8%E5%8D%AB%E8%91%9B%E6%89%98%E5%85%8B%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "葛托克替葛瑞克把守史东薇尔城，熟悉城墙外绕开正门守军的小路。他长期受葛瑞克轻蔑和欺压，又会暗中搜刮在城内战死的褪色者留下的卢恩。葛瑞克倒台后，他终于有机会向旧主人宣泄积怨。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%97%A8%E5%8D%AB%E8%91%9B%E6%89%98%E5%85%8B%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/thumb/0/05/Gostoc.png/450px-Gostoc.png"
     },
     {
       "id": "fia",
       "name": "菲雅",
-      "description": "圆桌厅堂的死眠少女。她与死诞者有关，会在深根底层委托玩家寻找死亡的咒痕。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%AD%BB%E7%9C%A0%E5%B0%91%E5%A5%B3%E2%80%9D%E8%8F%B2%E9%9B%85%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "菲雅来自交界地之外，曾以死眠少女的身份从英雄身上汲取温暖，再把生机带给死去的贵人。她受赐福唤醒后被逐出故乡，后来在圆桌厅堂接待褪色者。她希望让死王子葛德文获得新生，也让遭受猎杀的死诞者在律法中有立足之地。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%AD%BB%E7%9C%A0%E5%B0%91%E5%A5%B3%E2%80%9D%E8%8F%B2%E9%9B%85%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/8/8a/Fia-npc-elden-ring-wiki-300px2-min.png"
     },
     {
       "id": "rogier",
       "name": "罗杰尔",
-      "description": "在史东薇尔城调查地下遗骸的魔法师。他追查黑刀阴谋，可以引见菈妮，并留下通往 D 的弟弟的线索。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E5%B8%88%E7%BD%97%E6%9D%B0%E5%B0%94%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "罗杰尔是一名擅长剑术的魔法师，曾和狩猎死亡 D 一起调查死诞者，后来两人对该如何看待他们产生分歧。他希望查清黑刀之夜和死诞者出现的来由，在史东薇尔城地下触及葛德文的异形遗骸，染上了致命的死亡侵蚀。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E5%B8%88%E7%BD%97%E6%9D%B0%E5%B0%94%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/c/c5/Rogier_elden_ring_wiki_guide_300px.png"
     },
     {
       "id": "d",
       "name": "狩猎死亡 D",
-      "description": "猎杀死诞者的黄金律法信徒。他可以引荐古兰格，留下的孪生套装也能交给他的弟弟。",
+      "description": "狩猎死亡 D 的本名是达利安，他遵奉黄金律法，把猎杀死诞者、清除死根视为自己的职责。他曾与罗杰尔同行，也替野兽祭司古兰格寻觅死根。他与弟弟是孪生兄弟，孪生铠甲的描述称他们有两个身体，共用一个灵魂。",
       "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E7%8B%A9%E7%8C%8E%E6%AD%BB%E4%BA%A1%E2%80%9DD%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
       "aliases": [
         "狩猎死亡"
-      ]
+      ],
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/d/d7/D-hunter-of-the-dead-npc-elden-ring-wiki-guide.png"
     },
     {
       "id": "varre",
       "name": "白面具梵雷",
-      "description": "在引导之始等候褪色者的白面具。他质疑双指的指引，并招揽玩家加入鲜血君王的王朝。",
+      "description": "白面具梵雷曾是战场医生，如今效忠鲜血君王蒙格。他在引导之始便留意到没有指头女巫陪伴的褪色者，利用他们对双指的疑虑招揽人手。他口中的新王朝需要以同族的鲜血证明效忠。",
       "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E7%99%BD%E9%9D%A2%E5%85%B7%E2%80%9D%E6%A2%B5%E9%9B%B7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
       "aliases": [
         "梵雷"
-      ]
+      ],
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/9/95/White-faced-varre-npc-elden-ring-wiki-guide.png"
     },
     {
       "id": "yura",
       "name": "尤拉",
-      "description": "追猎血指的武士。他的旅程从蒙流延伸到学院和亚坛高原，最后遇上一直追踪的艾琉诺拉。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E8%A1%80%E6%8C%87%E7%8C%8E%E4%BA%BA%E2%80%9D%E5%B0%A4%E6%8B%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "尤拉是追猎血指的剑士，衣着带有芦苇之地的风格。他帮助遭血指袭击的褪色者，却对自己追踪的艾琉诺拉格外执着。两人过去的关系没有明说，但即使被她重伤，他仍劝她摆脱污血。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E8%A1%80%E6%8C%87%E7%8C%8E%E4%BA%BA%E2%80%9D%E5%B0%A4%E6%8B%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/4/44/Bloody-finger-hunter-yura-npc-elden-ring-wiki-guide.png"
     },
     {
       "id": "alexander",
       "name": "亚历山大",
-      "description": "四处寻找强敌的战士壶。他在碎星祭典和玩家并肩作战，最终希望与玩家决斗。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%88%98%E5%A3%AB%E5%A3%B6%E2%80%9D%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "自称「铁拳」的亚历山大来自壶村，壶身里盛着许多战士的遗骸。为了磨炼自己，他离开同类、奔赴碎星祭典，在祭典上受创后又到格密尔火山淬炼壶身。他把一路同行的褪色者视为值得较量的对手，希望以一场堂堂正正的决斗检验自己。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%88%98%E5%A3%AB%E5%A3%B6%E2%80%9D%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/8/82/Alexander_npc_elden_ring_wiki_guide_300px.png"
     },
     {
       "id": "sellen",
       "name": "瑟濂",
-      "description": "被学院放逐的魔法师，追寻遭禁的起源魔法。她可教授辉石魔法，并委托玩家寻找两位大师。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E5%B8%88%E7%91%9F%E6%BF%82%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "瑟濂曾是雷亚卢卡利亚学院备受期待的魔法师，师从亚兹勒。她因追寻被禁止的起源魔法、涉嫌残害同僚而被学院驱逐，真身遭囚禁，却仍以投影收徒授课。她一心恢复起源魔法的地位，认为辉石魔法不该继续受卡利亚王室的禁忌所限。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AD%94%E6%B3%95%E5%B8%88%E7%91%9F%E6%BF%82%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/9/99/Sorceress-sellen-npc-photo-elden-ring-wiki-guide-300px-min.png"
     },
     {
       "id": "jerren",
       "name": "杰廉",
-      "description": "红狮子城的祭典主持人。送别拉塔恩后，他离开红狮子城，继续追捕瑟濂。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9F%8E%E4%B8%BB%E6%9D%B0%E5%BB%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "杰廉原是云游战士，曾受卡利亚王室礼遇，后来在拉塔恩麾下担任客将，两人立誓要让彼此死得有尊严。拉塔恩被猩红腐败逼至疯狂后，他在红狮子城召集勇士，借碎星祭典兑现誓言。作为猎杀魔女的人，他还有一桩旧约，要除掉长期与卡利亚王室为敌的瑟濂。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9F%8E%E4%B8%BB%E6%9D%B0%E5%BB%89%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/9/9f/Witch-hunter-jerren-npcs-elden-ring-wiki-300px-min.png"
     },
     {
       "id": "patches",
       "name": "帕奇",
-      "description": "蒙流洞窟里的商人，常以情报、宝箱或地上的光石引人入局。留下他可继续官邸委托和后续的回访。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%B8%95%E5%A5%87%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "帕奇是个四处漂泊的褪色者，带着一群败兵在蒙流洞窟设伏，遇到硬茬便转做买卖。他后来投身火山官邸，仍擅长把危险差事推给别人。官邸散去后，他却惦记着把异国舞者的打击乐器交还塔妮丝，个中缘由没有说透。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%B8%95%E5%A5%87%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/7/7b/Patches-npc-photo-elden-ring-wiki-guide-300px-min.png"
     },
     {
       "id": "rya",
       "name": "菈雅",
-      "description": "火山官邸的招募者，受塔妮丝照顾。她在官邸逐渐发现自己的出身，会请玩家替她保守秘密。",
+      "description": "菈雅为火山官邸招揽褪色者，也是官邸之主塔妮丝的养女。她原名泽菈雅丝，真正的模样是蛇人，出生牵涉到官邸隐秘的仪式。她想弄清自己是怎么出生、又如何被塔妮丝收养的，希望有一天能再由衷地称她为母亲。",
       "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%8B%9B%E5%8B%9F%E8%80%85%E2%80%9D%E8%8F%88%E9%9B%85%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
       "aliases": [
         "泽菈雅丝"
-      ]
+      ],
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/d/d7/Rya_npcs_elden_ring_wiki_guide_300px.png"
     },
     {
       "id": "tanith",
       "name": "塔妮丝",
-      "description": "经营火山官邸的女主人。她以书信派发狩猎委托，并为完成委托的褪色者引见拉卡德。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E7%81%AB%E5%B1%B1%E5%AE%98%E9%82%B8%E4%B9%8B%E4%B8%BB%E2%80%9D%E5%A1%94%E5%A6%AE%E4%B8%9D%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "塔妮丝原是异国舞者，后来成为拉卡德的伴侣，执掌火山官邸，招募褪色者反抗黄金树。拉卡德把自己交给大蛇吞食后，她依然追随他，拒绝以药水抹去相关记忆。至于逐渐察觉身世的养女菈雅，她反而希望能用同一种药水替她减轻痛苦。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E7%81%AB%E5%B1%B1%E5%AE%98%E9%82%B8%E4%B9%8B%E4%B8%BB%E2%80%9D%E5%A1%94%E5%A6%AE%E4%B8%9D%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/2/25/Tanith_npc_elden_ring_wiki_guide_300x.png"
     },
     {
       "id": "bernahl",
       "name": "贝纳尔",
-      "description": "曾在习战者的破屋传授战技的骑士。加入火山官邸后，可以和他合作猎杀王城里的两名褪色者。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AA%91%E5%A3%AB%E8%B4%9D%E7%BA%B3%E5%B0%94%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "贝纳尔曾是有资格成为艾尔登之王的褪色者，直到自己的指头女巫投身火焰。他在习战者的破屋传授战技，后来以叛律者的身份为火山官邸狩猎同类。官邸散去后，他仍决意向黄金树复仇，以此告慰死去的同伴。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%AA%91%E5%A3%AB%E8%B4%9D%E7%BA%B3%E5%B0%94%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/c/cb/Knight_bernahl_npcs_elden_ring_wiki_guide.png"
     },
     {
       "id": "corhyn",
       "name": "柯林",
-      "description": "在圆桌厅堂传授祷告的圣职人员。他离开圆桌后追随金面具先生，一同研究黄金律法。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9C%A3%E8%81%8C%E4%BA%BA%E5%91%98%E6%9F%AF%E6%9E%97%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "柯林是圆桌厅堂传授祷告的圣职人员，希望有朝一日能辅佐继承王位的褪色者。他仰慕金面具先生，离开圆桌后成为其弟子，用笔记录对方以手指动作推演出的思想。当老师开始怀疑黄金律法是否完满时，柯林对老师的敬重与自己的信仰有了冲突。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9C%A3%E8%81%8C%E4%BA%BA%E5%91%98%E6%9F%AF%E6%9E%97%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/a/a1/Brother_corhyn_npcs_elden_ring_wiki_guide.png"
     },
     {
       "id": "goldmask",
       "name": "金面具先生",
-      "description": "极少开口的黄金律法研究者。他用手指动作推演律法，柯林则负责记录他的发现。",
+      "description": "金面具先生曾在交界地之外预见赐福的指引，回到交界地后潜心研究黄金律法。他以手指动作表达推演，由追随他的柯林记录，也曾质疑猎杀死诞者的狂热。他最终把律法动荡的根源归于诸神的反复无常，并留下尝试修正这一缺陷的卢恩。",
       "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%87%91%E9%9D%A2%E5%85%B7%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
       "aliases": [
         "金面具"
-      ]
+      ],
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/2/2c/Goldmask_npcs_elden_ring_wiki_guide300px.png"
     },
     {
       "id": "hyetta",
       "name": "海妲",
-      "description": "循着灯火旅行的盲眼少女。她以葡萄指引旅途，会在王城地下解释三指与癫火的主张。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%8E%A2%E5%AF%BB%E7%81%AF%E7%81%AB%E2%80%9D%E6%B5%B7%E5%A6%B2%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "海妲生来视力微弱，希望循着吃下「葡萄」后感到的微光找到使命，成为指头女巫。她得知所谓葡萄其实是人的眼球后，仍继续前行，最终也开始传述三指与癫火的主张。她在伊蕾娜死后出现，两人容貌相同，游戏留下了线索，但没有明说她们究竟是什么关系。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E2%80%9C%E6%8E%A2%E5%AF%BB%E7%81%AF%E7%81%AB%E2%80%9D%E6%B5%B7%E5%A6%B2%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/0/07/Hyetta_2_fix_npcs_elden_ring_wiki_300px.png"
     },
     {
       "id": "dung_eater",
       "name": "食粪者",
-      "description": "以红色身影出现在圆桌厅堂的人物，肉身被关在王城地下。他收集温床的诅咒，为绝望诅咒时代结局留下修复卢恩。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%A3%9F%E7%B2%AA%E8%80%85%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "食粪者生前是恶名昭彰的杀人者，因受赐福而成为褪色者，肉身被囚禁在王城地下。他把温床的诅咒留在死者身上，断绝其灵魂回归黄金树的道路。他企图让诅咒延及后代，最终成为所有人在出生时便要承受的命运。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E9%A3%9F%E7%B2%AA%E8%80%85%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/4/46/Dung_eater_npcs_elden_ring_wiki_guide_300px.png"
     },
     {
       "id": "irina",
       "name": "伊蕾娜",
-      "description": "逃出摩恩城的少女。她留在献祭大桥南侧，请玩家把信交给仍在城中坚守的父亲。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E6%91%A9%E6%81%A9%E7%9A%84%E4%BC%8A%E8%95%BE%E5%A8%9C%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "伊蕾娜是摩恩城城主艾德格的女儿，自幼视力微弱，一直以布遮眼。城内的混种仆役叛乱后，父亲安排她先行逃离，但同行的人接连遇害。她独自留在献祭大桥附近，把写在染血手帕上的信交给路过的褪色者，希望父亲也能离开险地。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E6%91%A9%E6%81%A9%E7%9A%84%E4%BC%8A%E8%95%BE%E5%A8%9C%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/6/6e/Irina_npcs_elden_ring_wiki_guide.png"
     },
     {
       "id": "edgar",
       "name": "艾德格",
-      "description": "守卫摩恩城的城主，也是伊蕾娜的父亲。获知女儿遇害后，他离开啜泣半岛并踏上复仇之路。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9F%8E%E4%B8%BB%E8%89%BE%E5%BE%B7%E6%A0%BC%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "艾德格是葛瑞克任命的摩恩城城主，也是伊蕾娜的父亲。混种起事后，他先送女儿出城，自己留下来保住城中传承的剑。等他赶到女儿身边时，伊蕾娜已经遇害，他因此发誓复仇，后来以复仇者的身份出现在利耶尼亚。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E5%9F%8E%E4%B8%BB%E8%89%BE%E5%BE%B7%E6%A0%BC%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/d/dc/Edgar-npcs-elden-ring-wiki-guide.png"
     },
     {
       "id": "boggart",
       "name": "流氓",
-      "description": "在煮虾子的破屋做生意的褪色者。处理菈雅的项链后可向他购买食物，他后来也会遇到食粪者。",
-      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E6%B5%81%E6%B0%93%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC"
+      "description": "被称作「流氓」的褪色者曾经坐过牢，亲眼见过同囚的食粪者如何残害他人。他拿了菈雅的项链，又在利耶尼亚卖煮虾、在王城外卖煮螃蟹，愿意把喜欢吃虾的人当朋友。再提到食粪者时，他依然心有余悸，郑重告诫褪色者别去招惹对方。",
+      "dialogue_reference": "https://wiki.biligame.com/eldenring/%E6%B5%81%E6%B0%93%E5%AF%B9%E8%AF%9D%E6%96%87%E6%9C%AC",
+      "portrait_url": "https://static0.fextralifeimages.com/file/eldenring/b/bf/Blackguard-npc-elden-ring-wiki-guide.png"
     }
   ],
   "routes": [

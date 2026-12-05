@@ -10,4 +10,6 @@
 
 `npc_quests_base.json` 和 `npc_quests_dlc.json` 按区域编排 NPC 的位置、支线分岔和错过条件。「查看台词」打开 [BWIKI 法环 NPC 对话档案](https://wiki.biligame.com/eldenring/NPC对话文本)的对应人物页。简介和攻略为中文转述。DLC 入场先决条件见[万代南梦宫的说明](https://en.bandainamcoent.eu/elden-ring/news/elden-ring-how-enter-the-realm-of-shadow)。
 
+人物背景参考游戏对话、道具说明和 [Eldenpedia 人物条目](https://eldenring.wiki.gg/wiki/Characters)。本篇头像使用 [Fextralife 人物页](https://eldenring.wiki.fextralife.com/NPCs)的游戏截图，DLC 头像使用 [Eldenpedia 人物图集](https://eldenring.wiki.gg/wiki/Category:Images_-_Characters)的人物页插图。支持包保存头像链接。
+
 `npc_dialogue_evidence.json` 只记录能在原版 Talk ESD 中找到直接交谈写入路径的标记，对应游戏脚本来自 [ESDLang v0.5.1 的原版 ESD 转储](https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1)，存档块编号取自上文所列的 BST 表。怪物击败、NPC 迁移和道具持有情况都不能单独证明交谈发生过。部分标记会随游戏进度清除，无法确认时保留未知。支线攻略提供手动勾选。
