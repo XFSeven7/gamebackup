@@ -65,7 +65,7 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
     recommended.onclick = () => select(suggested, true);
   }
 
-  const rowHeight = 74;
+  const rowHeight = 116;
   const top = 14;
   function draw(nextPhase) {
     phase = nextPhase;
@@ -98,6 +98,14 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
       name.textContent = from.name;
       summary.textContent = from.summary;
       button.replaceChildren(name, summary);
+      const tagText = from === suggested ? "推荐" : slot.region_route_progress?.[from.id]?.length ? "已确认" : from.optional ? "可选" : "";
+      if (tagText) {
+        const tag = document.createElement("span");
+        tag.className = `region-route-tag${from === suggested ? " is-current" : tagText === "已确认" ? " is-done" : ""}`;
+        tag.setAttribute("aria-hidden", "true");
+        tag.textContent = tagText;
+        button.append(tag);
+      }
       if (from === suggested) button.setAttribute("aria-current", "step");
       map.append(button);
     }
@@ -219,27 +227,28 @@ function renderRouteAssistance(assistance, formatText, summonNote = "召唤前�
     </li>`).join("")}</ul>`;
 }
 
-function routeConnection(from, to, rowHeight, top) {
+function routeConnection(from, to, rowHeight, top, nodeHeight = 78) {
+  const half = nodeHeight / 2;
   const x = (node) => node.column * 100 + 50;
   const y = (node) => top + node.row * rowHeight;
   const edge = 47;
   if (from.row === to.row) {
     const direction = Math.sign(to.column - from.column);
-    return `M${x(from) + direction * edge} ${y(from) + 25} H${x(to) - direction * edge}`;
+    return `M${x(from) + direction * edge} ${y(from) + half} H${x(to) - direction * edge}`;
   }
   if (from.column === to.column && Math.abs(to.row - from.row) > 1) {
     const side = from.column === 4 ? -1 : 1;
-    return `M${x(from) + side * edge} ${y(from) + 25} H${x(from) + side * 51}
-      V${y(to) + 25} H${x(to) + side * edge}`;
+    return `M${x(from) + side * edge} ${y(from) + half} H${x(from) + side * 51}
+      V${y(to) + half} H${x(to) + side * edge}`;
   }
   if (to.row < from.row && to.column !== from.column) {
     const direction = Math.sign(to.column - from.column);
-    return `M${x(from) + direction * edge} ${y(from) + 25} H${x(from) + direction * 53}
-      V${y(to) + 25} H${x(to) - direction * edge}`;
+    return `M${x(from) + direction * edge} ${y(from) + half} H${x(from) + direction * 53}
+      V${y(to) + half} H${x(to) - direction * edge}`;
   }
   const down = to.row > from.row;
-  const start = y(from) + (down ? 51 : 0);
-  const end = y(to) + (down ? -2 : 53);
+  const start = y(from) + (down ? nodeHeight + 1 : 0);
+  const end = y(to) + (down ? -2 : nodeHeight + 3);
   const mid = (start + end) / 2;
   return `M${x(from)} ${start} V${mid} H${x(to)} V${end}`;
 }

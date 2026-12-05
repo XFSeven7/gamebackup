@@ -1,0 +1,115 @@
+#graphWrap { position: absolute; inset: 0; overflow: hidden; }
+#graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+#graph text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+
+/* 悬浮工具条 */
+#graphPane .graph-tools {
+  gap: var(--sp-2); padding: 6px 10px; background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow-2);
+  backdrop-filter: blur(8px);
+}
+.graph-tools .toggle { font-size: var(--fs-sm); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.graph-tools .toggle:hover { color: var(--text); }
+.graph-tools .tools-sep { width: 1px; height: 18px; background: var(--border); }
+.graph-tools .seg {
+  padding: 2px; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
+}
+.graph-tools .seg button {
+  padding: 3px 12px; border-radius: 999px; background: transparent; color: var(--muted);
+  font-size: var(--fs-sm); border: 0; transition: background var(--ease), color var(--ease);
+}
+.graph-tools .seg button:hover { color: var(--text); }
+.graph-tools .seg button.on { background: var(--accent); color: var(--on-accent); }
+#btnSimplifyGraph {
+  padding: 4px 12px; border-radius: 999px; font-size: var(--fs-sm);
+  background: var(--accent-soft); color: var(--milestone-mark); border: 1px solid var(--accent-line);
+}
+#btnSimplifyGraph:hover { background: var(--accent); color: var(--on-accent); }
+
+/* 左下 / 右下浮层 */
+#btnBossProgress {
+  position: absolute; left: 12px; bottom: 12px; z-index: 6; padding: 7px 16px; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent); border: 0; font-weight: 600; box-shadow: var(--shadow-2);
+}
+#btnBossProgress:hover { background: var(--accent-strong); }
+#bossIndexStatus {
+  position: absolute; left: 12px; bottom: 54px; z-index: 6; margin: 0; padding: 4px 10px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; font-size: var(--fs-sm);
+}
+.graph-corner {
+  position: absolute; right: 12px; bottom: 12px; z-index: 6; display: flex; align-items: center; gap: var(--sp-3);
+  padding: 6px 8px 6px 14px; background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow-2); backdrop-filter: blur(8px);
+}
+.graph-legend { display: flex; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--fs-xs); }
+.graph-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.lg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.lg-current { background: var(--current); box-shadow: 0 0 0 3px var(--current-soft); }
+.lg-milestone { background: var(--accent); }
+.lg-auto { width: 6px; height: 6px; background: var(--faint); }
+.lg-line { width: 16px; height: 0; border-top: 2px solid var(--accent-line); }
+#btnFit { padding: 4px 12px; border-radius: 999px; font-size: var(--fs-sm); background: var(--surface-3); color: var(--text); border: 1px solid var(--border); }
+#btnFit:hover { background: var(--accent); color: var(--on-accent); }
+#btnFit[hidden] { display: none; }
+
+/* 节点与连线 */
+.node { cursor: pointer; }
+.node .dot { stroke: var(--surface-1); stroke-width: 2; transition: r var(--ease); }
+.node .dot.is-plain { fill: var(--faint); }
+.node .dot.is-start { fill: var(--success); }
+.node .dot.is-milestone { fill: var(--accent); }
+.node .dot.is-current { fill: var(--current); stroke: var(--current-soft); stroke-width: 3; }
+.node .halo { fill: var(--current-soft); stroke: var(--current); stroke-opacity: 0.4; }
+.node .sel-ring { fill: none; stroke: var(--text-strong); stroke-width: 2; }
+.node:hover .dot { stroke: var(--text-strong); }
+.node.auto { opacity: 0.5; }
+.node.auto:hover, .node.milestone, .node.on-line, .node.selected { opacity: 1; }
+.node .milestone-mark { fill: var(--milestone-mark); }
+.node .remark { fill: var(--text); }
+.node.selected .remark { fill: var(--accent); }
+.node .node-time { fill: var(--muted); }
+.node .cur-badge { fill: var(--current); }
+#graph .edge { stroke: var(--border-strong); stroke-width: 1.4; stroke-linecap: round; opacity: 0.75; }
+#graph .edge.cur { stroke: var(--current); stroke-width: 2.5; opacity: 0.9; }
+#graph .edge.picked { stroke: var(--accent); stroke-width: 3; opacity: 1; }
+#graph.hide-remarks .remark { opacity: 0; pointer-events: none; }
+#graph.hide-remarks .node:hover .remark { opacity: 1; }
+
+/* Boss 进度 */
+#bossProgressStatus { margin: 0 0 var(--sp-3); color: var(--muted); font-size: var(--fs-sm); }
+#bossProgressSummary {
+  margin-bottom: var(--sp-4); padding: var(--sp-4); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.boss-count { display: flex; align-items: baseline; gap: 6px; }
+.boss-count strong { font-size: 36px; line-height: 1; color: var(--success); font-variant-numeric: tabular-nums; }
+.boss-count span { font-size: var(--fs-lg); color: var(--muted); }
+.boss-count-label { margin: 4px 0 10px; color: var(--muted); font-size: var(--fs-sm); }
+.boss-bar { height: 8px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+.boss-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--success)); border-radius: 999px; }
+#bossProgressList { list-style: none; margin: 0; padding: 0; }
+.boss-timeline-group {
+  margin: var(--sp-4) 0 var(--sp-2); color: var(--milestone-mark); font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.04em;
+}
+.boss-timeline-event {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2);
+  position: relative; margin-left: 6px; padding: 8px 10px 8px 20px; border-left: 2px solid var(--line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; transition: background var(--ease);
+}
+.boss-timeline-event:hover { background: var(--surface-2); }
+.boss-timeline-event::before {
+  content: ""; position: absolute; top: 50%; left: -7px; width: 12px; height: 12px; margin-top: -6px;
+  background: var(--surface-1); border: 2px solid var(--faint); border-radius: 50%;
+}
+.boss-timeline-event[data-unlocked] { border-left-color: var(--success); }
+.boss-timeline-event[data-unlocked]::before { background: var(--success); border-color: var(--success); }
+.boss-timeline-event:not([data-unlocked]) strong { color: var(--muted); }
+.boss-timeline-state {
+  white-space: nowrap; padding: 2px 10px; border-radius: 999px; font-size: var(--fs-xs);
+  color: var(--muted); background: var(--surface-3);
+}
+.boss-timeline-state.is-done { color: var(--success); background: var(--success-soft); }
+.boss-timeline-state.is-unknown { color: var(--current); background: var(--current-soft); }
+.boss-timeline-location { display: block; color: var(--muted); font-size: var(--fs-sm); }
+.boss-timeline-detail { white-space: pre-line; text-align: right; font-variant-numeric: tabular-nums; border-radius: var(--radius-sm); }

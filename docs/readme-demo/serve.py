@@ -41,6 +41,8 @@ class Handler(SimpleHTTPRequestHandler):
         )
         html = html.replace('<script src="app.js"></script>', inject + '  <script src="/ui/app.js"></script>')
         html = html.replace('href="style.css"', 'href="/ui/style.css"')
+        html = html.replace('src="region-route.js"', 'src="/ui/region-route.js"')
+        html = html.replace('src="github-mark-white.png"', 'src="/ui/github-mark-white.png"')
         self._send_content(html, "text/html; charset=utf-8")
 
     def _send_content(self, content, content_type):

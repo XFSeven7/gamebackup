@@ -1,0 +1,169 @@
+/* ===== 现在优先做：行动卡 ===== */
+#npcQuestGuide {
+  margin-bottom: var(--sp-3); padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--accent); border-radius: var(--radius); box-shadow: var(--shadow-1);
+}
+.npc-quest-guide-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.npc-quest-guide-heading h2 { margin: 0; font-size: var(--fs-lg); color: var(--text-strong); }
+#npcQuestDetails h3 { margin: 0; font-size: var(--fs-md); color: var(--text); }
+.npc-quest-guide-heading label { margin-inline-start: auto; color: var(--muted); font-size: var(--fs-sm); }
+.npc-quest-guide-heading select { margin-inline-start: var(--sp-1); }
+#npcQuestPriorities { list-style: none; counter-reset: prio; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
+#npcQuestPriorities li {
+  counter-increment: prio; display: grid; grid-template-columns: 24px auto minmax(0, 1fr);
+  align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  font-size: var(--fs-sm); line-height: 1.6;
+}
+#npcQuestPriorities li::before {
+  content: counter(prio); display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: var(--fs-sm); font-weight: 600;
+}
+#npcQuestPriorities li.is-risk { background: var(--current-soft); border-color: transparent; }
+#npcQuestPriorities li.is-risk::before { background: var(--current); color: var(--bg); }
+#npcQuestPriorities li.is-risk .npc-priority-text::before { content: "易错过 · "; color: var(--current); font-weight: 600; }
+#npcQuestPriorities button {
+  padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent-line);
+  background: var(--accent-soft); color: var(--milestone-mark); font-size: var(--fs-sm); cursor: pointer;
+  transition: background var(--ease);
+}
+#npcQuestPriorities button:hover { background: var(--accent); color: var(--on-accent); }
+#npcQuestPriorities button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ===== 左栏：列表与搜索 ===== */
+.npc-quest-navigation { display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; }
+#npcQuestSearch {
+  width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2); color: var(--text); font: inherit; transition: border-color var(--ease);
+}
+#npcQuestSearch::placeholder { color: var(--faint); }
+#npcQuestSearch:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
+#npcQuestList { display: flex; flex-direction: column; gap: 2px; }
+#npcQuestList li {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: var(--sp-2);
+  padding-inline-start: var(--sp-2); border: 1px solid transparent; border-radius: var(--radius-sm);
+  transition: background var(--ease);
+}
+#npcQuestList li:hover { background: var(--surface-2); }
+#npcQuestList li:has([aria-pressed="true"]) { background: var(--accent-soft); border-color: var(--accent-line); }
+#npcQuestList button[data-key] { align-items: center; min-height: 46px; border-color: transparent; padding-inline: 4px; }
+#npcQuestList button[data-key]:hover, #npcQuestList button[data-key][aria-pressed="true"] { background: transparent; border-color: transparent; }
+#npcQuestList .npc-quest-portrait { width: 36px; height: 36px; border-radius: var(--radius-sm); }
+#npcQuestList .collection-count { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: var(--fs-xs); }
+#npcQuestList .collection-highlight {
+  display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--accent-soft); color: var(--milestone-mark); line-height: 1.7;
+}
+#npcQuestList .collection-count:has(.collection-highlight) { color: var(--faint); }
+
+/* ===== 右侧详情 ===== */
+#npcQuestDetails { overflow-y: auto; overscroll-behavior: contain; padding-inline-end: var(--sp-1); }
+.npc-quest-title {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 0 var(--sp-3);
+  margin-bottom: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line);
+}
+.npc-quest-title h2 { margin: 0; font-size: var(--fs-xl); color: var(--text-strong); }
+.npc-quest-title .npc-quest-portrait { width: 64px; height: 64px; border-radius: var(--radius); }
+.npc-dialogue-open, .npc-dialogue-link { font-size: var(--fs-sm); white-space: nowrap; }
+.npc-dialogue-open, a.npc-dialogue-link {
+  padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--accent); background: var(--accent);
+  color: var(--on-accent); text-decoration: none; cursor: pointer; transition: background var(--ease);
+}
+.npc-dialogue-open:hover, a.npc-dialogue-link:hover { background: var(--accent-strong); }
+.npc-quest-bio { margin: 0 0 var(--sp-3); line-height: 1.7; color: var(--text); }
+#npcQuestDetails .save-summary-facts, #routeNpcDetails .save-summary-facts {
+  padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.npc-dialogue-evidence { display: block; margin-top: 3px; color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
+.npc-guide-locations { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.npc-guide-locations summary { cursor: pointer; color: var(--text); font-size: var(--fs-md); }
+.npc-guide-locations ul { margin: var(--sp-2) 0 0; padding-inline-start: 18px; }
+.npc-guide-locations li + li { margin-top: 5px; }
+
+/* ===== 路线时间线 ===== */
+.npc-guide-route { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.npc-guide-route h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-md); }
+.npc-quest-blocked { margin: var(--sp-1) 0; padding: 4px var(--sp-2); border-radius: var(--radius-sm); background: var(--warn-soft); color: var(--warn); font-size: var(--fs-sm); }
+.npc-quest-steps { list-style: none; counter-reset: step; margin: var(--sp-3) 0 0; padding: 0; }
+.npc-quest-steps li { counter-increment: step; position: relative; margin: 0; padding: 0 0 var(--sp-3) 34px; line-height: 1.6; }
+.npc-quest-steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center;
+  width: 22px; height: 22px; border-radius: 50%; background: var(--surface-3); border: 1px solid var(--border-strong);
+  color: var(--muted); font-size: var(--fs-xs); font-weight: 600;
+}
+.npc-quest-steps li::after { content: ""; position: absolute; left: 11px; top: 24px; bottom: 2px; width: 1px; background: var(--border); }
+.npc-quest-steps li:last-child { padding-bottom: 0; }
+.npc-quest-steps li:last-child::after { display: none; }
+.npc-quest-steps li:has(input:checked)::before { content: "✓"; background: var(--success); border-color: var(--success); color: var(--bg); }
+.npc-quest-steps li:has(input:checked)::after { background: var(--success); }
+.npc-quest-steps li:has(input:checked) > label > span { color: var(--muted); }
+.npc-quest-steps li:has(input:disabled:not(:checked)) > label > span { color: var(--faint); text-decoration: line-through; }
+.npc-quest-steps label { display: flex; gap: var(--sp-2); align-items: start; cursor: pointer; }
+.npc-quest-steps input { margin-top: 5px; accent-color: var(--success); flex: none; }
+.npc-quest-steps small { display: block; color: var(--faint); font-size: var(--fs-xs); }
+.npc-step-area { margin-top: 2px; padding: 1px 8px; font-size: var(--fs-sm); }
+.npc-step-risk, .npc-step-record { margin: 4px 0 0; padding: 3px var(--sp-2); border-radius: var(--radius-sm); font-size: var(--fs-sm); line-height: 1.6; }
+.npc-step-risk { background: var(--current-soft); color: var(--current); }
+.npc-step-risk::before { content: "⚠ "; }
+.npc-step-record { background: var(--accent-soft); color: var(--milestone-mark); }
+.npc-step-record::before { content: "● "; font-size: var(--fs-xs); }
+
+/* ===== 弹窗：NPC 专属覆盖 ===== */
+#routeNpcPanel { width: min(680px, calc(100% - 32px)); }
+#routeNpcDetails .npc-quest-title { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
+#routeNpcDetails .npc-quest-title form { grid-column: 4; }
+#routeNpcDetails h3 { margin: 0; font-size: var(--fs-md); }
+#routeNpcDetails .npc-guide-route h3 { margin: 0 0 var(--sp-1); }
+
+#npcPortraitPanel { width: min(360px, calc(100% - 32px)); text-align: center; }
+#npcPortraitPanel .npc-dialogue-header { justify-content: center; }
+#npcPortraitPanel .npc-dialogue-header h2 { flex: none; margin: 0; }
+#npcPortraitImage {
+  display: block; width: 100%; height: min(300px, max(100px, 65vh)); object-fit: contain; margin-top: var(--sp-3);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
+}
+
+.npc-dialogue-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.npc-dialogue-header h2 { flex: 1; margin: 0; }
+#npcDialoguePanel[open] { display: flex; flex-direction: column; gap: var(--sp-3); width: min(980px, calc(100% - 32px)); height: min(780px, calc(100% - 32px)); }
+.npc-dialogue-layout { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2.2fr); gap: var(--sp-4); flex: 1; min-height: 0; }
+.npc-dialogue-nav { display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid var(--line); padding-inline-end: var(--sp-3); }
+.npc-dialogue-nav h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--muted); font-weight: 500; letter-spacing: .04em; }
+#npcDialogueTriggers, #npcDialogueLines { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-inline-end: var(--sp-2); }
+#npcDialogueTriggers { list-style: none; margin: 0; padding-inline-start: 0; display: flex; flex-direction: column; gap: 2px; }
+#npcDialogueTriggers button {
+  width: 100%; text-align: start; overflow-wrap: anywhere; background: transparent; border: 1px solid transparent;
+  border-inline-start: 3px solid transparent; border-radius: var(--radius-sm); padding: 6px var(--sp-2); line-height: 1.5; font-size: var(--fs-sm);
+}
+#npcDialogueTriggers button:hover { background: var(--surface-2); }
+#npcDialogueTriggers button.npc-dialogue-stage { border-color: var(--line); background: var(--surface-2); }
+#npcDialogueTriggers button[aria-current="location"] { background: var(--accent-soft); border-color: var(--accent-line); border-inline-start-color: var(--accent); color: var(--text-strong); }
+#npcDialogueTriggers button small { display: inline-block; margin-top: 2px; padding: 0 6px; border-radius: 999px; background: var(--current-soft); color: var(--current); font-size: var(--fs-xs); }
+#npcDialogueLines { padding: 0 var(--sp-3) var(--sp-3) 0; font-size: var(--fs-md); line-height: 1.7; }
+#npcDialogueLines :is(h3, p) { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+#npcDialogueLines h3 {
+  position: sticky; top: 0; z-index: 1; margin: var(--sp-4) 0 var(--sp-2); padding: 6px 0;
+  background: var(--surface-1); border-bottom: 1px solid var(--line); color: var(--milestone-mark); font-size: var(--fs-md);
+}
+#npcDialogueLines h3:first-child { margin-top: 0; }
+#npcDialogueLines p {
+  width: fit-content; max-width: 92%; margin: 0 0 var(--sp-2); padding: 8px var(--sp-3);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius) var(--radius) var(--radius) 2px;
+}
+#npcDialogueLines .npc-dialogue-stage { background: var(--accent-soft); border-color: var(--accent-line); box-shadow: -3px 0 0 var(--accent); }
+#npcDialogueLines h3.npc-dialogue-stage { background: var(--surface-1); box-shadow: none; border-bottom-color: var(--accent); color: var(--accent); }
+.npc-dialogue-unused, #npcDialoguePanel footer a { color: var(--muted); font-size: var(--fs-sm); }
+#npcDialogueLines p.npc-dialogue-unused { color: var(--faint); background: transparent; border-style: dashed; }
+
+/* ===== 头像 ===== */
+.npc-quest-portrait { position: relative; width: 52px; height: 52px; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+button.npc-quest-portrait:enabled { cursor: zoom-in; }
+button.npc-quest-portrait:enabled:is(:hover, :focus-visible) { border-color: var(--accent); }
+button.npc-quest-portrait:disabled { cursor: default; }
+.npc-quest-portrait:not(:has(img.loaded))::before,
+.npc-quest-portrait:not(:has(img.loaded))::after { content: ""; position: absolute; left: 50%; translate: -50% 0; background: var(--muted); opacity: .55; }
+.npc-quest-portrait::before { top: 20%; width: 24%; height: 24%; border-radius: 50%; }
+.npc-quest-portrait::after { top: 52%; width: 52%; height: 30%; border-radius: 50% 50% 20% 20%; }
+.npc-quest-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+.npc-quest-portrait img.loaded { visibility: visible; }

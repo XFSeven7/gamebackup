@@ -127,6 +127,16 @@ function onReady(fn) {
   else window.addEventListener("pywebviewready", fn);
 }
 
+onReady(async () => {
+  try {
+    const version = await api().app_version();
+    if (version) {
+      document.querySelector(".brand-version").textContent = version;
+      document.title = `存档助手 ${version}`;
+    }
+  } catch {}
+});
+
 async function showAvailableUpdate(manual = false) {
   const check = $("settingsCheckUpdate");
   if (check.disabled) return;
@@ -278,12 +288,13 @@ async function refreshItems() {
     const name = it.display_name || it.name;
     const size = it.size_text || formatBytes(it.size_bytes);
     const detail = !it.available ? "找不到存档文件夹" : it.paused ? `已暂停 · ${size}` : `备份 ${size}`;
+    const state = !it.available ? "missing" : it.paused ? "paused" : "watching";
     const summaryIcon = it.summary_supported ? `
       <svg class="item-summary-icon" viewBox="0 0 16 16" role="img" aria-label="支持存档摘要">
         <title>支持存档摘要</title>
         <path d="M4 1.75h5l3 3v9.5H4z M9 1.75v3h3 M6 7h4 M6 9.5h4 M6 12h3" />
       </svg>` : "";
-    const button = gameCard(name, it.icon, detail, summaryIcon);
+    const button = gameCard(name, it.icon, detail, summaryIcon, state);
     button.dataset.itemId = it.id;
     button.title = [name, name !== it.name ? it.name : "", it.path].filter(Boolean).join("\n");
     if (it.id === selectedId) button.setAttribute("aria-current", "true");
@@ -313,7 +324,14 @@ async function refreshItems() {
   if (totalEl) {
     const total = items.reduce((s, it) => s + (Number(it.size_bytes) || 0), 0);
     totalEl.hidden = items.length === 0;
-    totalEl.textContent = items.length ? "总占用 " + formatBytes(total) : "";
+    totalEl.replaceChildren();
+    if (items.length) {
+      const label = document.createElement("span");
+      label.textContent = `${items.length} 个游戏 · 总占用`;
+      const value = document.createElement("strong");
+      value.textContent = formatBytes(total);
+      totalEl.append(label, value);
+    }
   }
   if (!selectedId && items[0]) selectItem(items[0].id);
   else if (items.length === 0) {
@@ -393,9 +411,12 @@ function renderWorkspace() {
   const history = node && node.id !== g.current_id;
   $("workspaceHeader").hidden = false;
   $("workspaceTitle").textContent = items.find((it) => it.id === selectedId)?.display_name || g.item_name;
-  $("saveSummaryNode").textContent = viewingLive ? "游戏当前存档" : node
-    ? [history ? "历史备份" : "当前备份", formatTime(node.time)].filter(Boolean).join(" · ")
-    : "";
+  const badge = $("workspaceBadge");
+  const stateKind = viewingLive ? "live" : node ? (history ? "history" : "current") : "";
+  badge.hidden = !stateKind;
+  badge.dataset.kind = stateKind;
+  badge.textContent = viewingLive ? "游戏当前存档" : history ? "历史备份" : "当前备份";
+  $("workspaceTime").textContent = !viewingLive && node ? formatTime(node.time) : "";
   $("btnRestoreSnapshot").hidden = !history;
   $("liveSummaryControls").hidden = showGraph || !g.summary_supported;
   $("btnShowGraph").textContent = showGraph ? (g.summary_supported ? "返回游戏进度" : "返回存档历史") : "查看分支树";
@@ -409,6 +430,16 @@ function renderWorkspace() {
     renderHistory(g, node);
     loadSaveSummary(g);
   }
+}
+
+function relativeTime(t) {
+  if (!t) return "";
+  const sec = Math.max(0, Date.now() / 1000 - t);
+  if (sec < 60) return "刚刚";
+  if (sec < 3600) return `${Math.floor(sec / 60)} 分钟前`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)} 小时前`;
+  if (sec < 86400 * 30) return `${Math.floor(sec / 86400)} 天前`;
+  return "";
 }
 
 function historyTitle(node, g) {
@@ -442,10 +473,32 @@ function renderHistory(g, preview) {
     button.className = "history-row";
     button.dataset.nodeId = node.id;
     if (node.id === preview?.id) button.setAttribute("aria-current", "true");
-    title.textContent = (node.id === g.current_id ? "当前 · " : "") + historyTitle(node, g);
+    const isCurrent = node.id === g.current_id;
+    const milestone = Boolean(node.note || node.tags?.length || node.event_phase || node.boss_milestone ||
+      node.progress_milestones?.length);
+    const kind = isCurrent ? "current" : milestone ? "milestone" : node.auto ? "auto" : "manual";
+    button.dataset.kind = kind;
+    title.textContent = historyTitle(node, g);
     time.textContent = formatTime(node.time);
     if (node.time) time.dateTime = new Date(node.time * 1000).toISOString();
-    button.append(title, time);
+    const meta = document.createElement("span");
+    meta.className = "history-meta";
+    const rel = relativeTime(node.time);
+    if (rel) {
+      const relEl = document.createElement("span");
+      relEl.className = "history-rel";
+      relEl.textContent = rel;
+      meta.append(relEl);
+    }
+    const tag = {current: "当前", milestone: "里程碑", auto: "自动备份", manual: "手动"}[kind];
+    const chip = document.createElement("span");
+    chip.className = "history-chip";
+    chip.textContent = tag;
+    meta.append(chip);
+    const dot = document.createElement("span");
+    dot.className = "history-dot";
+    dot.setAttribute("aria-hidden", "true");
+    button.append(dot, title, meta, time);
     button.onclick = () => {
       livePreview = false;
       selectedNode = node.id === g.current_id ? null : node;
@@ -528,6 +581,14 @@ function renderBossProgress(bosses, unlockedCount, history = []) {
   $("bossProgressStatus").textContent = bosses.length
     ? `${order} · ${supportText(labels, "bossCompleted", "再战已解锁")} ${unlockedCount}/${bosses.length}${unknown ? ` · ${unknown} 项未确认` : ""}`
     : supportText(labels, "bossUnavailable", "这份存档没有可读取的 Boss 进度。");
+  const summary = $("bossProgressSummary");
+  if (summary) {
+    summary.hidden = !bosses.length;
+    const pct = bosses.length ? Math.round((unlockedCount / bosses.length) * 100) : 0;
+    summary.innerHTML = `<div class="boss-count"><strong>${unlockedCount}</strong><span>/ ${bosses.length}</span></div>
+      <div class="boss-count-label">${escapeHtml(supportText(labels, "bossCompleted", "已击败"))} · ${pct}%${unknown ? ` · ${unknown} 项未确认` : ""}</div>
+      <div class="boss-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${bosses.length}" aria-valuenow="${unlockedCount}"><span style="width:${pct}%"></span></div>`;
+  }
   $("bossProgressRetry").hidden = true;
   $("bossProgressList").setAttribute("aria-label", `${$("tabBossProgress").textContent} · ${order}`);
   $("bossProgressList").innerHTML = bosses.map(({name, display_name, unlocked, group, detail, achievement, location}, index) => `
@@ -536,7 +597,7 @@ function renderBossProgress(bosses, unlockedCount, history = []) {
     <li class="boss-timeline-event"${unlocked ? " data-unlocked" : ""}>
       <div><strong>${escapeHtml(location ? name : display_name || name)}${achievement ? achievementStar(`击败${display_name || name}`) : ""}</strong>
         ${location ? `<small class="boss-timeline-location">${escapeHtml(location)}</small>` : ""}</div>
-      <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}">${escapeHtml(detail || (unlocked === null ? "未确认" : unlocked ? complete : pending))}</span>
+      <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}${unlocked ? " is-done" : unlocked === null ? " is-unknown" : ""}">${escapeHtml(detail || (unlocked === null ? "未确认" : unlocked ? complete : pending))}</span>
     </li>`).join("");
   $("bossHistory").hidden = !history.length;
   $("bossHistory").open = false;
@@ -557,7 +618,28 @@ function renderAchievements(achievements) {
   $("achievementRetry").hidden = true;
   $("achievementFilters").hidden = !readable;
   $("achievementList").innerHTML = achievements.map(renderAchievementRow).join("");
+  updateAchievementOverview();
   applyAchievementFilter();
+}
+
+function updateAchievementOverview() {
+  const box = $("achievementOverview");
+  const known = summaryAchievements.filter((entry) => entry.unlocked !== null);
+  if (!known.length) {
+    box.hidden = true;
+    box.replaceChildren();
+    return;
+  }
+  const done = known.filter((entry) => entry.unlocked).length;
+  const percent = Math.round(done / known.length * 100);
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="achievement-ring" style="--p:${percent}" aria-hidden="true"><b>${percent}%</b></div>
+    <div class="achievement-overview-text">
+      <span class="achievement-overview-label">成就完成度</span>
+      <strong class="achievement-overview-count"><span>${done}</span> / ${summaryAchievements.length}</strong>
+      <span class="achievement-overview-sub">还差 ${known.length - done} 项${known.length < summaryAchievements.length ? ` · ${summaryAchievements.length - known.length} 项未读取` : ""}</span>
+    </div>`;
 }
 
 function renderAchievementRow({name, description, target, value, unlocked, unlocked_at}) {
@@ -568,10 +650,13 @@ function renderAchievementRow({name, description, target, value, unlocked, unloc
     : `<progress class="achievement-track" aria-label="${escapeHtml(name)}" value="${value}" max="${target}"></progress>`;
   return `
     <li class="achievement-row" data-completion="${unlocked === null ? "unknown" : unlocked ? "complete" : "incomplete"}">
-      <div class="achievement-title"><strong>${escapeHtml(name)}</strong><span>${status}</span></div>
-      <p>${escapeHtml(description)}</p>
-      ${unlocked_at && !description.includes(unlocked_at) ? `<p>解锁于 ${escapeHtml(unlocked_at)}</p>` : ""}
-      ${bar}
+      <span class="achievement-medal" aria-hidden="true">${unlocked ? "✓" : unlocked === null ? "?" : "★"}</span>
+      <div class="achievement-body">
+        <div class="achievement-title"><strong>${escapeHtml(name)}</strong><span>${status}</span></div>
+        <p>${escapeHtml(description)}</p>
+        ${unlocked_at && !description.includes(unlocked_at) ? `<p class="achievement-time">解锁于 ${escapeHtml(unlocked_at)}</p>` : ""}
+        ${bar}
+      </div>
     </li>`;
 }
 
@@ -601,6 +686,7 @@ function renderAchievementCollections(collections = []) {
   const account = $("achievementAccount");
   const filters = $("achievementFilters");
   const split = collections.length > 0;
+  updateAchievementOverview();
   layout.classList.toggle("collection-split", split);
   sidebar.hidden = !split;
   account.hidden = split;
@@ -771,7 +857,11 @@ function renderNpcQuests(slot) {
         entry?.click();
         entry?.focus();
       };
-      item.append(button, document.createTextNode(step.risk || step.text));
+      item.className = step.risk ? "npc-priority is-risk" : "npc-priority";
+      const text = document.createElement("span");
+      text.className = "npc-priority-text";
+      text.textContent = step.risk || step.text;
+      item.append(button, text);
       return item;
     });
     $("npcQuestPriorities").replaceChildren(...rows);
@@ -780,11 +870,19 @@ function renderNpcQuests(slot) {
   };
   renderPriorities();
 
+  const npcProgressLabel = (quest) => {
+    const own = routes.filter(({names}) => names.includes(quest.name));
+    const open = own.flatMap((route) => route.steps.filter((step) => !step.missed && !complete(route, step)).map((step) => ({route, step})));
+    if (own.some(({blocked}) => blocked) || open.some(({step}) => step.past_deadline)) return "有风险";
+    if (own.length && !open.length) return "已完成";
+    if (own.length && own.some((route) => route.steps.some((step) => complete(route, step)))) return "进行中";
+    return quest.dialogue ? "已对话" : "";
+  };
   const entries = quests.map((quest) => ({
     ...quest,
     display_name: quest.dlc ? `${quest.name} (DLC)` : quest.name,
     badge: quest.supported === false ? "暂不支持" : quest.guide_only || quest.status || (dialogueScope && quest.dialogue) ? "" : "未确认",
-    highlight: quest.dialogue ? "已对话" : "",
+    highlight: npcProgressLabel(quest),
     subtitle: quest.current_location ? quest.location : "",
   }));
   const showDetails = ({name, display_name, description, status, location, current_location, badge, dialogue,
@@ -1055,7 +1153,8 @@ function renderCollectionNavigation(list, entries, controls, onSelect, renderLea
     const marker = highlight ? `<span class="collection-highlight">${escapeHtml(highlight)}</span>` : "";
     button.innerHTML = `<span>${escapeHtml(display_name)}</span>${marker || meta
       ? `<span class="collection-count">${marker}${escapeHtml(meta)}</span>` : ""}
-      ${subtitle ? `<span class="collection-subtitle">${escapeHtml(subtitle)}</span>` : ""}`;
+      ${subtitle ? `<span class="collection-subtitle">${escapeHtml(subtitle)}</span>` : ""}
+      ${Number.isFinite(target) && target > 0 && Number.isFinite(value) ? `<span class="collection-meter${value >= target ? " is-full" : ""}" style="--p:${Math.min(100, Math.round(value / target * 100))}" aria-hidden="true"></span>` : ""}`;
     return button;
   });
   const select = (index) => {
@@ -1083,7 +1182,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
   const missing = exploration ? "未拾取" : "缺少";
   const title = escapeHtml(name);
   return `
-    ${value === null ? "" : `<progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress>`}
+    ${value === null ? "" : `<div class="collection-summary"><strong>${value}<small>/${target}</small></strong><progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress></div>`}
     <div class="collection-filter achievement-filters" role="radiogroup" aria-label="按${exploration ? "拾取" : "拥有"}状态筛选${title}道具">
       ${[["all", "全部"], ["missing", missing], ["owned", owned]].map(([key, label]) =>
         `<label><input type="radio" name="${filterName}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
@@ -1097,7 +1196,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
             ${item.acquisition?.hint ? `<small>获取 · ${escapeHtml(item.acquisition.hint)}</small>` : ""}
             ${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
           ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
-          <td>${item.owned === null ? "未确认" : item.owned ? owned : missing}</td>
+          <td><span class="own-badge">${item.owned === null ? "未确认" : item.owned ? owned : missing}</span></td>
         </tr>`).join("")}</tbody>
     </table>
     <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>
@@ -1168,8 +1267,8 @@ function formatSummaryValue(value) {
   return typeof value === "number" ? value.toLocaleString() : value;
 }
 
-function renderCharacterRows(rows) {
-  return `<dl class="character-detail-list">${rows.map(([name, detail]) =>
+function renderCharacterRows(rows, cards = false) {
+  return `<dl class="character-detail-list${cards ? " is-cards" : ""}">${rows.map(([name, detail]) =>
     `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(detail)}</dd></div>`).join("")}</dl>`;
 }
 
@@ -1208,7 +1307,7 @@ function renderSaveCharacter({loadout, covenants, gestures, spell_collection}, m
     ["gestures", "动作", gestureRows, "未读取到肢体动作数据。", gestureCount],
   ].map(([id, title, rows, empty, count]) => `<section id="character-${id}" aria-label="${title}" hidden>
     ${count ? `<p class="save-summary-meta">${count}</p>` : ""}
-    ${rows?.length ? renderCharacterRows(rows) : `<p class="save-summary-meta">${empty}</p>`}</section>`).join("");
+    ${rows?.length ? renderCharacterRows(rows, true) : `<p class="save-summary-meta">${empty}</p>`}</section>`).join("");
   details.insertAdjacentHTML("beforeend", `<section id="character-spells" aria-label="法术" hidden>
     ${renderCharacterSpells(spell_collection, spells)}</section>`);
   switchCharacterView();
@@ -1220,13 +1319,13 @@ function renderCharacterSpells(collection, memorized) {
   return `
     ${total ? `<p class="save-summary-meta">已获取 ${acquired}/${total} 种 · 含背包与无底木箱中的法术</p>`
       : '<p class="save-summary-meta">未读取到法术收集进度。</p>'}
-    ${memorized?.length ? `<h2>已记忆法术</h2>${renderCharacterRows(memorized)}`
+    ${memorized?.length ? `<h2>已记忆法术</h2>${renderCharacterRows(memorized, true)}`
       : `<p class="save-summary-meta">${memorized ? "尚未记忆法术。" : "未读取到法术记忆栏。"}</p>`}
     ${(collection || []).map(({name, items, value, target}) => `
       <h2>${escapeHtml(name)} <span>${value}/${target}</span></h2>
       <table class="collection-items" aria-label="${escapeHtml(name)}获取状态"><tbody>${items.map((item) => `
         <tr data-ownership="${item.owned ? "owned" : "missing"}"><th scope="row">${escapeHtml(itemDisplayName(item))}</th>
-        <td>${item.owned ? "已获取" : "未获取"}</td></tr>`).join("")}</tbody></table>`).join("")}`;
+        <td><span class="own-badge">${item.owned ? "已获取" : "未获取"}</span></td></tr>`).join("")}</tbody></table>`).join("")}`;
 }
 
 function switchInventoryPlace() {
@@ -1317,11 +1416,11 @@ function renderSaveSlot(slot) {
   const locked = bosses.filter((boss) => !boss.unlocked).map((boss) => boss.display_name || boss.name);
   renderBossProgress(bosses, unlocked.length, slot.boss_history);
   const sections = {
-    goal: slot.facts ? "" : `<p class="save-summary-meta">${label("goal", "当前目标")}</p>
-    <p class="save-summary-goal">${escapeHtml(slot.goal || "暂无目标记录")}</p>`,
+    goal: slot.facts ? "" : `<div class="save-summary-goal-card"><p class="save-summary-meta">${label("goal", "当前目标")}</p>
+    <p class="save-summary-goal">${escapeHtml(slot.goal || "暂无目标记录")}</p></div>`,
     facts: `${supportText(summaryLayout?.labels, "facts", "") ? `<p class="save-summary-meta">${label("facts", "")}</p>` : ""}
     <dl class="save-summary-facts">${facts.map(([label, value]) =>
-      `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(formatSummaryValue(value))}</dd></div>`
+      `<div class="fact-card"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(formatSummaryValue(value))}</dd></div>`
     ).join("")}</dl>`,
     boss: bosses.length ? `<details class="save-summary-section">
       <summary>${label("boss", "Boss 再战进度")}（${unlocked.length}/${bosses.length}）</summary>
@@ -1762,9 +1861,7 @@ function renderGraph(g) {
       const onPicked = picked.has(n.id) && picked.has(p);
       const hi = current.has(n.id) && current.has(p);
       const d = edgePath(x(n.id), y(n.id), x(p), y(p), curveEdges);
-      const stroke = onPicked ? "#3d8bfd" : hi ? "#e6b325" : "#555";
-      const sw = onPicked || hi ? 3 : 1.4;
-      edges += `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" />`;
+      edges += `<path class="edge${onPicked ? " picked" : hi ? " cur" : ""}" d="${d}" fill="none" />`;
     });
   });
   startIds = new Set();
@@ -1783,8 +1880,8 @@ function renderGraph(g) {
     const onPicked = picked.has(n.id);
     const { milestones, showRemark, extra, wide } = nodeLabels.get(n.id);
     const hasMilestone = milestones.length > 0;
-    const r = n.auto && !hasMilestone ? 5 : 7;
-    const fill = isCur ? "#e6b325" : hasMilestone ? "var(--accent)" : isStart ? "#6cbe8a" : "#777";
+    const r = isCur ? 9 : n.auto && !hasMilestone ? 4.5 : 7;
+    const kind = isCur ? "is-current" : hasMilestone ? "is-milestone" : isStart ? "is-start" : "is-plain";
     const remark = isStart ? "起始存档" : nodeRemark(n);
     const labelX = x(n.id) + 14;
     const labelY = y(n.id) - 4;
@@ -1792,16 +1889,18 @@ function renderGraph(g) {
       const label = wide ? clip(text, PROGRESS_LABEL_LENGTH) : text;
       return `<text class="milestone-mark" x="${labelX}" y="${labelY + i * LINE_H}" font-size="13" font-weight="700">${escapeHtml(label)}</text>`;
     }).join("");
-    const title = wide ? `<title>${escapeHtml(milestones.join("\n"))}</title>` : "";
+    const title = `<title>${escapeHtml([remark, formatTime(n.time), ...milestones].filter(Boolean).join("\n"))}</title>`;
     const badge = isCur ? "正在用" : "";
-    const curTxt = badge ? `<text x="${labelX}" y="${y(n.id) - 22}" fill="#e6b325" font-size="12" text-rendering="geometricPrecision">${badge}</text>` : "";
+    const curTxt = badge ? `<text x="${labelX}" y="${y(n.id) - 22}" class="cur-badge" font-size="12" font-weight="700" text-rendering="geometricPrecision">${badge}</text>` : "";
     dots += `<g class="node${n.auto ? " auto" : ""}${hasMilestone ? " milestone" : ""}${sel ? " selected" : ""}${onPicked ? " on-line" : ""}" id="n-${n.id}" data-id="${n.id}">
       ${title}
-      <circle cx="${x(n.id)}" cy="${y(n.id)}" r="${r}" fill="${fill}" stroke="${sel ? "#fff" : "none"}" stroke-width="${sel ? 2.5 : 0}" />
+      ${isCur ? `<circle class="halo" cx="${x(n.id)}" cy="${y(n.id)}" r="${r + 6}" />` : ""}
+      ${sel ? `<circle class="sel-ring" cx="${x(n.id)}" cy="${y(n.id)}" r="${r + 5}" />` : ""}
+      <circle class="dot ${kind}" cx="${x(n.id)}" cy="${y(n.id)}" r="${r}" />
       ${curTxt}
       ${milestoneText}
-      ${showRemark ? `<text class="remark" x="${labelX}" y="${labelY + extra}" fill="${sel ? "#5aa2ff" : "#ddd"}" font-size="13" font-weight="${sel ? 700 : 600}" text-rendering="geometricPrecision">${escapeHtml(remark)}</text>` : ""}
-      <text x="${labelX}" y="${y(n.id) + 14 + extra}" fill="#8a8a8a" font-size="12" text-rendering="geometricPrecision">${escapeHtml(formatTime(n.time))}</text>
+      ${showRemark ? `<text class="remark" x="${labelX}" y="${labelY + extra}" font-size="13" font-weight="${sel ? 700 : 600}" text-rendering="geometricPrecision">${escapeHtml(remark)}</text>` : ""}
+      <text class="node-time" x="${labelX}" y="${y(n.id) + 14 + extra}" font-size="12" text-rendering="geometricPrecision">${escapeHtml(formatTime(n.time))}</text>
     </g>`;
   });
   svg.innerHTML = `<g id="graphCam" transform="translate(${cam.x} ${cam.y}) scale(${cam.k})">${edges}${dots}</g>`;
@@ -1847,10 +1946,11 @@ function formatBossMilestone({names, defeated}, reasons) {
   ].filter(Boolean).join(" · ");
 }
 
-function gameCard(name, icon, detail, badge = "") {
+function gameCard(name, icon, detail, badge = "", state = "") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "game-card";
+  if (state) button.dataset.state = state;
   button.innerHTML = `
     <span class="game-card-art" aria-hidden="true">
       ${escapeHtml(Array.from(name.trim())[0] || "存")}
@@ -1859,7 +1959,8 @@ function gameCard(name, icon, detail, badge = "") {
     <span class="game-card-content">
       <span class="item-name"><span>${escapeHtml(name)}</span>${badge}</span>
       <span class="game-card-detail">${escapeHtml(detail)}</span>
-    </span>`;
+    </span>
+    ${state ? `<span class="game-card-state" aria-hidden="true"></span>` : ""}`;
   button.querySelector("img")?.addEventListener("error", (event) => event.currentTarget.remove());
   return button;
 }
@@ -2345,7 +2446,9 @@ let allPaused = false;
 $("btnPauseAll").onclick = async () => {
   allPaused = !allPaused;
   const r = await api().pause_all(allPaused);
-  $("btnPauseAll").textContent = r.paused ? "继续自动备份" : "暂停自动备份";
+  $("pauseLabel").textContent = r.paused ? "已暂停 · 点击继续" : "自动备份中";
+  $("btnPauseAll").dataset.state = r.paused ? "paused" : "running";
+  $("btnPauseAll").setAttribute("aria-pressed", String(!!r.paused));
 };
 function syncSide() {
   $("side").hidden = !showSide;

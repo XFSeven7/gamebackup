@@ -107,6 +107,9 @@ class Api:
                 "ready": ready,
             }
 
+    def app_version(self) -> str:
+        return APP_VERSION
+
     def update_progress(self) -> dict:
         return self._update_status
 

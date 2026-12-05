@@ -2,33 +2,55 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>存档助手 v1.1.19</title>
+  <title>存档助手</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
-    <div class="brand">存档助手 v1.1.19</div>
-    <button type="button" id="btnSide" aria-controls="side" aria-expanded="true">游戏列表</button>
-    <button type="button" id="btnSaveNow">立即保存</button>
-    <button type="button" id="btnPauseAll">暂停自动备份</button>
-    <button type="button" id="btnSettings">设置</button>
-    <a id="repositoryLink" class="header-link" href="https://github.com/XFSeven7/gamebackup"
-       target="_blank" rel="noopener noreferrer" aria-label="在浏览器打开 GitHub 项目仓库"
-       title="在浏览器打开 GitHub 项目仓库">
-      <img src="github-mark-white.png" alt="" height="18" />
-    </a>
+    <button type="button" id="btnSide" class="btn-ghost btn-icon-text" aria-controls="side" aria-expanded="true">
+      <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12v9H2z M6 3.5v9" /></svg>
+      <span>游戏列表</span>
+    </button>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="6" class="brand-mark-bg" />
+        <path d="M7 8.5h8.5l2 2V17H7z M9.5 8.5v3h4v-3 M9.5 17v-3h5v3" />
+      </svg>
+      <span class="brand-name">存档助手</span>
+      <span class="brand-version"></span>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btnPauseAll" class="status-pill" data-state="running" aria-pressed="false" title="点击暂停或继续自动备份">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="pauseLabel">自动备份中</span>
+      </button>
+      <button type="button" id="btnSaveNow" class="btn-primary">
+        <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h8l2 2v9H3z M5.5 2.5v3.5h4V2.5 M5.5 13.5V9.5h5v4" /></svg>
+        <span>立即保存</span>
+      </button>
+      <span class="header-sep" aria-hidden="true"></span>
+      <button type="button" id="btnSettings" class="btn-ghost btn-icon-text">
+        <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" /><path d="M8 1.5v2 M8 12.5v2 M1.5 8h2 M12.5 8h2 M3.4 3.4l1.4 1.4 M11.2 11.2l1.4 1.4 M3.4 12.6l1.4-1.4 M11.2 4.8l1.4-1.4" /></svg>
+        <span>设置</span>
+      </button>
+      <a id="repositoryLink" class="header-link" href="https://github.com/XFSeven7/gamebackup"
+         target="_blank" rel="noopener noreferrer" aria-label="在浏览器打开 GitHub 项目仓库"
+         title="在浏览器打开 GitHub 项目仓库">
+        <img src="github-mark-white.png" alt="" height="18" />
+      </a>
+    </div>
   </header>
   <main>
     <aside id="side">
       <div class="side-head">
         <h2>我的游戏</h2>
-        <button type="button" id="btnAdd" title="添加游戏存档">+</button>
+        <button type="button" id="btnAdd" class="btn-icon-only" title="添加游戏存档" aria-label="添加游戏存档">+</button>
       </div>
       <div class="side-lists">
         <ul id="itemList"></ul>
         <div class="side-head steam-head">
           <h2>已安装的 Steam 游戏</h2>
-          <button type="button" id="btnScanSteam">刷新</button>
+          <button type="button" id="btnScanSteam" class="btn-ghost btn-sm">刷新</button>
         </div>
         <p id="steamScanStatus" role="status">正在扫描…</p>
         <ul id="steamGameList"></ul>
@@ -39,13 +61,19 @@
          aria-orientation="vertical" aria-controls="side" title="拖动调整宽度，双击恢复默认"></div>
     <div id="workspace">
       <div id="empty">
+        <svg class="empty-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle class="ea-halo" cx="60" cy="60" r="54"/>
+          <path class="ea-folder" d="M24 44a6 6 0 0 1 6-6h18l7 8h35a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6z"/>
+          <path class="ea-arrow" d="M60 80V58m-9 8 9-9 9 9"/>
+        </svg>
+        <h2 class="empty-title">开始守护你的游戏存档</h2>
         <p id="workspaceStatus" role="status">从左侧选择 Steam 游戏，或手动添加。选好存档文件夹后即开始备份。</p>
         <button type="button" id="btnAddBig">选择游戏存档</button>
       </div>
       <div id="workspaceHeader" hidden>
         <div class="workspace-title">
           <h1 id="workspaceTitle"></h1>
-          <p id="saveSummaryNode" class="save-summary-meta"></p>
+          <p id="saveSummaryNode" class="save-summary-meta"><span id="workspaceBadge" class="state-badge" hidden></span><time id="workspaceTime"></time></p>
         </div>
         <div class="workspace-actions">
           <div id="liveSummaryControls" hidden>
@@ -61,18 +89,28 @@
           <div class="graph-tools" aria-label="分支树显示设置">
             <label class="toggle"><input type="checkbox" id="showAuto" /> 显示自动存档</label>
             <label class="toggle"><input type="checkbox" id="showRemarks" checked /> 显示备注</label>
+            <span class="tools-sep" aria-hidden="true"></span>
             <span class="seg" title="树图连线">
               <button type="button" id="btnCurve">曲线</button>
               <button type="button" id="btnStraight">直线</button>
             </span>
-            <button type="button" id="btnSimplifyGraph">简化分支</button>
+            <span class="tools-sep" aria-hidden="true"></span>
+            <button type="button" id="btnSimplifyGraph" title="合并冗余的自动备份，回收空间">简化分支</button>
           </div>
           <div id="graphWrap" hidden>
             <svg id="graph"></svg>
           </div>
           <button type="button" id="btnBossProgress" aria-controls="bossProgress" hidden>Boss 进度</button>
           <p id="bossIndexStatus" role="status" hidden>正在识别存档进展…</p>
-          <button type="button" id="btnFit" hidden title="把整张图放进窗口">最佳展示</button>
+          <div class="graph-corner">
+            <ul class="graph-legend" aria-label="图例">
+              <li><i class="lg-dot lg-current"></i>当前</li>
+              <li><i class="lg-dot lg-milestone"></i>里程碑</li>
+              <li><i class="lg-dot lg-auto"></i>自动</li>
+              <li><i class="lg-line"></i>分支</li>
+            </ul>
+            <button type="button" id="btnFit" hidden title="把整张图放进窗口">最佳展示</button>
+          </div>
         </section>
         <section id="saveSummary" aria-label="游戏进度" hidden>
           <div id="saveSummaryTabs" role="tablist" aria-label="存档详情" hidden>
@@ -96,6 +134,7 @@
           </div>
           <div id="bossProgress" class="save-summary-content" role="tabpanel" aria-labelledby="tabBossProgress" tabindex="0" hidden>
             <p id="bossProgressStatus" role="status"></p>
+            <div id="bossProgressSummary" hidden></div>
             <button type="button" id="bossProgressRetry" hidden>重新读取</button>
             <ol id="bossProgressList" aria-label="Boss 剧情出场顺序"></ol>
             <details id="bossHistory" class="save-summary-section" hidden>
@@ -176,6 +215,7 @@
             <section id="saveInventoryBox" aria-label="无底木箱" hidden></section>
           </div>
           <div id="achievements" class="save-summary-content" role="tabpanel" aria-labelledby="tabAchievements" tabindex="0" hidden>
+            <div id="achievementOverview" hidden></div>
             <div id="achievementLayout">
               <div id="achievementNavigation" hidden>
                 <ul id="achievementCategories" class="collection-navigation" aria-label="成就列表"></ul>
@@ -241,12 +281,12 @@
       <h3 id="softwareUpdateHeading">应用与插件更新</h3>
       <p id="settingsUpdateStatus" class="settings-muted" role="status" hidden></p>
       <p id="settingsSupportUpdateStatus" class="settings-muted" role="status" hidden></p>
-      <button type="button" id="settingsCheckUpdate">检查更新</button>
+      <button type="button" id="settingsCheckUpdate" class="btn-secondary">检查更新</button>
     </section>
     <section class="settings-section" aria-labelledby="backupLocationHeading">
       <h3 id="backupLocationHeading">备份位置</h3>
       <p id="settingsLocation" role="status"></p>
-      <button type="button" id="settingsMove" disabled>更改位置</button>
+      <button type="button" id="settingsMove" class="btn-secondary" disabled>更改位置</button>
     </section>
     <section class="settings-section" aria-labelledby="gameSupportHeading">
       <h3 id="gameSupportHeading">当前支持的游戏</h3>
@@ -255,7 +295,7 @@
       <ul id="gameSupportList"></ul>
     </section>
     <div class="dlg-btns">
-      <button type="button" id="settingsClose" autofocus>关闭</button>
+      <button type="button" id="settingsClose" class="btn-secondary" autofocus>关闭</button>
     </div>
   </dialog>
   <dialog id="updatePanel" class="app-dialog" aria-labelledby="updateVersion">
@@ -271,8 +311,8 @@
       <span id="updateBytes"></span>
     </div>
     <div class="dlg-btns">
-      <button type="button" id="updateLater" autofocus>稍后</button>
-      <button type="button" id="updateNow">立即更新</button>
+      <button type="button" id="updateLater" class="btn-ghost" autofocus>稍后</button>
+      <button type="button" id="updateNow" class="btn-primary">立即更新</button>
     </div>
   </dialog>
   <div id="dlg" hidden>
@@ -280,8 +320,8 @@
       <p id="dlgMsg"></p>
       <input id="dlgInput" type="text" hidden />
       <div class="dlg-btns">
-        <button type="button" id="dlgCancel">取消</button>
-        <button type="button" id="dlgOk">确定</button>
+        <button type="button" id="dlgCancel" class="btn-ghost">取消</button>
+        <button type="button" id="dlgOk" class="btn-primary">确定</button>
       </div>
     </div>
   </div>
