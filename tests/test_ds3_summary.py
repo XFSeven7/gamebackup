@@ -7,6 +7,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from app import Api
 from backup import add_folder, repo_dir, save_now
+from bundled_support.dark_souls_3.items import achievement_collections, spell_collection
 from bundled_support.dark_souls_3.npc import npc_quests
 from bundled_support.dark_souls_3.progress import npc_rows
 from bundled_support.dark_souls_3.quest_routes import quest_routes
@@ -16,6 +17,17 @@ from store import graph
 
 
 class DarkSouls3SummaryTest(unittest.TestCase):
+    def test_achievement_items_have_acquisition_hints(self):
+        groups = achievement_collections(spell_collection({}, {}), {}, {})
+        regions = {node["id"] for node in region_route()["nodes"]}
+        self.assertEqual([group["target"] for group in groups], [34, 27, 35, 107])
+        for item in (item for group in groups for item in group["items"]):
+            with self.subTest(item=item["name"]):
+                source = item["acquisition"]
+                self.assertTrue(source and source["hint"].strip())
+                self.assertTrue(set(source["areas"]))
+                self.assertEqual(set(source["areas"]) - regions, set())
+
     def test_quest_deadline_is_a_reminder_until_completion_is_proven(self):
         guide = {"id": "example", "names": ["示例"], "goal": "目标", "note": "提醒", "steps": [
             {"id": "talk", "area": "shrine", "text": "在祭祀场交谈", "risk": "首领战前交谈",

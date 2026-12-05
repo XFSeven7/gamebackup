@@ -124,6 +124,7 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
       ${node.warnings?.length ? `<section class="region-route-warnings">${list("容易错过", node.warnings)}</section>` : ""}
       ${npcs?.length ? `<h3>本区域的 NPC</h3><ul class="region-route-people">${npcs.join("")}</ul>` : ""}
       ${list("区域目标", node.tasks)}
+      ${renderRegionAcquisitions(slot.achievement_collections, node.id)}
       ${renderRouteAssistance(guide.boss_assistance?.[node.assistance], formatText)}
       ${!npcs?.length && node.npcs.length ? list("NPC 与支线", node.npcs) : ""}
       ${node.note ? `<p class="region-route-note">${formatText(node.note)}</p>` : ""}`;
@@ -153,6 +154,22 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
     select(node, true);
     detail.querySelector("h2").focus({preventScroll: true});
   };
+}
+
+function renderRegionAcquisitions(collections = [], area) {
+  const local = collections.map(({name, items}) => ({
+    name,
+    items: items.filter(({acquisition}) => acquisition?.areas?.includes(area)),
+  })).filter(({items}) => items.length);
+  if (!local.length) return "";
+  const count = local.reduce((total, {items}) => total + items.length, 0);
+  return `<details class="region-route-acquisitions">
+    <summary>本区域的成就道具（${count}）</summary>
+    ${local.map(({name, items}) => `<h3>${escapeHtml(name)}</h3>
+      <ul>${items.map((item) => `<li><strong>${escapeHtml(itemDisplayName(item))}</strong>${
+        item.earliest_journey > 1 ? ` · 第 ${item.earliest_journey} 周目起` : ""
+      } · ${escapeHtml(item.acquisition.hint)}</li>`).join("")}</ul>`).join("")}
+  </details>`;
 }
 
 function renderRoutePreparation(preparation) {

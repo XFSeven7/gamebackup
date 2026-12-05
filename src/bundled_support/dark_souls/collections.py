@@ -11,6 +11,9 @@ from pathlib import Path
 # IDs: https://github.com/darthdemono/sl2-analyzer/tree/main/db_ds1
 # Chinese names: https://github.com/Piroshkiv/DSRSave/blob/master/ds1-save-editor/public/json/item_names_zh.json
 _CATALOG = json.loads(Path(__file__).with_name("collections.json").read_text(encoding="utf-8"))
+# Acquisition references: https://www.goldphantom.com/tools/ds1/achievement-tracker/
+# Forging and drop details: https://darksouls.wikidot.com/rare-weapons
+_ACHIEVEMENT_SOURCES = json.loads(Path(__file__).with_name("achievement_sources.json").read_text(encoding="utf-8"))
 _ITEM_GROUPS = json.loads(Path(__file__).with_name("inventory_names.json").read_text(encoding="utf-8"))["groups"]
 _ITEMS = {(group["type"], int(item_id)): (group["name"], name)
           for group in _ITEM_GROUPS for item_id, name in group["items"].items()}
@@ -150,6 +153,7 @@ def collection_progress(data):
                 "owned": not ids.isdisjoint((item_id, *aliases)),
                 "earliest_journey": 2 if key in _NG_PLUS_ITEMS else 1,
                 "journey_note": _JOURNEY_NOTES.get(key, ""),
+                "acquisition": _ACHIEVEMENT_SOURCES.get(str(item_id)),
                 **dlc_item(category, item_id),
             })
         progress.append({"name": group["name"], "achievement_id": group["achievement_id"],

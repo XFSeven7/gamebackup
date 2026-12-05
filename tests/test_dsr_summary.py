@@ -633,6 +633,19 @@ class DarkSoulsSummaryTests(unittest.TestCase):
             self.assertIn("希夫", items[name]["journey_note"])
         self.assertIn("葛温", items["阳光之枪"]["journey_note"])
 
+    def test_achievement_items_have_acquisition_hints(self):
+        from bundled_support.dark_souls.region_route import REGION_ROUTE
+
+        groups = collection_progress(bytearray(0x60000))
+        regions = {node["id"] for node in REGION_ROUTE["nodes"]}
+        self.assertEqual([group["target"] for group in groups], [47, 24, 19, 23])
+        for item in (item for group in groups for item in group["items"]):
+            with self.subTest(item=item["name"]):
+                source = item["acquisition"]
+                self.assertTrue(source and source["hint"].strip())
+                self.assertTrue(set(source["areas"]))
+                self.assertEqual(set(source["areas"]) - regions, set())
+
     def test_inventory_separates_storage_and_preserves_quantities_and_upgrades(self):
         data = character_bytes()
         for i, (kind, item, count, exists) in enumerate((

@@ -471,6 +471,8 @@ button.npc-quest-portrait:disabled { cursor: default; }
 #regionRouteDetail .save-summary-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
 #regionRouteDetail ul { margin: 0; padding-inline-start: 18px; font-size: 13px; }
 #regionRouteDetail li + li { margin-top: 3px; }
+.region-route-acquisitions { margin-top: 10px; }
+.region-route-acquisitions summary { cursor: pointer; font-weight: 600; }
 .region-route-warnings { margin: 9px 0; padding: 0 0 7px; border-bottom: 1px solid var(--line); }
 #regionRouteDetail .region-route-warnings h3 { color: var(--current); }
 #regionRouteDetail .region-route-people { list-style: none; padding: 0; }

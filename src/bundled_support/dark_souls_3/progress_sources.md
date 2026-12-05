@@ -15,3 +15,5 @@
 `portraits.json` 记录 NPC 头像和台词的在线来源。主要来源是 LeMinerva 的[《黑暗之魂 3 对话》](https://leminerva.github.io/Dark-Souls-Documents/dialogue3.html)，其他头像和拉普的英语台词来自 [Dark Souls III Wikidot](https://darksouls3.wikidot.com/npcs)。隆道尔的白影、法兰老狼和费莲诺尔的头像来自 [Fextralife](https://darksouls3.wiki.fextralife.com/NPCs)。支持包只分发来源链接。
 
 `npc_profiles.json` 按角色整理背景简介，参考[游戏对话](https://leminerva.github.io/Dark-Souls-Documents/dialogue3.html)和 [Dark Souls III Wikidot 角色与装备页收录的游戏内描述](https://darksouls3.wikidot.com/npcs)。例如雷多的交游见[雷多大锤的说明](https://darksouls3.wikidot.com/equipmentgroup:ledo-s-great-hammer)，丹涅尔的经历见[咒术送别火与浮空混沌的说明](https://darksouls3.wikidot.com/npc:livid-pyromancer-dunnel#toc0)。简介为中文转述，剧情传闻与装备线索保留其不确定性。
+
+成就道具的获取资料按存档道具编号和推图路线节点整理，参考 [Dark Souls III Cheat Sheet](https://zkjellberg.github.io/dark-souls-3-cheat-sheet/) 及对应的道具资料。路线按能实际拿到道具的区域显示，例如法术贩售地点和灵魂炼成地点。提示中也会列出已核实的卷轴、典籍、Boss 灵魂等前置条件。

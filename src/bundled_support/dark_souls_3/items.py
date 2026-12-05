@@ -20,6 +20,13 @@ def _tables():
             {int(key): journey for key, journey in data["ring_journeys"].items()})
 
 
+@lru_cache(maxsize=1)
+def _achievement_sources():
+    return {int(item_id): source
+            for filename in ("achievement_spell_sources.json", "achievement_ring_sources.json")
+            for item_id, source in json.loads(Path(__file__).with_name(filename).read_text(encoding="utf-8")).items()}
+
+
 def _item(item_id):
     names, _ = _tables()
     entry = names.get(item_id)
@@ -56,9 +63,11 @@ def spell_collection(inventory, storage):
     held = inventory.keys() | storage.keys()
     groups = defaultdict(list)
     names, _ = _tables()
+    sources = _achievement_sources()
     for item_id, (kind, name, *dlc) in names.items():
         if kind in (6, 7, 8) and item_id not in _NON_COLLECTIBLE_SPELLS:
-            groups[kind].append({"name": name, "dlc": bool(dlc), "owned": item_id in held})
+            groups[kind].append({"name": name, "dlc": bool(dlc), "owned": item_id in held,
+                                 "acquisition": sources.get(item_id)})
     return [{"name": _GROUPS[kind], "items": items, "target": len(items),
              "value": sum(item["owned"] for item in items)} for kind, items in sorted(groups.items())]
 
@@ -66,7 +75,9 @@ def spell_collection(inventory, storage):
 def achievement_collections(spells, inventory, storage):
     held = inventory.keys() | storage.keys()
     _, ring_journeys = _tables()
-    rings = [{**item_label(item_id), "owned": item_id in held, "earliest_journey": journey}
+    sources = _achievement_sources()
+    rings = [{**item_label(item_id), "owned": item_id in held, "earliest_journey": journey,
+              "acquisition": sources.get(item_id)}
              for item_id, journey in ring_journeys.items()]
     rings.sort(key=lambda row: (row["earliest_journey"], row["name"]))
     collections = [("ACH10", "所有的魔法"), ("ACH11", "所有的咒术"), ("ACH12", "所有的奇迹")]
