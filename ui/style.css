@@ -273,6 +273,7 @@ li.line.current { font-weight: 700; color: var(--current); }
 }
 .boss-timeline-event[data-unlocked]::before { background: var(--accent); }
 .boss-timeline-state { white-space: nowrap; color: var(--muted); font-size: 12px; }
+.boss-timeline-location { display: block; color: var(--muted); font-size: 12px; }
 .boss-timeline-detail { white-space: pre-line; text-align: right; font-variant-numeric: tabular-nums; }
 #achievementStatus { margin: 0 0 8px; color: var(--muted); }
 #saveSummary:not([hidden]):has(.save-summary-content:not([hidden]) > .collection-split:not([hidden])) {

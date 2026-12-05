@@ -11,6 +11,9 @@ from dulwich.objects import Blob, Commit, Tree
 from dulwich.repo import Repo
 
 from .achievements import steam_achievements
+from .bosses import boss_progress
+from .collections import collection_progress
+from .route import recommended_region, region_progress, region_route
 from .save import read_save, save_account
 
 
@@ -47,9 +50,10 @@ def _new_kills(slot: dict, old: dict | None) -> list[str]:
     current_journey = slot["facts"].get("当前周目")
     if not current_journey or current_journey != old["facts"].get("当前周目"):
         return []
-    previously_alive = {boss["name"] for boss in old["boss_progress"] or [] if not boss["unlocked"]}
-    return [boss["name"] for boss in slot["boss_progress"] or []
-            if boss["unlocked"] and boss["name"] in previously_alive]
+    previously_alive = {boss["id"] for boss in old["boss_progress"] or []
+                        if boss["unlocked"] is False}
+    return [boss.get("display_name") or boss["name"] for boss in slot["boss_progress"] or []
+            if boss["unlocked"] is True and boss["id"] in previously_alive]
 
 
 def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
@@ -72,6 +76,7 @@ def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
 
     result = []
     for slot in slots:
+        bosses = slot["boss_progress"] or boss_progress()
         old = previous.get(slot["index"])
         if old is not None and not _same_character(slot, old):
             old = None
@@ -86,14 +91,16 @@ def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
         result.append({
             "index": slot["index"], "label": slot["label"], "play_time": slot["play_time"],
             "facts": slot["facts"], "has_previous": old is not None, "changes": changes,
-            "boss_progress": slot["boss_progress"], "boss_unlocked": _new_kills(slot, old),
+            "boss_progress": bosses, "boss_unlocked": _new_kills(slot, old),
+            "achievement_collections": collection_progress(slot.get("owned_items")),
+            "region_route_next": recommended_region(bosses), "region_route_progress": region_progress(bosses),
         })
-    return {"slots": result, "achievements": steam_achievements(account)}
+    return {"slots": result, "achievements": steam_achievements(account), "region_route": region_route()}
 
 
 def _index_path(repo: Path, version: str | None) -> Path:
     safe_version = version if version and re.fullmatch(r"\d+\.\d+\.\d+", version) else "1"
-    return repo / ".git" / f"gamebackup-elden-ring-boss-{safe_version}.json"
+    return repo / ".git" / f"gamebackup-elden-ring-boss-all-{safe_version}.json"
 
 
 def load_index(repo: Path, *, cache_version: str | None = None) -> dict:
@@ -110,8 +117,9 @@ def load_index(repo: Path, *, cache_version: str | None = None) -> dict:
             and isinstance(slot.get("facts"), dict) and "boss_progress" in slot
             and (slot["boss_progress"] is None or (
                 isinstance(slot["boss_progress"], list) and all(
-                    isinstance(boss, dict) and isinstance(boss.get("name"), str)
-                    and type(boss.get("unlocked")) is bool for boss in slot["boss_progress"]
+                    isinstance(boss, dict) and type(boss.get("id")) is int and isinstance(boss.get("name"), str)
+                    and "unlocked" in boss and (boss["unlocked"] is None or type(boss["unlocked"]) is bool)
+                    for boss in slot["boss_progress"]
                 )
             )) for slot in slots
         )
@@ -167,7 +175,11 @@ def scan_index(repo: Path, _tools_dir: Path, missing: set[str], should_stop) -> 
             slots, _ = _slots(repo, name.encode("ascii"))
             decoded[name] = [{
                 "index": slot["index"], "label": slot["label"], "seconds": slot["seconds"],
-                "facts": {"当前周目": slot["facts"].get("当前周目")}, "boss_progress": slot["boss_progress"],
+                "facts": {"当前周目": slot["facts"].get("当前周目")},
+                "boss_progress": None if slot["boss_progress"] is None else [
+                    {"id": boss["id"], "name": boss.get("display_name") or boss["name"], "unlocked": boss["unlocked"]}
+                    for boss in slot["boss_progress"]
+                ],
             } for slot in slots]
         except (KeyError, OSError, ValueError):
             decoded[name] = None

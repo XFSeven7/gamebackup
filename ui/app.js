@@ -524,17 +524,19 @@ function renderBossProgress(bosses, unlockedCount, history = []) {
   const order = supportText(labels, "bossOrder", "剧情顺序");
   const complete = supportText(labels, "bossCompleted", "已解锁");
   const pending = supportText(labels, "bossPending", "未解锁");
+  const unknown = bosses.filter(({unlocked}) => unlocked === null).length;
   $("bossProgressStatus").textContent = bosses.length
-    ? `${order} · ${supportText(labels, "bossCompleted", "再战已解锁")} ${unlockedCount}/${bosses.length}`
+    ? `${order} · ${supportText(labels, "bossCompleted", "再战已解锁")} ${unlockedCount}/${bosses.length}${unknown ? ` · ${unknown} 项未确认` : ""}`
     : supportText(labels, "bossUnavailable", "这份存档没有可读取的 Boss 进度。");
   $("bossProgressRetry").hidden = true;
   $("bossProgressList").setAttribute("aria-label", `${$("tabBossProgress").textContent} · ${order}`);
-  $("bossProgressList").innerHTML = bosses.map(({name, display_name, unlocked, group, detail, achievement}, index) => `
+  $("bossProgressList").innerHTML = bosses.map(({name, display_name, unlocked, group, detail, achievement, location}, index) => `
     ${group && group !== bosses[index - 1]?.group
         ? `<li class="boss-timeline-group">${escapeHtml(group)}</li>` : ""}
     <li class="boss-timeline-event"${unlocked ? " data-unlocked" : ""}>
-      <strong>${escapeHtml(display_name || name)}${achievement ? achievementStar(`击败${display_name || name}`) : ""}</strong>
-      <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}">${escapeHtml(detail || (unlocked ? complete : pending))}</span>
+      <div><strong>${escapeHtml(location ? name : display_name || name)}${achievement ? achievementStar(`击败${display_name || name}`) : ""}</strong>
+        ${location ? `<small class="boss-timeline-location">${escapeHtml(location)}</small>` : ""}</div>
+      <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}">${escapeHtml(detail || (unlocked === null ? "未确认" : unlocked ? complete : pending))}</span>
     </li>`).join("");
   $("bossHistory").hidden = !history.length;
   $("bossHistory").open = false;
@@ -617,6 +619,7 @@ function renderAchievementCollections(collections = []) {
       (collection.achievement_id && entry.id === collection.achievement_id) || entry.name === collection.name);
     if (steam) matched.add(steam);
     return {...collection, id: steam?.id || collection.achievement_id, steam,
+      badge: collection.value === null ? "未确认" : "",
       unlocked: steam?.unlocked ?? (collection.steam_only_unlock ? null : collection.value >= collection.target)};
   });
   categories.push(...summaryAchievements.filter((entry) => !matched.has(entry))
@@ -644,9 +647,11 @@ function renderAchievementCollections(collections = []) {
     const status = steam?.unlocked === true ? "Steam 已解锁" :
       steam?.unlocked === false ? "Steam 未解锁" : steam || category.steam_only_unlock ? "Steam 解锁状态未读取" : "";
     const date = steam?.unlocked_at ? ` · ${escapeHtml(steam.unlocked_at)}` : "";
+    const storage = category.value === null ? "这份存档的道具持有情况未确认。" :
+      supportText(summaryLayout?.labels, "achievementStorage", "按背包和无底箱统计。");
     checklist.innerHTML = `<h2 id="collectionHeading">${escapeHtml(category.name)}</h2>
       ${steam?.description ? `<p class="save-summary-meta">${escapeHtml(steam.description)}</p>` : ""}
-      <p class="save-summary-meta">${journey}按背包和无底箱统计。</p>
+      <p class="save-summary-meta">${journey}${escapeHtml(storage)}</p>
       ${status ? `<p class="save-summary-meta">${status}${date}</p>` : ""}
       ${renderCollectionChecklist(category, "achievement-collection-filter", ownership)}`;
     applyCollectionFilter(checklist);
@@ -1072,7 +1077,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
   const missing = exploration ? "未拾取" : "缺少";
   const title = escapeHtml(name);
   return `
-    <progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress>
+    ${value === null ? "" : `<progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress>`}
     <div class="collection-filter achievement-filters" role="radiogroup" aria-label="按${exploration ? "拾取" : "拥有"}状态筛选${title}道具">
       ${[["all", "全部"], ["missing", missing], ["owned", owned]].map(([key, label]) =>
         `<label><input type="radio" name="${filterName}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
@@ -1081,12 +1086,12 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
     <table class="collection-items" aria-label="${title}道具清单">
       <thead><tr><th scope="col">${exploration ? "拾取点" : "道具"}</th>${exploration ? "" : '<th scope="col">最早可得</th>'}<th scope="col">状态</th></tr></thead>
       <tbody>${items.map((item) => `
-        <tr data-ownership="${item.owned ? "owned" : "missing"}">
+        <tr data-ownership="${item.owned === null ? "unknown" : item.owned ? "owned" : "missing"}">
           <td>${escapeHtml(itemDisplayName(item))}${item.achievement ? achievementStar(item.achievement) : ""}
             ${item.acquisition?.hint ? `<small>获取 · ${escapeHtml(item.acquisition.hint)}</small>` : ""}
             ${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
           ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
-          <td>${item.owned ? owned : missing}</td>
+          <td>${item.owned === null ? "未确认" : item.owned ? owned : missing}</td>
         </tr>`).join("")}</tbody>
     </table>
     <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>

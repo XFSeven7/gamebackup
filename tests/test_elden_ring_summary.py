@@ -11,10 +11,13 @@ import vdf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bundled_support.elden_ring import annotate_nodes, load_index, read_save, save_index, scan_index, steam_achievements, summarize
+from bundled_support.elden_ring.bosses import boss_progress
+from bundled_support.elden_ring.collections import collection_progress
+from bundled_support.elden_ring.route import region_route
 from store import commit_manual, graph, init_repo
 
 
-def example_save(level=42, seconds=3723, body=False, clear_count=0, boss=False):
+def example_save(level=42, seconds=3723, body=False, clear_count=0, boss=False, *, format_version=252, items=False):
     data = bytearray(0x19603B0)
     data[:4] = b"BND4"
     struct.pack_into("<I", data, 12, 12)
@@ -26,14 +29,21 @@ def example_save(level=42, seconds=3723, body=False, clear_count=0, boss=False):
     data[0x19003A0:0x19003B0] = hashlib.md5(data[0x19003B0:], usedforsecurity=False).digest()
     if body:
         slot = 0x300 + 0x280010
-        stats = slot + 0xA030
-        struct.pack_into("<I", data, slot + 16, 252)
+        stats = slot + (0xA020 if format_version < 82 else 0xA030)
+        struct.pack_into("<I", data, slot + 16, format_version)
+        if items:
+            struct.pack_into("<II", data, slot + 0x30, 0x80000001, 16090010)
+            stats += 13
         struct.pack_into("<8I", data, stats + 0x34, 30, 10, 10, 12, 10, 10, 10, 10)
         struct.pack_into("<3I", data, stats + 0x60, level, 500, 4000)
         data[stats + 0x94:stats + 0x94 + len(name)] = name
         data[stats + 0xB7] = 9
-        deaths = stats + 0x280 + 0x124 + 16 + 12 * (0xA80 + 0x180) + 116 + 140 + 24
-        deaths += 4 + 156 + 12 + 303 + 16 + 12 * (0x780 + 0x80) + 256
+        held = stats + 0x280 + 0x124
+        storage = held + 16 + 12 * (0xA80 + 0x180) + 116 + 140 + 24 + 4 + 156 + 12 + 303
+        if items:
+            struct.pack_into("<I3I3I", data, held, 2, 0x80000001, 1, 0, 0xB0000000 | 4200, 1, 1)
+            struct.pack_into("<I3I3I", data, storage, 2, 0xA0000000 | 1051, 1, 0, 0xB0000000 | 258007, 1, 1)
+        deaths = storage + 16 + 12 * (0x780 + 0x80) + 256
         regions_end = deaths + 4
         struct.pack_into("<I", data, regions_end + 0x6D, clear_count)
         deaths = regions_end + 40 + 77 + 8 + 52 + 0x1B588 + 8 + 3
@@ -46,6 +56,40 @@ def example_save(level=42, seconds=3723, body=False, clear_count=0, boss=False):
 
 
 class EldenRingSummaryTest(unittest.TestCase):
+    def test_legendary_collections_read_equipment_upgrades_and_both_containers(self):
+        route_areas = {node["id"] for node in region_route()["nodes"]}
+        for version in (81, 252):
+            with self.subTest(format_version=version):
+                slot, = read_save(example_save(body=True, format_version=version, items=True))
+                groups = collection_progress(slot["owned_items"])
+                self.assertEqual([(group["value"], group["target"]) for group in groups],
+                                 [(1, 9), (1, 6), (1, 7), (1, 8)])
+                self.assertEqual([group["achievement_id"] for group in groups], ["ACH14", "ACH15", "ACH16", "ACH17"])
+                for group in groups:
+                    for item in group["items"]:
+                        self.assertTrue(item["acquisition"]["hint"])
+                        self.assertTrue(set(item["acquisition"]["areas"]) <= route_areas)
+        unknown = collection_progress(read_save(example_save())[0]["owned_items"])
+        self.assertTrue(all(group["value"] is None and all(item["owned"] is None for item in group["items"])
+                            for group in unknown))
+
+    def test_full_boss_roster_uses_defeat_flags_and_keeps_unknown_entries(self):
+        flags = bytearray(0x1BF99F)
+        for block in (13983, 3962, 11967, 12417):
+            flags[block * 125 + 100] = 0x80
+        flags[7 * 125 + 78] = 0x40
+        full = boss_progress(flags, expansion=True)
+        by_id = {row["id"]: row for row in full}
+        self.assertEqual((len(by_id), sum(row["dlc"] for row in full)), (208, 43))
+        self.assertEqual({row["id"] for row in full if row["unlocked"]},
+                         {1252520800, 1041520800, 30200800, 20000800, 7625})
+        self.assertEqual(by_id[1042360800]["name"], "大树守卫")
+        self.assertIn("艾雷教堂", by_id[1042360800]["display_name"])
+        base = boss_progress(flags, expansion=False)
+        self.assertTrue(all(row["unlocked"] is None for row in base if row["dlc"]))
+        self.assertTrue(all(row["unlocked"] is None for row in boss_progress()))
+        self.assertTrue({row["route_area"] for row in full} <= {node["id"] for node in region_route()["nodes"]})
+
     def test_reads_active_character_profile_and_rejects_bad_checksum(self):
         data = example_save()
         slots = read_save(data)
@@ -69,17 +113,23 @@ class EldenRingSummaryTest(unittest.TestCase):
             selected = commit_manual(repo, "after")
             live.write_bytes(b"uncommitted")
 
-            slot = summarize(repo, selected, repo / "tools")["slots"][0]
+            result = summarize(repo, selected, repo / "tools")
+            slot = result["slots"][0]
             self.assertEqual(slot["facts"]["死亡次数"], 7)
             self.assertEqual(slot["facts"]["当前周目"], "第 8 周目（NG+7）")
             self.assertEqual(slot["facts"]["生命力"], 30)
             self.assertEqual(slot["facts"]["持有卢恩"], 500)
             self.assertEqual(slot["facts"]["本体已击败"], "接肢葛瑞克")
-            self.assertIn({"name": "接肢葛瑞克", "unlocked": True, "group": "本体"}, slot["boss_progress"])
+            godrick = next(boss for boss in slot["boss_progress"] if boss["id"] == 10000800)
+            self.assertTrue(godrick["unlocked"])
+            self.assertEqual(godrick["route_area"], "stormveil")
             self.assertFalse(slot["boss_unlocked"])  # Different journeys are separate.
             self.assertIn({"label": "等级", "before": 42, "after": 43}, slot["changes"])
             self.assertIn({"label": "当前周目", "before": "第 1 周目", "after": "第 8 周目（NG+7）"}, slot["changes"])
             self.assertIn({"label": "游玩时长", "before": "1:02:03", "after": "1:03:03"}, slot["changes"])
+            self.assertEqual(slot["region_route_progress"]["stormveil"], ["已击败接肢葛瑞克"])
+            self.assertEqual(slot["region_route_next"], "liurnia")
+            self.assertIn("liurnia", {node["id"] for node in result["region_route"]["nodes"]})
             self.assertEqual(live.read_bytes(), b"uncommitted")
 
     def test_indexes_boss_defeat_between_commits_on_same_journey(self):
