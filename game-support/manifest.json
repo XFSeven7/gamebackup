@@ -243,6 +243,15 @@
       "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.21/elden_ring-v1.0.2.zip",
       "sha256": "c695fd748c74a7194266ff3eb51041df433a60e46b0880668269d201f48b6128",
       "signature": "6W8VMqhhviOhYCZPwwqe2BYmP8GllDWFNIXnUf7HKt+KHMfEPwdJ3Xf/DsoouBLQNxY9UTVTS/kfO/njTdWGDQ=="
+    },
+    {
+      "id": "dark_souls",
+      "version": "1.0.18",
+      "api_min": 1,
+      "api_max": 1,
+      "url": "https://github.com/XFSeven7/gamebackup/releases/download/support-v1.0.22/dark_souls-v1.0.18.zip",
+      "sha256": "5828cfbb51a43974bbb93dea65be6bef4cdf23b9d23f326e0821697da1198a95",
+      "signature": "+9tYcn6otvAF+uYOAwas5cmMy/VkKm0Cjz6cPPfUBx1JoPbzlhLRWK/e+LJrJ1596iPgLpxzbN9aRWR5FUH7CQ=="
     }
   ]
 }
