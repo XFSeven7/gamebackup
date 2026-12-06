@@ -11,6 +11,15 @@ from pathlib import Path
 # IDs: https://github.com/darthdemono/sl2-analyzer/tree/main/db_ds1
 # Chinese names: https://github.com/Piroshkiv/DSRSave/blob/master/ds1-save-editor/public/json/item_names_zh.json
 _CATALOG = json.loads(Path(__file__).with_name("collections.json").read_text(encoding="utf-8"))
+# These weapon IDs encode the forging material in the hundreds and the
+# reinforcement level in the last two digits.
+# https://gist.github.com/Meowmaritus/50311377844f79fb00aab9a8d9bf0d37
+_BOSS_WEAPON_VARIANTS = {
+    variant: (name, 0 if item_id == 1304000 else 5)
+    for group in _CATALOG if group["category"] == 0
+    for name, item_id, *aliases in group["items"] if aliases
+    for variant in (item_id, *aliases)
+}
 # Acquisition references: https://www.goldphantom.com/tools/ds1/achievement-tracker/
 # Forging and drop details: https://darksouls.wikidot.com/rare-weapons
 _ACHIEVEMENT_SOURCES = json.loads(Path(__file__).with_name("achievement_sources.json").read_text(encoding="utf-8"))
@@ -84,15 +93,23 @@ def _box(data):
             yield category, key & 0x0FFFFFFF, count
 
 
+def _weapon_base_for_collection(item_id):
+    base = item_id // 100 * 100
+    _, max_level = _BOSS_WEAPON_VARIANTS.get(base, ("", 15))
+    return base if item_id - base <= max_level else None
+
+
 def _item_label(category, item_id):
+    if category == 0 and (base := _weapon_base_for_collection(item_id)) in _BOSS_WEAPON_VARIANTS:
+        name, _ = _BOSS_WEAPON_VARIANTS[base]
+        level = item_id - base
+        return "武器与盾牌", f"{name} +{level}" if level else name
     if entry := _ITEMS.get((category, item_id)):
         return entry
     if category in (0, 1):
         base = item_id // 1000 * 1000
         path, level = divmod(item_id - base, 100)
-        if category == 0 and 312700 <= item_id <= 312705:
-            base, path, level = 311000, 0, item_id - 312700
-        elif category == 0 and 1330000 <= item_id <= 1332500 and item_id % 100 == 0:
+        if category == 0 and 1330000 <= item_id <= 1332500 and item_id % 100 == 0:
             base = 1332000 if item_id >= 1332000 else 1330000
             path, level = 0, (item_id - base) // 100
         if (entry := _ITEMS.get((category, base))) and level <= 15 and (category == 0 or path == 0):
@@ -138,8 +155,7 @@ def collection_progress(data):
     if len(data) < _BOX_START + _SLOT_COUNT * _BOX_STRIDE:
         return []
     owned = {(kind, item_id) for entries in (_pouch(data), _box(data)) for kind, item_id, _ in entries}
-    weapons = {item_id // 100 * 100 for category, item_id in owned
-               if category == 0 and item_id % 100 <= 15}
+    weapons = {_weapon_base_for_collection(item_id) for category, item_id in owned if category == 0}
     spells = {item_id for category, item_id in owned if category == 4}
     progress = []
     for group in _CATALOG:

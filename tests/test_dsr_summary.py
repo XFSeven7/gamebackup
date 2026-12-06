@@ -622,6 +622,47 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertEqual([item["name"] for item in weapons["items"] if item["owned"]], ["猎龙枪"])
                 self.assertEqual(weapons["value"], 1)
 
+    def test_boss_weapon_variants_share_names_and_count_once_across_storage(self):
+        data = character_bytes()
+        inventory = {
+            857100: "斯摩的锤子",
+            1205200: "暗月弓",
+            1304400: "暗月锡杖",
+            503200: "混沌之刃",
+            704100: "巨偶斧",
+            1052300: "月光蝶触角",
+            1411100: "结晶环盾",
+            311400: "亚尔特留斯大剑（诅咒）",
+            307000: "亚尔特留斯大剑",
+            201105: "结晶长剑 +5",
+        }
+        storage = {
+            857105: "斯摩的锤子 +5",
+            1510005: "亚尔特留斯大盾 +5",
+            315700: "大王大剑",
+        }
+        for position, item_id in enumerate(inventory):
+            struct.pack_into("<IIIII", data, 0x378 + 28 * position, 0, item_id, 1, 0, 1)
+        for position, item_id in enumerate(storage):
+            struct.pack_into("<IIHB", data, 0xE490 + 32 * position, item_id, 0, 1, 1)
+        for offset in (0x294, 0x300):
+            struct.pack_into("<20I", data, offset, *([0xFFFFFFFF] * 20))
+        struct.pack_into("<I", data, 0x358, 2048)
+        struct.pack_into("<I", data, 0x294 + 4, 1)
+        struct.pack_into("<I", data, 0x300 + 4, 857100)
+
+        slot = _character(data, 0)
+        for place, names in (("pouch", inventory.values()), ("box", storage.values())):
+            self.assertEqual({row["name"] for group in slot["inventory"][place]
+                              if group["name"] == "武器与盾牌" for row in group["items"]}, set(names))
+        self.assertEqual(slot["loadout"]["equipment"][1]["name"], "斯摩的锤子")
+        weapons = slot["achievement_collections"][0]
+        self.assertEqual(weapons["value"], 11)
+        self.assertEqual(
+            {item["name"] for item in weapons["items"] if item["owned"]},
+            set(inventory.values()) - {"结晶长剑 +5"} | {"亚尔特留斯大盾", "大王大剑"},
+        )
+
     def test_earliest_item_journey_is_distinct_from_collection_journey(self):
         groups = collection_progress(bytearray(0x60000))
         self.assertEqual([group["completion_journey"] for group in groups], [3, 1, 1, 2])
