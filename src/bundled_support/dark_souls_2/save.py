@@ -7,6 +7,12 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
+from .achievements import spell_progress
+from .character import character_details, item_label
+from .npc import npc_evidence
+from .route import route_details, route_progress
+from .world import world_progress
+
 _KEY = bytes.fromhex("599F9B699640A55236EE2D70835EC744")
 _BLOCK_SIZES = (0x1AB0,) + (0x1B2E0,) * 10 + (0x7A8D0,) * 10 + (0x200030, 0x33E0)
 _STATS = ("生命力", "持久力", "体力", "记忆力", "力量", "敏捷", "智力", "信仰", "适应力")
@@ -15,8 +21,7 @@ _CLASSES = {1: "战士", 2: "骑士", 4: "山贼", 6: "圣职", 7: "魔法师", 
 _FIRES = json.loads(Path(__file__).with_name("bonfires.json").read_text(encoding="utf-8"))
 _FIRE_IDS = b"".join(struct.pack("<H", int(code, 16)) for code, _, _ in _FIRES)
 
-# Only six current world records have a verified defeat offset. An unknown row
-# stays unknown even when a soul or a shortcut suggests a previous victory.
+# The final field is a legacy world offset used only when the map index is absent.
 _BOSSES = (
     ("last_giant", "最后的巨人", "巨人陨落之森", 0x185E),
     ("pursuer", "咒缚者", "巨人陨落之森", None),
@@ -100,13 +105,20 @@ def _bonfires(world):
             for (code, area, name), flag in zip(_FIRES, flags)]
 
 
-def _bosses(world):
-    return [{"id": key, "name": name, "group": area,
-             "unlocked": bool(world[offset]) if world is not None and offset is not None and world[offset] in (0, 1) else None}
-            for key, name, area, offset in _BOSSES]
+def _owner(roster):
+    folder = roster[53:69].lower()
+    if folder.startswith(b"01100001") and all(value in b"0123456789abcdef" for value in folder):
+        account = int(folder, 16)
+        if account & 0xFFFFFFFF:
+            return account
+    return None
 
 
 def read_save(raw):
+    return read_archive(raw)[0]
+
+
+def read_archive(raw, *, details=True):
     blocks = list(_blocks(raw))
     roster = _decrypt(blocks[0], 0x1A84)
     if roster is None:
@@ -129,6 +141,7 @@ def read_save(raw):
         if 1 <= level <= 838:
             facts["等级"] = level
         world = None
+        character = {}
         if player is not None and _name(player[960:992]) == name:
             if prologue or (all(1 <= val <= 99 for val in attrs) and sum(attrs) - 53 == player_level):
                 facts.update(zip(_STATS, attrs))
@@ -144,11 +157,33 @@ def read_save(raw):
                 facts["死亡次数"] = deaths
             if name and (starting_class := _CLASSES.get(player[1024])):
                 facts["出身"] = starting_class
+            if details:
+                character = character_details(player, prologue=prologue)
+                facts.update(character.pop("facts", {}))
+                character.update(spell_progress(character.pop("_owned_item_ids", None), label=item_label))
             world = _decrypt(blocks[11 + index], 501928)
+        progress = world_progress(world, _BOSSES, _bonfires(world), journey=facts.get("当前周目"),
+                                  item_label=item_label if details else None, details=details)
+        if details:
+            world_details = progress["world_progress"]
+            area = world_details.get("last_rested")
+            if area:
+                facts["上次休息篝火"] = f"{area['area']} · {area['name']}"
+            if (fires := world_details.get("bonfires")) is not None:
+                facts["已点燃篝火"] = sum(fire["discovered"] is True for fire in fires)
+                facts["篝火总数"] = len(fires)
+            if (collected := world_details.get("great_souls")) is not None:
+                facts["本周目大灵魂"] = f"{collected}/4"
+            if (ending := world_details.get("credits_seen")) is not None:
+                facts["本周目结局"] = "已有结局记录" if ending else "尚无结局记录"
+            route = route_progress(world_details, progress["boss_progress"])
+            progress.update(route)
+            progress.update(route_details(progress["boss_progress"], route["region_route_progress"],
+                                          route["region_route_next"], npc_evidence(world)))
         hours, remaining = divmod(seconds, 3600)
         minutes, seconds_part = divmod(remaining, 60)
         slots.append({"index": index, "name": name, "seconds": seconds,
                       "label": f"存档槽 {index + 1} · {name or '尚未命名'}",
                       "play_time": f"{hours}:{minutes:02d}:{seconds_part:02d}", "facts": facts,
-                      "world_progress": {"bonfires": _bonfires(world)}, "boss_progress": _bosses(world)})
-    return slots
+                      **character, **progress})
+    return slots, _owner(roster)

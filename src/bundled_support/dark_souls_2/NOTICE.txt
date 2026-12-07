@@ -10,3 +10,21 @@ The active unnamed slot was verified on a local unmodified Steam save.
 Named slots, deleted slot records, bonfire flags and a death-counter change
 were checked with DarthDemono's sl2-corpus. The samples are not bundled.
 https://github.com/darthdemono/sl2-corpus/tree/main/Dark%20Souls%20II%20SOTFS
+
+Item IDs and categories also use the Save File Analyzer DS2 tables. In-game
+names were checked against the Steam app 335300 Chinese item and bonfire FMGs.
+The boss IDs and item-lot facts were derived from BossBattleParam and
+ItemLotParam2_Other in the regulation bundled with a PC save. No regulation,
+game scripts, dialogue strings or player save files are distributed here.
+
+The NPC rows use bits checked in the installed game's talk/event ESD scripts,
+including maps m10_04, m10_10, m10_15–m10_18, m10_25, m10_27, m10_29, m10_31,
+m10_32, m20_10 and m20_21. ESDLang v0.5.1 was used locally to inspect them.
+https://github.com/thefifthmatt/ESDLang/releases/tag/v0.5.1
+
+Steam achievement metadata uses the local app 335300 schema. Acquisition
+and route guidance was authored from game progression and cross-checked
+with the Scholar community checklist and Steam community guide.
+https://steamcommunity.com/achievements/335300
+https://github.com/xenevel/dark-souls-2-sotfs-cheat-sheet
+https://steamcommunity.com/sharedfiles/filedetails/?id=1422597818

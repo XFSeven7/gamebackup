@@ -1,21 +1,28 @@
 {
   "id": "dark_souls_2",
   "name": "黑暗之魂 2：原罪学者",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api_min": 1,
   "api_max": 1,
-  "notes": "查看未命名新档、角色属性、周目、累计死亡、可确认的 Boss 进度和篝火。",
+  "notes": "查看未命名新档、装备与法术、动作和誓约、背包与置物箱、本篇及 DLC 的 Boss、篝火热度、拾取、NPC 支线、推图路线、Steam 成就与死亡区间。",
   "match": {"steam_app_ids": ["335300"]},
   "layout": {
-    "tabs": {"boss": "Boss 进度", "exploration": "篝火"},
+    "tabs": {"boss": "Boss 进度", "exploration": "探索收集", "quests": "NPC 支线", "route": "推图路线", "achievements": "Steam 成就", "inventory": "背包", "character": "角色"},
     "sections": ["facts", "changes", "boss"],
     "labels": {
       "heading": "游戏进度",
-      "boss": "Boss 进度",
-      "bossOrder": "按区域",
+      "boss": "本周目 Boss 进度",
+      "bossOrder": "当前状态 · 按区域",
       "bossCompleted": "已确认击败",
       "bossPending": "未击败",
-      "explorationView": "bonfires"
+      "npcScope": "存档已确认",
+      "npcStatus": "存档状态",
+      "npcDialogueScope": "有直接交谈记录",
+      "explorationScope": "已到访区域",
+      "spellStorage": "含背包与置物箱中的法术",
+      "achievementScope": "Steam 账号",
+      "achievementUnavailable": "暂无可读取的 Steam 解锁记录。",
+      "achievementStorage": "按背包和置物箱统计，含 DLC。"
     }
   }
 }

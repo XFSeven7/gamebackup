@@ -13,8 +13,9 @@ from dulwich.repo import Repo
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from app import Api
 from backup import add_folder, repo_dir, save_now
-from bundled_support.dark_souls_2 import _death_timeline
+from bundled_support.dark_souls_2 import _death_timeline, _new_bosses
 from scheduler import Scheduler
+from store import graph
 
 
 def _save(*, name="", seconds=12, deaths=0, journey=1, victory=False, lit=False, bad_world=False):
@@ -97,7 +98,7 @@ class DarkSouls2SummaryTest(unittest.TestCase):
         self.assertTrue(slot["has_previous"])
         self.assertTrue(next(row for row in slot["boss_progress"] if row["id"] == "last_giant")["unlocked"])
         self.assertEqual([fire["id"] for fire in slot["world_progress"]["bonfires"] if fire["discovered"]], ["0A5A"])
-        self.assertIn({"label": "新点燃篝火", "before": "无", "after": "防火女的住所"}, slot["changes"])
+        self.assertIn({"label": "新点燃篝火", "before": "无", "after": "防火女的住处"}, slot["changes"])
         self.assertEqual(slot["boss_death_timeline"]["total"], 3)
         self.assertEqual(sum(row["count"] for row in slot["boss_death_timeline"]["intervals"]), 3)
 
@@ -114,6 +115,42 @@ class DarkSouls2SummaryTest(unittest.TestCase):
         response = self.api.live_summary(self.item.id)
         self.assertTrue(response["ok"], response)
         self.assertEqual(response["slots"][0]["facts"]["死亡次数"], 361)
+
+    def test_detailed_summary_uses_the_same_slots_on_live_and_historical_nodes(self):
+        for response in (self.api.live_summary(self.item.id), self.api.node_summary(self.item.id, self.head())):
+            self.assertTrue(response["ok"], response)
+            self.assertEqual(set(response["support_layout"]["tabs"]),
+                             {"boss", "exploration", "quests", "route", "achievements", "inventory", "character"})
+            self.assertEqual(len(response["achievements"]), 38)
+            self.assertTrue(all(row["unlocked"] is None for row in response["achievements"]))
+            self.assertGreaterEqual(len(response["region_route"]["nodes"]), 40)
+            slot, = response["slots"]
+            self.assertEqual(slot["inventory"], {"pouch": [], "box": []})
+            self.assertEqual([group["target"] for group in slot["spell_collection"]], [31, 28, 24, 23])
+            self.assertTrue(slot["npc_quest_routes"])
+
+    def test_branch_index_marks_new_boss_on_named_slot_after_prologue(self):
+        self.file.write_bytes(_save(name="角色", seconds=25, victory=True))
+        self.assertTrue(save_now(self.root, self.item)["ok"])
+        repository = repo_dir(self.root, self.item.id)
+        support = self.scheduler.support.for_item(self.item)
+        module = support.module
+        nodes = graph(repository, hide_auto=False, current_line="main")["nodes"]
+        missing = module.annotate_nodes(repository, nodes, {})
+        self.assertEqual(len(missing), 2)
+        index = module.scan_index(repository, self.root / "tools", missing, lambda: False)
+        module.save_index(repository, index, cache_version=support.version)
+        self.assertFalse(module.annotate_nodes(repository, nodes, module.load_index(repository, cache_version=support.version)))
+        node = next(node for node in nodes if node["id"] == self.head())
+        self.assertEqual(node["boss_milestone"]["defeated"], ["最后的巨人"])
+
+    def test_lifetime_count_detects_victory_between_undefeated_snapshots(self):
+        def snapshot(defeats, current):
+            return {"facts": {"当前周目": 1},
+                    "boss_progress": [{"id": "giant", "name": "最后的巨人", "unlocked": current, "defeats": defeats}]}
+
+        self.assertEqual(_new_bosses(snapshot(0, None), snapshot(1, False)), ["最后的巨人"])
+        self.assertEqual(_new_bosses(snapshot(1, True), snapshot(2, True)), ["最后的巨人"])
 
     def test_unreadable_snapshot_before_counter_reset_does_not_inflate_total(self):
         def checkpoint(deaths, defeated=False):

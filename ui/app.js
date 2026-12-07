@@ -794,7 +794,7 @@ function renderExploration(areas, world) {
   const pickedUp = areas?.reduce((total, area) => total + area.value, 0);
   const locations = areas?.reduce((total, area) => total + area.target, 0);
   $("explorationStatus").textContent = locations
-    ? `本周目 · 已拾取 ${pickedUp}/${locations} 处`
+    ? `${supportText(summaryLayout?.labels, "explorationScope", "本周目")} · 已拾取 ${pickedUp}/${locations} 处`
     : "这份存档没有可读取的探索收集进度。";
   $("explorationRetry").hidden = true;
   $("explorationLayout").dataset.available = String(Boolean(locations));
@@ -810,6 +810,9 @@ function renderExploration(areas, world) {
       fire.discovered === true ? "已点燃" : fire.discovered === false ? "未点燃" : null,
       fire.warp_unlocked === true ? "已解锁传送点" : fire.warp_unlocked === false ? "传送点未解锁" : null,
       fire.discovered === true && Number.isFinite(fire.kindling) ? `注火 ${fire.kindling} 级` : null,
+      Number.isFinite(fire.intensity) ? `热度 ${fire.intensity}` : null,
+      fire.ascetics > 0 ? `添火 ${fire.ascetics} 次` : null,
+      fire.id != null && world?.last_rested?.id === fire.id ? "上次休息" : null,
     ].filter(Boolean).join(" · ");
     const name = fire.area ? `${fire.area} · ${fire.name}` : fire.name;
     return [name, progress || "状态未确认"];
@@ -1217,11 +1220,12 @@ function itemDisplayName({name, dlc}) {
 function renderCollectionChecklist({name, value, target, items}, filterName, filter, exploration = false) {
   const owned = exploration ? "已拾取" : "已取得";
   const missing = exploration ? "未拾取" : "缺少";
+  const missingFilter = exploration && items.some((item) => item.partial) ? "未收齐" : missing;
   const title = escapeHtml(name);
   return `
     ${value === null ? "" : `<div class="collection-summary"><strong>${value}<small>/${target}</small></strong><progress class="achievement-track" aria-label="${title}收集进度" value="${value}" max="${target}"></progress></div>`}
     <div class="collection-filter achievement-filters" role="radiogroup" aria-label="按${exploration ? "拾取" : "拥有"}状态筛选${title}道具">
-      ${[["all", "全部"], ["missing", missing], ["owned", owned]].map(([key, label]) =>
+      ${[["all", "全部"], ["missing", missingFilter], ["owned", owned]].map(([key, label]) =>
         `<label><input type="radio" name="${filterName}" value="${key}"${filter === key ? " checked" : ""}><span>${label}</span></label>`).join("")}
     </div>
     <div class="collection-table-scroll" role="region" aria-label="${title}${exploration ? "拾取列表" : "道具列表"}" tabindex="0">
@@ -1233,7 +1237,7 @@ function renderCollectionChecklist({name, value, target, items}, filterName, fil
             ${item.acquisition?.hint ? `<small>获取 · ${escapeHtml(item.acquisition.hint)}</small>` : ""}
             ${item.journey_note ? `<small>${escapeHtml(item.journey_note)}</small>` : ""}</td>
           ${exploration ? "" : `<td>${item.earliest_journey ? `第 ${item.earliest_journey} 周目` : "—"}</td>`}
-          <td><span class="own-badge">${item.owned === null ? "未确认" : item.owned ? owned : missing}</span></td>
+          <td><span class="own-badge">${item.owned === null ? "未确认" : item.owned ? owned : item.partial ? "部分拾取" : missing}</span></td>
         </tr>`).join("")}</tbody>
     </table>
     <p class="collection-empty save-summary-meta" role="status" hidden>没有符合筛选条件的道具。</p>
@@ -1358,7 +1362,7 @@ function renderCharacterSpells(collection, memorized) {
   const total = collection?.reduce((sum, group) => sum + group.target, 0);
   const acquired = collection?.reduce((sum, group) => sum + group.value, 0);
   return `
-    ${total ? `<p class="save-summary-meta">已获取 ${acquired}/${total} 种 · 含背包与无底木箱中的法术</p>`
+    ${total ? `<p class="save-summary-meta">已获取 ${acquired}/${total} 种 · ${escapeHtml(supportText(summaryLayout?.labels, "spellStorage", "含背包与无底木箱中的法术"))}</p>`
       : '<p class="save-summary-meta">未读取到法术收集进度。</p>'}
     ${memorized?.length ? `<h2>已记忆法术</h2>${renderCharacterRows(memorized, true)}`
       : `<p class="save-summary-meta">${memorized ? "尚未记忆法术。" : "未读取到法术记忆栏。"}</p>`}
