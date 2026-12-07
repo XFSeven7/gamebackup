@@ -154,6 +154,42 @@ class SteamScanTest(unittest.TestCase):
                 (second / "DS30000.sl2").write_bytes(b"other progress")
                 self.assertEqual(scan_installed_games()[0]["save_path"], "")
 
+    def test_finds_local_dark_souls_ii_saves_by_edition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Steam"
+            steamapps = root / "steamapps"
+            for app_id, name in (
+                ("236430", "DARK SOULS II"),
+                ("335300", "DARK SOULS II Scholar of the First Sin"),
+            ):
+                (steamapps / "common" / name).mkdir(parents=True)
+                (steamapps / f"appmanifest_{app_id}.acf").write_text(
+                    vdf.dumps({"AppState": {"appid": app_id, "name": name, "installdir": name}}),
+                    encoding="utf-8",
+                )
+
+            roaming = Path(tmp) / "Roaming"
+            save_root = roaming / "DarkSoulsII"
+            original = save_root / "011000010000002a"
+            scholar = save_root / "011000010000002b"
+            original.mkdir(parents=True)
+            scholar.mkdir()
+            (save_root / "GraphicsConfig_SOFS.xml").write_text("<config />", encoding="utf-8")
+            (scholar / "DS2SOFS0000.sl2.bak").write_bytes(b"backup")
+
+            with patch("steam._steam_root", return_value=root), patch.dict("os.environ", APPDATA=str(roaming)):
+                paths = {game["app_id"]: game["save_path"] for game in scan_installed_games()}
+                self.assertEqual(paths, {"236430": "", "335300": ""})
+
+                (original / "DARKSII0000.sl2").write_bytes(b"original progress")
+                (scholar / "DS2SOFS0000.sl2").write_bytes(b"scholar progress")
+                paths = {game["app_id"]: game["save_path"] for game in scan_installed_games()}
+                self.assertEqual(paths, {"236430": str(original.resolve()), "335300": str(scholar.resolve())})
+
+                (original / "DS2SOFS0000.sl2").write_bytes(b"another scholar save")
+                paths = {game["app_id"]: game["save_path"] for game in scan_installed_games()}
+                self.assertEqual(paths, {"236430": str(original.resolve()), "335300": ""})
+
     def test_no_steam_installation_returns_empty_list(self):
         with patch("steam._steam_root", return_value=None):
             self.assertEqual(scan_installed_games(), [])

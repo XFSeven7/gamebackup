@@ -26,6 +26,12 @@ _DISPLAY_NAMES = {
     "5160800": ("Find The Needle", "大海捞针"),
 }
 
+_LOCAL_SAVE_FILES = {
+    "236430": ("DarkSoulsII", "DARKSII0000.sl2"),
+    "335300": ("DarkSoulsII", "DS2SOFS0000.sl2"),
+    "374320": ("DarkSoulsIII", "DS30000.sl2"),
+}
+
 
 def _title_key(title: str) -> str:
     return "".join(char for char in title.casefold() if char.isalnum())
@@ -137,10 +143,11 @@ def _save_folder(accounts: list[Path], app_id: str, install_path: Path) -> str:
                         candidates.add(directory)
             except OSError:
                 continue
-    if not candidates and app_id == "374320" and (roaming := os.environ.get("APPDATA")):
+    if not candidates and app_id in _LOCAL_SAVE_FILES and (roaming := os.environ.get("APPDATA")):
+        folder, filename = _LOCAL_SAVE_FILES[app_id]
         try:
-            base = (Path(roaming) / "DarkSoulsIII").resolve()
-            for file in base.glob("*/DS30000.sl2"):
+            base = (Path(roaming) / folder).resolve()
+            for file in base.glob(f"*/{filename}"):
                 if file.is_file():
                     resolved = file.resolve()
                     if resolved.parent.parent == base and resolved.parent == file.parent:
