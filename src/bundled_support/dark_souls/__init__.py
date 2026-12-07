@@ -12,7 +12,7 @@ from dulwich.repo import Repo
 
 from config import load
 from steam import _steam_root
-from .journeys import boss_arrival_message, build_journeys
+from .journeys import boss_arrival_message, build_death_timeline, build_journeys
 
 from .region_route import REGION_ROUTE
 from .save import read_save
@@ -223,7 +223,9 @@ def attach_boss_journeys(repo, commit_id, summary, index):
             if older is not None:
                 newer = older
             samples.append((older, message.decode("utf-8", "replace").strip()))
-        slot["boss_journeys"] = build_journeys(reversed(samples))
+        samples.reverse()
+        slot["boss_journeys"] = build_journeys(samples)
+        slot["boss_death_timeline"] = build_death_timeline([row for row, _ in samples])
 
 
 def mark_boss_arrival(live, slot_index, journey, boss):

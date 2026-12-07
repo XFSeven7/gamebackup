@@ -572,7 +572,7 @@ function achievementStar(label) {
   </span>`;
 }
 
-function renderBossProgress(bosses, unlockedCount, history = [], journey = null, canMarkArrival = false) {
+function renderBossProgress(bosses, unlockedCount, history = []) {
   const labels = summaryLayout?.labels;
   const order = supportText(labels, "bossOrder", "剧情顺序");
   const complete = supportText(labels, "bossCompleted", "已解锁");
@@ -596,14 +596,8 @@ function renderBossProgress(bosses, unlockedCount, history = [], journey = null,
         ? `<li class="boss-timeline-group">${escapeHtml(group)}</li>` : ""}
     <li class="boss-timeline-event"${unlocked ? " data-unlocked" : ""}>
       <div><strong>${escapeHtml(location ? name : display_name || name)}${achievement ? achievementStar(`击败${display_name || name}`) : ""}</strong>
-        ${location ? `<small class="boss-timeline-location">${escapeHtml(location)}</small>` : ""}
-        ${journey && unlocked ? renderBossDeathIntervals(journey.deaths[name]) : ""}</div>
-      <div class="boss-timeline-actions">
-        <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}${unlocked ? " is-done" : unlocked === null ? " is-unknown" : ""}">${escapeHtml(detail || (unlocked === null ? "未确认" : unlocked ? complete : pending))}</span>
-        ${canMarkArrival && unlocked === false ? (journey.arrivals.includes(name)
-          ? `<small class="boss-timeline-location">已记挑战起点</small>`
-          : `<button type="button" data-boss-arrival="${escapeHtml(name)}">记挑战起点</button>`) : ""}
-      </div>
+        ${location ? `<small class="boss-timeline-location">${escapeHtml(location)}</small>` : ""}</div>
+      <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}${unlocked ? " is-done" : unlocked === null ? " is-unknown" : ""}">${escapeHtml(detail || (unlocked === null ? "未确认" : unlocked ? complete : pending))}</span>
     </li>`).join("");
   $("bossHistory").hidden = !history.length;
   $("bossHistory").open = false;
@@ -612,31 +606,18 @@ function renderBossProgress(bosses, unlockedCount, history = [], journey = null,
   $("bossHistoryNames").textContent = victories.map(({name}) => name).join("、") || "暂无可确认记录。";
 }
 
-function renderBossDeathIntervals(record) {
-  const total = record?.total ?? (record?.from === "previous_victory" ? record.count : null);
-  const challenge = record?.challenge ?? (record?.from === "arrival" ? record.count : null);
-  const number = (count) => count === null ? "未确认" : `${count.toLocaleString()} 次`;
-  return `<small class="boss-timeline-location" title="上次击败 Boss 至本次击败">总区间死亡 ${number(total)}</small>
-    <small class="boss-timeline-location" title="记录挑战起点至本次击败">Boss 区间死亡 ${number(challenge)}</small>`;
-}
-
-function renderBossDeathTotals(journeys) {
-  const rows = journeys.filter((row) => row.death_totals).slice().reverse();
-  $("bossDeathTotals").hidden = !rows.length;
-  const number = (count) => count.toLocaleString();
-  const gaps = rows.filter((row) => row.death_totals.gap).map(({journey, death_totals: {gap}}) => {
-    const span = gap.from_journey === null ? `第 ${journey} 周目首份可读备份前`
-      : `第 ${gap.from_journey} 周目末份至第 ${journey} 周目首份可读备份之间`;
-    return `<li>${span}有 ${number(gap.count)} 次，无法归到单一周目。</li>`;
-  });
-  $("bossDeathTotalsBody").innerHTML = rows.length ? `
-    <table aria-label="各周目死亡次数（单位为次）">
-      <thead><tr><th scope="col">周目</th><th scope="col">可确认死亡</th>
-        <th scope="col">已计入 Boss 区间</th><th scope="col">未计入 Boss 区间</th></tr></thead>
-      <tbody>${rows.map(({journey, death_totals: totals}) => `<tr><th scope="row">第 ${journey} 周目</th>
-        <td>${number(totals.observed)}</td><td>${number(totals.covered)}</td>
-        <td>${number(totals.unassigned)}</td></tr>`).join("")}</tbody>
-    </table>${gaps.length ? `<ul>${gaps.join("")}</ul>` : ""}` : "";
+function renderBossDeathTimeline(timeline) {
+  $("bossDeathTimeline").hidden = !timeline;
+  if (!timeline) return;
+  $("bossDeathTimelineHeading").textContent = `死亡区间（合计 ${timeline.total.toLocaleString()} 次）`;
+  $("bossDeathTimelineBody").innerHTML = `
+    <p class="save-summary-meta">${timeline.current ? "截至所选存档，涵盖各周目。" : "所选存档的死亡次数未知，统计截至末份可读备份。"}
+      同一份备份首次确认多个胜利时，合为一个进度点。</p>
+    <table aria-label="相邻进度点之间的死亡次数">
+      <thead><tr><th scope="col">起点</th><th scope="col">终点</th><th scope="col">死亡次数</th></tr></thead>
+      <tbody>${timeline.intervals.map(({start, end, count}) => `<tr><td>${escapeHtml(start)}</td>
+        <td>${escapeHtml(end)}</td><td>${count.toLocaleString()} 次</td></tr>`).join("")}</tbody>
+    </table>`;
 }
 
 function renderBossSlot(slot, selectedJourney) {
@@ -653,16 +634,12 @@ function renderBossSlot(slot, selectedJourney) {
   if (chooser.selectedIndex < 0 && choices.length) chooser.selectedIndex = 0;
   $("bossJourneyLabel").hidden = !choices.length;
   const journey = journeys.find((row) => String(row.journey) === chooser.value);
-  const canMark = Boolean(journey && journey.journey === current && livePreview && !selectedNode);
   const hint = $("bossJourneyHint");
-  hint.hidden = !Array.isArray(slot.boss_journeys);
-  hint.textContent = graphData?.boss_indexing
-    ? "正在读取历史备份，周目和死亡统计会自动补齐。"
-    : canMark ? "到达 Boss 后、开打前，点该 Boss 的「记挑战起点」。死亡次数取两份存档的累计差值。"
-      : "按所选分支的备份统计。到达 Boss 后，可先刷新游戏当前存档并记录挑战起点。";
+  hint.hidden = !Array.isArray(slot.boss_journeys) || !graphData?.boss_indexing;
+  hint.textContent = "正在读取历史备份，周目和死亡区间会自动补齐。";
   const bosses = journey?.bosses || slot.boss_progress || [];
-  renderBossDeathTotals(journeys);
-  renderBossProgress(bosses, bosses.filter((boss) => boss.unlocked).length, slot.boss_history, journey, canMark);
+  renderBossDeathTimeline(slot.boss_death_timeline);
+  renderBossProgress(bosses, bosses.filter((boss) => boss.unlocked).length, slot.boss_history);
 }
 
 function renderAchievements(achievements) {
@@ -1298,7 +1275,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("bossProgressList").replaceChildren();
   $("bossJourneyLabel").hidden = true;
   $("bossJourneyHint").hidden = true;
-  $("bossDeathTotals").hidden = true;
+  $("bossDeathTimeline").hidden = true;
   $("bossHistory").hidden = true;
   renderExploration(null, null);
   $("explorationStatus").textContent = message;
@@ -2521,23 +2498,6 @@ $("saveSummarySlot").onchange = (e) => {
 $("bossJourney").onchange = (event) => {
   const slot = summarySlots.find((entry) => entry.index === summarySlotIndex);
   if (slot) renderBossSlot(slot, event.target.value);
-};
-$("bossProgressList").onclick = async (event) => {
-  const button = event.target.closest("button[data-boss-arrival]");
-  if (!button || !selectedId || !livePreview || selectedNode || !$("busy").hidden) return;
-  const journey = Number($("bossJourney").value);
-  setBusy(true, "正在保存挑战起点…");
-  try {
-    const result = await api().mark_boss_arrival(selectedId, summarySlotIndex, journey, button.dataset.bossArrival);
-    if (!result.ok) return askOk(result.error);
-    summaryKey = "";
-    await refreshItems();
-    await loadGraph();
-  } catch {
-    await askOk("暂时无法保存挑战起点，请重试。");
-  } finally {
-    setBusy(false);
-  }
 };
 $("btnSaveNow").onclick = async () => {
   if (Date.now() < swallowEnterUntil || !$("busy").hidden) return;

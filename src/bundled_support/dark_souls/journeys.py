@@ -5,6 +5,54 @@ def boss_arrival_message(slot_index, journey, boss):
     return f"开始挑战：{boss}（第 {journey} 周目，存档槽 {slot_index + 1}）"
 
 
+def build_death_timeline(slots):
+    points = [(-1, "角色开始", 0)]
+    last = None
+    previous = None
+    for position, slot in enumerate(slots):
+        facts = slot["facts"] if slot else {}
+        deaths = facts.get("死亡次数")
+        if deaths is None:
+            continue
+        journey = facts.get("当前周目")
+        bosses = slot["boss_progress"]
+        victories = [boss["name"] for boss in bosses or [] if boss["unlocked"]]
+        readable = journey is not None and bosses is not None
+        previous_journey = previous[2] if previous else None
+        progress_reset = readable and previous_journey is not None and (
+            journey < previous_journey
+            or (journey == previous_journey and not set(previous[3]).issubset(victories))
+        )
+        if last and (deaths < last[1] or progress_reset):
+            points = [points[0], (position, "记录中断后的首份可读备份", deaths)]
+            previous = None
+        last = position, deaths
+        if not readable:
+            continue
+
+        if previous and journey != previous[2]:
+            old_position, old_deaths, old_journey, _ = previous
+            if points[-1][0] < old_position:
+                points.append((old_position, f"第 {old_journey} 周目末份可读备份", old_deaths))
+            points.append((position, f"第 {journey} 周目首份可读备份", deaths))
+        elif previous:
+            wins = [name for name in victories if name not in previous[3]]
+            if wins:
+                points.append((position, f"第 {journey} 周目首次确认击败{'、'.join(wins)}", deaths))
+        elif position > points[-1][0] and (journey != 1 or victories):
+            points.append((position, f"第 {journey} 周目首份可读备份", deaths))
+        previous = position, deaths, journey, victories
+
+    if last is None:
+        return None
+    current = last[0] == len(slots) - 1
+    if points[-1][0] < last[0]:
+        points.append((last[0], "所选存档" if current else "末份可读备份", last[1]))
+    intervals = [{"start": start[1], "end": end[1], "count": end[2] - start[2]}
+                 for start, end in zip(points, points[1:])]
+    return {"total": last[1], "current": current, "intervals": intervals}
+
+
 def build_journeys(samples):
     journeys = {}
     observations = {}

@@ -226,6 +226,33 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         reset, = build_journeys([*samples, sample(101)])
         self.assertNotIn("death_totals", reset)
 
+    def test_death_timeline_partitions_the_entire_counter_into_observed_intervals(self):
+        from bundled_support.dark_souls.journeys import build_death_timeline
+
+        def sample(journey, deaths, *wins):
+            return {"facts": {"当前周目": journey, "死亡次数": deaths}, "boss_progress": [
+                {"name": name, "unlocked": name in wins} for name in ("不死院恶魔", "牛头恶魔", "钟之石像鬼")
+            ]}
+
+        a, b, c = "不死院恶魔", "牛头恶魔", "钟之石像鬼"
+        samples = [sample(1, 3), sample(1, 7, a), None, sample(1, 12, a, b, c),
+                   sample(1, 14, a, b, c), sample(2, 16), sample(2, 18, a), sample(2, 20, a)]
+        result = build_death_timeline(samples)
+        intervals = result["intervals"]
+        self.assertEqual([row["count"] for row in intervals], [7, 5, 2, 2, 2, 2])
+        self.assertEqual(result["total"], 20)
+        self.assertTrue(result["current"])
+        self.assertEqual(intervals[0]["start"], "角色开始")
+        self.assertIn(f"{b}、{c}", intervals[1]["end"])
+        self.assertIn("第 1 周目", intervals[3]["start"])
+        self.assertIn("第 2 周目", intervals[3]["end"])
+        self.assertEqual(intervals[-1]["end"], "所选存档")
+        self.assertFalse(build_death_timeline([*samples, sample(2, None, a)])["current"])
+
+        reset = build_death_timeline([*samples, sample(2, 10, a), sample(2, 13, a, b)])
+        self.assertEqual([row["count"] for row in reset["intervals"]], [10, 3])
+        self.assertEqual(reset["total"], 13)
+
     def test_world_progress_and_pickups_follow_the_moving_flag_region(self):
         data = character_bytes()
         unrecognized = _character(data, 0)
