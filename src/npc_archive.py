@@ -4,6 +4,7 @@ import base64
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
+from itertools import repeat
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -11,6 +12,7 @@ from urllib.request import urlopen
 from xml.etree import ElementTree
 
 from bundled_support.dark_souls.dialogue_links import ARCHIVE_ROOT, archive_characters
+from bundled_support.dark_souls_2.dialogue_links import archive_types as ds2_archive_types
 from bundled_support.dark_souls_3.npc import archive_types as ds3_archive_types
 
 
@@ -18,27 +20,40 @@ _CHARACTERS = archive_characters()
 _MAX_BYTES = 512 * 1024
 
 
+def _portrait_characters(game):
+    if game == "1":
+        return _CHARACTERS
+    return ds2_archive_types() if game == "2" else ()
+
+
+def _cache_name(kind, suffix, game):
+    return f"{kind}{suffix}" if game == "1" else f"ds{game}-{kind}{suffix}"
+
+
 class NpcArchive:
     def __init__(self, root: Path, *, exiting=None):
         self.root = root
         self.exiting = exiting
 
-    def portraits(self):
+    def portraits(self, game="1"):
         images = {}
-        for kind in _CHARACTERS:
+        for kind in _portrait_characters(game):
             try:
-                data = (self.root / f"{kind}.webp").read_bytes()
+                data = (self.root / _cache_name(kind, ".webp", game)).read_bytes()
             except OSError:
                 continue
             if _is_webp(data):
                 images[kind] = "data:image/webp;base64," + base64.b64encode(data).decode("ascii")
         return images
 
-    def download(self):
+    def download(self, game="1"):
+        characters = _portrait_characters(game)
+        if not characters:
+            return {}
         with ThreadPoolExecutor(max_workers=8) as pool:
-            list(pool.map(self._cache_portrait, _CHARACTERS))
-            list(pool.map(self._read_dialogue, _CHARACTERS))
-        return self.portraits()
+            list(pool.map(self._cache_portrait, characters, repeat(game)))
+            list(pool.map(self._read_dialogue, characters, repeat(game)))
+        return self.portraits(game)
 
     def dialogue(self, url):
         if not isinstance(url, str) or not url.startswith(f"{ARCHIVE_ROOT}/dialogue.html?"):
@@ -47,12 +62,13 @@ class NpcArchive:
         query = parse_qs(page.query)
         kind = query.get("type", [None])[0]
         game = query.get("game")
-        if query.get("rmk") != ["2"] or game not in (["1"], ["3"]):
+        if query.get("rmk") != ["2"] or game not in (["1"], ["2"], ["3"]):
             return None
-        characters = _CHARACTERS if game == ["1"] else ds3_archive_types()
+        game = game[0]
+        characters = ds3_archive_types() if game == "3" else _portrait_characters(game)
         if query.get("type") != [kind] or kind not in characters:
             return None
-        lines = self._read_dialogue(kind, game[0])
+        lines = self._read_dialogue(kind, game)
         if lines is None:
             return None
         stage = unquote(page.fragment.removeprefix(":~:text="))
@@ -60,12 +76,12 @@ class NpcArchive:
         stage_index = None
         if stage:
             stage_index = next((line["index"] for line in headings if stage == line["text"]), None)
-            if stage_index is None:
+            if stage_index is None and game != "2":
                 stage_index = next((line["index"] for line in headings if stage in line["text"]), None)
         return {"lines": lines, "stage_index": stage_index}
 
-    def _cache_portrait(self, kind):
-        self._get(f"{kind}.webp", f"icons/dialogue1/{kind}.webp", _is_webp)
+    def _cache_portrait(self, kind, game):
+        self._get(_cache_name(kind, ".webp", game), f"icons/dialogue{game}/{kind}.webp", _is_webp)
 
     def _read_dialogue(self, kind, game="1"):
         def parse(data):
@@ -80,8 +96,7 @@ class NpcArchive:
                     lines.append({"index": index, "text": text, "heading": "#0" in line, "unused": "##" in line})
             return lines
 
-        filename = f"{kind}.chn.xml" if game == "1" else f"ds3-{kind}.chn.xml"
-        return self._get(filename, f"text/chn{game}/dialogue/{kind}.xml", parse)
+        return self._get(_cache_name(kind, ".chn.xml", game), f"text/chn{game}/dialogue/{kind}.xml", parse)
 
     def _get(self, filename, path, parse):
         dest = self.root / filename

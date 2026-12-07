@@ -2,6 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bundled_support.dark_souls_2.route import route_details, route_progress, region_route
@@ -54,3 +55,28 @@ class DarkSouls2RouteTest(unittest.TestCase):
         self.assertTrue(routes["lucatiel"]["steps"][0]["done"])
         self.assertFalse(routes["lucatiel"]["steps"][1]["done"])
         self.assertTrue(routes["navlaan"]["blocked"])
+
+    def test_all_npcs_have_archive_and_portrait_even_before_meeting_them(self):
+        people = route_details([], {}, None)["npc_quests"]
+        self.assertEqual(len(people), 19)
+        for person in people:
+            with self.subTest(person=person["id"]):
+                page = urlsplit(person["dialogue_url"])
+                query = parse_qs(page.query)
+                self.assertEqual(query.get("game"), ["2"])
+                self.assertEqual(page.hostname, "leminerva.github.io")
+                portrait = urlsplit(person["portrait_url"])
+                self.assertEqual(portrait.netloc, page.netloc)
+                self.assertEqual(portrait.path, f"/Dark-Souls-Documents/icons/dialogue2/{query['type'][0]}.webp")
+                self.assertFalse(page.fragment)
+                self.assertNotIn("dialogue_anchor", person)
+
+    def test_confirmed_event_targets_only_the_corresponding_archive_heading(self):
+        with patch("bundled_support.dark_souls_2.npc.event_flags", return_value={102090: True, 102482: True}):
+            data = route_details([], {}, None, npc_evidence(None))
+        people = {row["id"]: row for row in data["npc_quests"]}
+        self.assertTrue(people["lucatiel"]["dialogue"])
+        self.assertFalse(urlsplit(people["lucatiel"]["dialogue_url"]).fragment)
+        herald = people["herald"]
+        self.assertEqual(herald["dialogue_anchor"], "confirmed")
+        self.assertEqual(unquote(urlsplit(herald["dialogue_url"]).fragment), ":~:text=第1次说话")

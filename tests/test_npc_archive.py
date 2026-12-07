@@ -12,6 +12,28 @@ from npc_archive import NpcArchive
 
 
 class NpcArchiveTests(unittest.TestCase):
+    def test_ds2_archives_and_portraits_have_an_independent_cache(self):
+        portrait = b"RIFF\x00\x00\x00\x00WEBP"
+        xml = b"<entries><text>#0Scholar stage</text><text>Sample</text></entries>"
+        url = f"{ARCHIVE_ROOT}/dialogue.html?rmk=2&game=2&type=shanalotte#:~:text=Scholar%20stage"
+
+        def download(address, **_kwargs):
+            if address == f"{ARCHIVE_ROOT}/icons/dialogue2/shanalotte.webp":
+                return io.BytesIO(portrait)
+            self.assertEqual(address, f"{ARCHIVE_ROOT}/text/chn2/dialogue/shanalotte.xml")
+            return io.BytesIO(xml)
+
+        with TemporaryDirectory() as directory:
+            archive = NpcArchive(Path(directory))
+            with patch("npc_archive.ds2_archive_types", return_value={"shanalotte"}):
+                with patch("npc_archive.urlopen", side_effect=download):
+                    self.assertIn("shanalotte", archive.download("2"))
+                with patch("npc_archive.urlopen", side_effect=AssertionError("Offline")):
+                    self.assertIn("shanalotte", archive.portraits("2"))
+                    self.assertNotIn("shanalotte", archive.portraits())
+                    self.assertEqual(archive.dialogue(url)["stage_index"], 0)
+                    self.assertIsNone(archive.dialogue(url.replace("shanalotte", "unlisted")))
+
     def test_ds3_archive_uses_separate_cache_for_npcs_shared_with_ds1(self):
         xml = b"<entries><text>#0First visit</text><text>DS3 sample</text></entries>"
         url = f"{ARCHIVE_ROOT}/dialogue.html?rmk=2&game=3&type=andre#:~:text=First%20visit"

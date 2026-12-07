@@ -28,3 +28,7 @@ with the Scholar community checklist and Steam community guide.
 https://steamcommunity.com/achievements/335300
 https://github.com/xenevel/dark-souls-2-sotfs-cheat-sheet
 https://steamcommunity.com/sharedfiles/filedetails/?id=1422597818
+
+The NPC portraits, subtitle archive links and section headings refer to
+LeMinerva's Dark Souls Documents. The repository stores references only.
+https://leminerva.github.io/Dark-Souls-Documents/dialogue2.html

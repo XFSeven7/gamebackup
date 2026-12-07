@@ -1,10 +1,10 @@
 {
   "id": "dark_souls_2",
   "name": "黑暗之魂 2：原罪学者",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "api_min": 1,
   "api_max": 1,
-  "notes": "查看未命名新档、装备与法术、动作和誓约、背包与置物箱、本篇及 DLC 的 Boss、篝火热度、拾取、NPC 支线、推图路线、Steam 成就与死亡区间。",
+  "notes": "查看未命名新档、装备与法术、背包与置物箱、本篇及 DLC 的 Boss、篝火热度、拾取、NPC 支线与中文台词、推图路线、Steam 成就与死亡区间。",
   "match": {"steam_app_ids": ["335300"]},
   "layout": {
     "tabs": {"boss": "Boss 进度", "exploration": "探索收集", "quests": "NPC 支线", "route": "推图路线", "achievements": "Steam 成就", "inventory": "背包", "character": "角色"},

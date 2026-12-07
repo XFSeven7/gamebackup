@@ -5,6 +5,8 @@ from collections import defaultdict
 from functools import cache
 from pathlib import Path
 
+from .dialogue_links import npc_references
+
 # Five columns give the four Great Soul routes room to branch from Majula.
 _PHASES = (
     ("开局", (
@@ -116,8 +118,10 @@ def route_details(bosses, progress, suggested, npc_evidence=()):
         key = person["id"]
         proven = evidence.get(key, {})
         places = [{"area": area, "name": areas[area][0], "detail": place} for area, place in person["locations"]]
+        dialogue = proven.get("dialogue", "")
         people.append({"id": key, "name": person["name"], "description": person["description"],
-                       "status": proven.get("status"), "dialogue": proven.get("dialogue", ""), "guide_locations": places})
+                       "status": proven.get("status"), "dialogue": dialogue, "guide_locations": places,
+                       **npc_references(key, dialogue)})
         steps = []
         for area, step_id, instruction, *caution in person["steps"]:
             risk = caution[0] if caution else None

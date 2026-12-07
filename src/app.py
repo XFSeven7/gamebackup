@@ -81,11 +81,11 @@ class Api:
         self._npc_archive = NpcArchive(DEFAULT_ROOT.with_name(DEFAULT_ROOT.name + "-cache") / "dark-souls-npc",
                                        exiting=self._exiting)
 
-    def npc_portraits(self) -> dict:
-        return self._npc_archive.portraits()
+    def npc_portraits(self, game="1") -> dict:
+        return self._npc_archive.portraits(game)
 
-    def download_npc_archive(self) -> dict:
-        return self._npc_archive.download()
+    def download_npc_archive(self, game="1") -> dict:
+        return self._npc_archive.download(game)
 
     def npc_dialogue(self, url) -> dict | None:
         return self._npc_archive.dialogue(url)

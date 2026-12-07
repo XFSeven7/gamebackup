@@ -1044,12 +1044,11 @@ function renderNpcQuests(slot) {
   };
 }
 
-let cachedNpcPortraits;
-let downloadingNpcArchive;
+const npcPortraitArchives = new Map();
 
 function createNpcPortrait(name, url, loading = "eager") {
-  const kind = typeof url === "string" &&
-    /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue1\/([a-z0-9_-]+)\.webp$/.exec(url)?.[1];
+  const archive = typeof url === "string" &&
+    /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue([12])\/([a-z0-9_-]+)\.webp$/.exec(url);
   const direct = typeof url === "string" && (
     /^https:\/\/leminerva\.github\.io\/Dark-Souls-Documents\/icons\/dialogue3\/[a-z0-9_-]+\.webp$/.test(url) ||
     /^https:\/\/darksouls3\.wdfiles\.com\/local--files\/npc-image:[a-z0-9-]+\/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$/i.test(url) ||
@@ -1058,9 +1057,9 @@ function createNpcPortrait(name, url, loading = "eager") {
       "https://static0.fextralifeimages.com/file/darksouls3/d/d2/Filianore_npc.png"].includes(url) ||
     /^https:\/\/static0\.fextralifeimages\.com\/file\/eldenring\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/(?:[a-z0-9_%().+'-]+\/\d+px-)?[a-z0-9_%().+'-]+\.(?:jpe?g|png|webp)$/i.test(url) ||
     /^https:\/\/eldenring\.wiki\.gg\/images\/thumb\/[a-z0-9_%().+'-]+\/\d+px-[a-z0-9_%().+'-]+\.(?:jpe?g|png|webp)(?:\?[0-9a-f]+)?$/i.test(url));
-  const portrait = document.createElement(kind || direct ? "button" : "span");
+  const portrait = document.createElement(archive || direct ? "button" : "span");
   portrait.className = "npc-quest-portrait";
-  if (kind || direct) {
+  if (archive || direct) {
     portrait.type = "button";
     portrait.disabled = true;
     portrait.setAttribute("aria-label", `放大${name}的头像`);
@@ -1083,10 +1082,15 @@ function createNpcPortrait(name, url, loading = "eager") {
       image.referrerPolicy = "no-referrer";
       image.src = url;
     } else {
-      cachedNpcPortraits ??= api().npc_portraits().catch(() => ({}));
-      downloadingNpcArchive ??= cachedNpcPortraits.then(() => api().download_npc_archive()).catch(() => ({}));
-      cachedNpcPortraits.then(async (local) => {
-        const source = local[kind] || (await downloadingNpcArchive)[kind];
+      const [, game, kind] = archive;
+      if (!npcPortraitArchives.has(game)) {
+        const cached = api().npc_portraits(game).catch(() => ({}));
+        const download = cached.then(() => api().download_npc_archive(game)).catch(() => ({}));
+        npcPortraitArchives.set(game, {cached, download});
+      }
+      const {cached, download} = npcPortraitArchives.get(game);
+      cached.then(async (local) => {
+        const source = local[kind] || (await download)[kind];
         if (portrait.isConnected && source) image.src = source;
       });
     }
