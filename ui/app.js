@@ -782,7 +782,8 @@ function renderAchievementCollections(collections = []) {
 
 function switchExplorationView() {
   const views = $("explorationViews");
-  const view = views.hidden ? "items" : views.querySelector("input:checked").value;
+  const view = summaryLayout?.labels?.explorationView === "bonfires" ? "bonfires" :
+    views.hidden ? "items" : views.querySelector("input:checked").value;
   $("explorationLayout").hidden = view !== "items" || $("explorationLayout").dataset.available !== "true";
   $("explorationStatus").hidden = view !== "items";
   $("explorationVisited").hidden = view !== "areas";
@@ -797,7 +798,7 @@ function renderExploration(areas, world) {
     : "这份存档没有可读取的探索收集进度。";
   $("explorationRetry").hidden = true;
   $("explorationLayout").dataset.available = String(Boolean(locations));
-  $("explorationViews").hidden = !world;
+  $("explorationViews").hidden = !world || summaryLayout?.labels?.explorationView === "bonfires";
   const visited = world?.areas;
   $("explorationVisited").innerHTML = visited ? `<p class="save-summary-meta">已记录 ${visited.length} 个子区域</p>
     <ol class="visited-area-list">${visited.map(({name}) => `<li>${escapeHtml(name)}</li>`).join("")}</ol>`
@@ -1453,7 +1454,8 @@ function renderSaveSlot(slot) {
     changes.length ? `<ul>${changes.join("")}</ul>` : "<p>已显示的字段与上一版相同。</p>";
   const bosses = slot.boss_progress || [];
   const unlocked = bosses.filter((boss) => boss.unlocked).map((boss) => boss.display_name || boss.name);
-  const locked = bosses.filter((boss) => !boss.unlocked).map((boss) => boss.display_name || boss.name);
+  const locked = bosses.filter((boss) => boss.unlocked === false).map((boss) => boss.display_name || boss.name);
+  const unknown = bosses.filter((boss) => boss.unlocked === null).length;
   renderBossSlot(slot);
   const sections = {
     goal: slot.facts ? "" : `<div class="save-summary-goal-card"><p class="save-summary-meta">${label("goal", "当前目标")}</p>
@@ -1466,6 +1468,7 @@ function renderSaveSlot(slot) {
       <summary>${label("boss", "Boss 再战进度")}（${unlocked.length}/${bosses.length}）</summary>
       <p>${label("bossCompleted", "已解锁")}：${escapeHtml(unlocked.join("、") || "无")}</p>
       <p>${label("bossPending", "尚未解锁")}：${escapeHtml(locked.join("、") || "无")}</p>
+      ${unknown ? `<p>${unknown} 项未确认</p>` : ""}
     </details>` : "",
     changes: `<details class="save-summary-section" open>
       <summary>${label("changes", "与上一备份的变化")}</summary>

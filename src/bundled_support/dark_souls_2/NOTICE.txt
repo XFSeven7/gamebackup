@@ -1,0 +1,12 @@
+Save File Analyzer
+Copyright 2026 Jubair Hasan (DarthDemono)
+
+The Dark Souls II: Scholar of the First Sin reader uses the save layout,
+the bonfire ID table (with translated area labels), and six verified world
+offsets documented by Save File Analyzer under the Apache License 2.0.
+https://github.com/darthdemono/save-file-analyzer/tree/04d02c4b7b25f763944bc9f36f2a68275b147701/games/fromsoftware
+
+The active unnamed slot was verified on a local unmodified Steam save.
+Named slots, deleted slot records, bonfire flags and a death-counter change
+were checked with DarthDemono's sl2-corpus. The samples are not bundled.
+https://github.com/darthdemono/sl2-corpus/tree/main/Dark%20Souls%20II%20SOTFS

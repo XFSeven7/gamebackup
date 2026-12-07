@@ -1,0 +1,21 @@
+{
+  "id": "dark_souls_2",
+  "name": "黑暗之魂 2：原罪学者",
+  "version": "1.0.0",
+  "api_min": 1,
+  "api_max": 1,
+  "notes": "查看未命名新档、角色属性、周目、累计死亡、可确认的 Boss 进度和篝火。",
+  "match": {"steam_app_ids": ["335300"]},
+  "layout": {
+    "tabs": {"boss": "Boss 进度", "exploration": "篝火"},
+    "sections": ["facts", "changes", "boss"],
+    "labels": {
+      "heading": "游戏进度",
+      "boss": "Boss 进度",
+      "bossOrder": "按区域",
+      "bossCompleted": "已确认击败",
+      "bossPending": "未击败",
+      "explorationView": "bonfires"
+    }
+  }
+}
