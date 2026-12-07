@@ -78,6 +78,7 @@
         <div class="workspace-actions">
           <div id="liveSummaryControls" hidden>
             <button type="button" id="btnRefreshLiveSummary">刷新</button>
+            <button type="button" id="btnExportGameState" disabled>导出当前状态</button>
             <span id="liveSummaryStatus" role="status" hidden>已是最新</span>
           </div>
           <button type="button" id="btnRestoreSnapshot" hidden>恢复这份存档</button>
@@ -252,6 +253,16 @@
     </div>
   </main>
   <ul id="menu" hidden></ul>
+  <dialog id="stateExportPanel" class="app-dialog" aria-labelledby="stateExportHeading">
+    <h2 id="stateExportHeading">导出当前状态</h2>
+    <p id="stateExportStatus" class="settings-muted" role="status"></p>
+    <textarea id="stateExportText" aria-label="游戏状态预览" readonly hidden></textarea>
+    <form class="dlg-btns" method="dialog">
+      <button type="button" id="btnCopyGameState" disabled>复制文本</button>
+      <button type="button" id="btnSaveGameState" disabled>另存为 Markdown</button>
+      <button type="submit" class="btn-secondary" autofocus>关闭</button>
+    </form>
+  </dialog>
   <dialog id="routeNpcPanel" class="app-dialog" aria-labelledby="routeNpcHeading">
     <div id="routeNpcDetails"></div>
   </dialog>

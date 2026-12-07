@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 from dataclasses import asdict
+from datetime import datetime
 from functools import wraps
 from hashlib import sha256
 from pathlib import Path
@@ -25,6 +26,7 @@ from game_support import GameSupport, GameSupportRegistry
 from npc_archive import NpcArchive
 from paths import WEBVIEW2_HELP, ui_index, webview2_installed
 from scheduler import Scheduler
+from state_export import format_game_state
 from steam import _steam_root, scan_installed_games, steam_display_name, steam_game_icon
 from storage import backup_root, default_backup_root, lock_backup_instance, migrate_backup
 from store import (
@@ -435,7 +437,7 @@ class Api:
                             temporary.refs[b"refs/heads/main"] = history.head()
                 commit_id = commit_manual(snapshot, "读取游戏当前存档")
                 summary = support.module.summarize(snapshot, commit_id, ROOT / "tools")
-            return {"ok": True, **summary, "support_layout": support.layout,
+            return {"ok": True, **summary, "support_layout": support.layout, "game_name": support.name,
                     "revision": revision if self.live_summary_is_current(item_id, revision) else None}
         except (OSError, ValueError) as error:
             return {"ok": False, "error": str(error)}
@@ -446,6 +448,36 @@ class Api:
             return item is not None and folder_revision(Path(item.path)) == revision
         except (OSError, ValueError):
             return False
+
+    def export_game_state(self, item_id: str, slot_index: int) -> dict:
+        summary = self.live_summary(item_id)
+        if not summary["ok"]:
+            return summary
+        if not summary["revision"]:
+            return {"ok": False, "error": "读取期间游戏存档发生变化，请稍后重试。"}
+        try:
+            captured_at = datetime.now().astimezone().isoformat(timespec="seconds")
+            text = format_game_state(summary["game_name"], summary, slot_index, captured_at)
+        except ValueError as error:
+            return {"ok": False, "error": str(error)}
+        return {"ok": True, "text": text}
+
+    def save_game_state_export(self, text: str) -> dict:
+        if not webview.windows:
+            return {"ok": False, "error": "找不到存档助手窗口。"}
+        selection = webview.windows[0].create_file_dialog(
+            webview.FileDialog.SAVE,
+            save_filename="游戏当前状态.md",
+            file_types=("Markdown 文件 (*.md)",),
+        )
+        if not selection:
+            return {"ok": True, "cancelled": True}
+        path = Path(selection if isinstance(selection, str) else selection[0])
+        try:
+            path.write_text(text, encoding="utf-8")
+        except OSError as error:
+            return {"ok": False, "error": f"无法保存文件：{error}"}
+        return {"ok": True, "name": path.name}
 
     @_data_operation
     def restore(self, item_id: str, commit_id: str, fork: bool) -> dict:

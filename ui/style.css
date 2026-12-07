@@ -141,6 +141,13 @@ main.side-off { grid-template-columns: 1fr; }
 .app-dialog::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(2px); }
 .app-dialog h2 { margin: 0 0 var(--sp-4); color: var(--text-strong); font-size: var(--fs-xl); letter-spacing: normal; }
 .app-dialog .dlg-btns { margin-top: var(--sp-5); }
+#stateExportPanel { width: min(740px, calc(100% - 32px)); }
+#stateExportStatus { margin: 0 0 var(--sp-3); overflow-wrap: anywhere; }
+#stateExportText {
+  width: 100%; height: min(45vh, 400px); padding: var(--sp-3); resize: vertical;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); background: var(--surface-2); font: inherit;
+}
 .settings-section {
   margin-top: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--line);
   border-radius: var(--radius); background: var(--surface-2);

@@ -39,7 +39,7 @@ let changingBackupLocation = false;
 
 function presentUpdatePrompt() {
   if (!updatePromptPending || changingBackupLocation || $("settingsPanel").open ||
-      !$("dlg").hidden || !$("busy").hidden) return;
+      $("stateExportPanel").open || !$("dlg").hidden || !$("busy").hidden) return;
   updatePromptPending = false;
   $("menu").hidden = true;
   $("updatePanel").showModal();
@@ -1227,6 +1227,7 @@ function hideSaveSummary() {
 }
 
 function showSaveSummaryMessage(message, retry = false) {
+  $("btnExportGameState").disabled = true;
   summaryRegionRoute = null;
   openRouteArea = null;
   renderRegionRoute(null, {}, null, message);
@@ -1489,6 +1490,7 @@ async function loadSaveSummary(g) {
   select.value = slot.index;
   summarySlotIndex = slot.index;
   renderSaveSlot(slot);
+  $("btnExportGameState").disabled = false;
   if (viewingLive && result.revision) setLiveRevision({itemId, revision: result.revision});
 }
 
@@ -2392,6 +2394,61 @@ $("btnRefreshLiveSummary").onclick = () => {
   selectedNode = null;
   summaryKey = "";
   renderWorkspace();
+};
+$("btnExportGameState").onclick = async () => {
+  const panel = $("stateExportPanel");
+  const status = $("stateExportStatus");
+  const preview = $("stateExportText");
+  const copy = $("btnCopyGameState");
+  const save = $("btnSaveGameState");
+  const request = new AbortController();
+  panel.addEventListener("close", () => {
+    request.abort();
+    presentUpdatePrompt();
+  }, {once: true});
+  preview.hidden = copy.disabled = save.disabled = true;
+  preview.value = "";
+  status.textContent = "正在读取游戏当前存档…";
+  panel.showModal();
+  try {
+    const result = await api().export_game_state(selectedId, summarySlotIndex);
+    if (request.signal.aborted || !panel.open) return;
+    if (!result.ok) {
+      status.textContent = result.error;
+      return;
+    }
+    preview.value = result.text;
+    preview.hidden = copy.disabled = save.disabled = false;
+    status.textContent = "复制后可粘贴到问答 AI，也可以把 Markdown 文件作为附件发送。";
+  } catch {
+    if (!request.signal.aborted && panel.open) status.textContent = "暂时无法导出游戏状态，请重试。";
+  }
+};
+$("btnCopyGameState").onclick = async () => {
+  const preview = $("stateExportText");
+  const status = $("stateExportStatus");
+  try {
+    await navigator.clipboard.writeText(preview.value);
+    status.textContent = "已复制游戏状态。";
+  } catch {
+    preview.focus();
+    preview.select();
+    status.textContent = document.execCommand("copy") ? "已复制游戏状态。" : "文本已选中，按 Ctrl+C 复制。";
+  }
+};
+$("btnSaveGameState").onclick = async () => {
+  const button = $("btnSaveGameState");
+  const status = $("stateExportStatus");
+  button.disabled = true;
+  try {
+    const result = await api().save_game_state_export($("stateExportText").value);
+    if (!result.ok) status.textContent = result.error;
+    else if (!result.cancelled) status.textContent = `已保存 ${result.name}。`;
+  } catch {
+    status.textContent = "暂时无法保存文件，请重试。";
+  } finally {
+    button.disabled = false;
+  }
 };
 $("saveSummarySlot").onchange = (e) => {
   const slot = summarySlots.find((entry) => String(entry.index) === e.target.value);

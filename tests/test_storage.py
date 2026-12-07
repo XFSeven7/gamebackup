@@ -94,18 +94,32 @@ class BackupLocationTest(unittest.TestCase):
                     commit = repository[commit_id.encode("ascii")]
                     self.assertEqual(commit.parents, [history["current_id"].encode("ascii")])
                     blob = repository[repository[commit.tree][b"game.sav"][1]]
-                    return {"progress": blob.data.decode()}
+                    return {"slots": [{"index": 0, "label": "Player", "goal": blob.data.decode()}]}
 
             api = Api(Scheduler(root))
-            support = SimpleNamespace(module=SimpleNamespace(summarize=summarize), layout={})
+            support = SimpleNamespace(name="Game", module=SimpleNamespace(summarize=summarize), layout={})
             with patch("app.ROOT", root), patch.object(api._scheduler.support, "for_item", return_value=support):
                 result = api.live_summary(item.id)
                 self.assertTrue(result["ok"], result)
-                self.assertEqual(result["progress"], "new live progress")
+                self.assertEqual(result["slots"][0]["goal"], "new live progress")
                 self.assertTrue(api.live_summary_is_current(item.id, result["revision"]))
                 save_file.write_bytes(b"newer live progress")
                 self.assertFalse(api.live_summary_is_current(item.id, result["revision"]))
+                exported = api.export_game_state(item.id, 0)
+                self.assertTrue(exported["ok"], exported)
+                self.assertIn("当前目标：newer live progress", exported["text"])
+                self.assertNotIn("backed up", exported["text"])
             self.assertEqual(graph(repo, hide_auto=False, current_line="main"), history)
+
+    def test_state_export_saves_utf8_to_selected_markdown_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "游戏状态.md"
+            api = Api(Scheduler(Path(directory)))
+            text = "# 游戏状态\n\n- 长剑 +10\n"
+            window = SimpleNamespace(create_file_dialog=lambda *args, **kwargs: (str(path),))
+            with patch("app.webview.windows", [window]):
+                self.assertEqual(api.save_game_state_export(text), {"ok": True, "name": path.name})
+            self.assertEqual(path.read_text(encoding="utf-8"), text)
 
     def test_moves_history_and_tools_and_preserves_live_saves(self):
         with tempfile.TemporaryDirectory() as d:
