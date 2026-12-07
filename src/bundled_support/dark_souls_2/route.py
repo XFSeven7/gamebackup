@@ -58,6 +58,7 @@ def _data():
 @cache
 def region_route():
     data = _data()
+    checklists = json.loads(Path(__file__).with_name("route_checklists.json").read_text(encoding="utf-8"))
     people = defaultdict(list)
     for person in data["npcs"]:
         for area, place in person["locations"]:
@@ -67,7 +68,7 @@ def region_route():
         for key, row, column in positions:
             name, summary, tasks, links, *warnings = data["areas"][key]
             node = {"id": key, "name": name, "phase": phase, "row": row, "column": column, "summary": summary,
-                    "tasks": tasks, "npcs": [], "npc_locations": people[key], "warnings": warnings,
+                    "tasks": tasks, "checklist": checklists[key], "npcs": [], "npc_locations": people[key], "warnings": warnings,
                     "next": [(target, target not in _ROUTE_ORDER) for target in links],
                     "optional": key not in _ROUTE_ORDER}
             if key in _RECOMMENDED:

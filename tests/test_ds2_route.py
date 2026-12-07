@@ -17,6 +17,7 @@ class DarkSouls2RouteTest(unittest.TestCase):
         self.assertEqual(len(areas), len(route["nodes"]))
         for node in route["nodes"]:
             self.assertTrue(node["tasks"])
+            self.assertTrue(node["checklist"], node["id"])
             self.assertTrue(all(key in areas for key, _ in node["next"]))
         details = route_details([], {}, None)
         quests = {quest["id"] for quest in details["npc_quests"]}
@@ -24,6 +25,13 @@ class DarkSouls2RouteTest(unittest.TestCase):
         self.assertTrue(all(npc_id in quests for node in route["nodes"] for npc_id, _, _ in node["npc_locations"]))
         self.assertTrue(all(step["area"] in areas for quest in details["npc_quest_routes"] for step in quest["steps"]))
         self.assertTrue(all(not step["done"] for quest in details["npc_quest_routes"] for step in quest["steps"]))
+
+    def test_route_keeps_key_pickups_and_return_trips_visible(self):
+        nodes = {node["id"]: node for node in region_route()["nodes"]}
+        self.assertIn("重铁钥匙", " ".join(nodes["forest"]["checklist"]))
+        self.assertIn("第三周目", " ".join(nodes["castle"]["checklist"]))
+        self.assertIn("熔铁之楔", " ".join(nodes["brume"]["checklist"]))
+        self.assertIn("驻军钥匙", " ".join(nodes["loyce"]["checklist"]))
 
     def test_bonfire_suggests_where_to_continue_without_claiming_a_boss_victory(self):
         fire = {"area": "巨人陨落之森", "name": "主塔", "discovered": True}

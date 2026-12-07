@@ -28,7 +28,7 @@
     [31260000, "Repair", false, ["shaded"], "在虚影森林的虚影遗迹区域拾取。"],
     [31270000, "Cast Light", false, ["bastille", "dark"], "向史垂德或黑暗潜入者格兰达尔购买。"],
     [31280000, "Chameleon", false, ["harvest"], "在流油谷拾取。"],
-    [31290000, "Unleash Magic", false, ["aldia"], "完成那瓦兰的最后一项委托，向他出示灰雾核心。"],
+    [31290000, "Unleash Magic", false, ["aldia", "aerie"], "在卫龙巢穴找绿衣防火女取得老旧羽毛，再向安第尔之馆的纳瓦蓝出示，完成最后一项委托。"],
     [31300000, "Soul Flash", true, ["loyce"], "打开冻土艾斯·洛耶斯开头区域的机关门，取里面的宝箱。"],
     [31310000, "Focus Souls", true, ["shulva"], "在圣壁之都通往桥梁的道路旁拾取。"]
   ],

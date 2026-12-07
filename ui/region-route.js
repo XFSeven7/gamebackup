@@ -130,9 +130,10 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
       ${renderRoutePreparation(node.preparation)}
       ${confirmed?.length ? list("存档已确认", confirmed) : ""}
       ${node.warnings?.length ? `<section class="region-route-warnings">${list("容易错过", node.warnings)}</section>` : ""}
-      ${npcs?.length ? `<h3>本区域的 NPC</h3><ul class="region-route-people">${npcs.join("")}</ul>` : ""}
       ${list("区域目标", node.tasks)}
-      ${renderRegionAcquisitions(slot.achievement_collections, node.id)}
+      ${node.checklist?.length ? list("关键收集与成就", node.checklist) : ""}
+      ${renderRegionAcquisitions(slot.achievement_collections, node.id, !!node.checklist)}
+      ${npcs?.length ? `<h3>本区域的 NPC</h3><ul class="region-route-people">${npcs.join("")}</ul>` : ""}
       ${renderRouteAssistance(guide.boss_assistance?.[node.assistance], formatText, guide.summon_note)}
       ${!npcs?.length && node.npcs.length ? list("NPC 与支线", node.npcs) : ""}
       ${node.note ? `<p class="region-route-note">${formatText(node.note)}</p>` : ""}`;
@@ -164,7 +165,7 @@ function renderRegionRoute(guide, slot, openNpc, message = "这份存档没有�
   };
 }
 
-function renderRegionAcquisitions(collections = [], area) {
+function renderRegionAcquisitions(collections = [], area, showSpellProgress = false) {
   const local = collections.map(({name, items}) => ({
     name,
     items: items.filter(({acquisition}) => acquisition?.areas?.includes(area)),
@@ -172,11 +173,11 @@ function renderRegionAcquisitions(collections = [], area) {
   if (!local.length) return "";
   const count = local.reduce((total, {items}) => total + items.length, 0);
   return `<details class="region-route-acquisitions">
-    <summary>本区域的成就道具（${count}）</summary>
+    <summary>${showSpellProgress ? "本区域可取得或兑换的成就法术" : "本区域的成就道具"}（${count}）</summary>
     ${local.map(({name, items}) => `<h3>${escapeHtml(name)}</h3>
       <ul>${items.map((item) => `<li><strong>${escapeHtml(itemDisplayName(item))}</strong>${
         item.earliest_journey > 1 ? ` · 第 ${item.earliest_journey} 周目起` : ""
-      } · ${escapeHtml(item.acquisition.hint)}</li>`).join("")}</ul>`).join("")}
+      }${showSpellProgress && typeof item.owned === "boolean" ? (item.owned ? " · 已持有" : " · 尚未持有") : ""} · ${escapeHtml(item.acquisition.hint)}</li>`).join("")}</ul>`).join("")}
   </details>`;
 }
 
