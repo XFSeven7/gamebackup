@@ -1956,12 +1956,23 @@ function renderGraph(g) {
     });
     el.addEventListener("contextmenu", (e) => {
       e.preventDefault();
-      selectedNode = nodes.find((n) => n.id === el.dataset.id);
+      const node = nodes.find((n) => n.id === el.dataset.id);
+      selectedNode = node;
       renderWorkspace();
       const acts = [
         { label: "恢复这份存档", run: restore },
         { label: "新建分支", run: newLine },
       ];
+      if (g.summary_supported) {
+        acts.unshift({label: "查看游戏进度", run: () => {
+          selectedNode = node;
+          livePreview = false;
+          showGraph = false;
+          activateSaveTab("tabSaveOverview");
+          $("saveSummary").scrollTop = 0;
+          loadGraph();
+        }});
+      }
       if (!startIds.has(el.dataset.id)) {
         acts.push({ label: "备注", run: noteNode });
         acts.push({ label: "删除", run: deleteNode });
