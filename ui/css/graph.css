@@ -77,7 +77,7 @@
 #graph.hide-remarks .node:hover .remark { opacity: 1; }
 
 /* Boss 进度 */
-#bossProgressStatus { margin: 0 0 var(--sp-3); color: var(--muted); font-size: var(--fs-sm); }
+#bossProgressStatus { margin: 0 0 14px; color: var(--muted); font-size: var(--fs-sm); }
 #bossProgressSummary {
   margin-bottom: var(--sp-4); padding: var(--sp-4); background: var(--surface-2);
   border: 1px solid var(--border); border-radius: var(--radius);
@@ -90,23 +90,25 @@
 .boss-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--success)); border-radius: 999px; }
 #bossProgressList { list-style: none; margin: 0; padding: 0; }
 .boss-timeline-group {
-  margin: var(--sp-4) 0 var(--sp-2); color: var(--milestone-mark); font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.04em;
+  margin: 8px 0 10px; color: var(--muted); font-size: var(--fs-sm); font-weight: 600;
 }
 .boss-timeline-event {
-  display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2);
-  position: relative; margin-left: 6px; padding: 8px 10px 8px 20px; border-left: 2px solid var(--line);
+  display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-2);
+  position: relative; margin-left: 4px; padding: 0 0 12px 14px; border-left: 1px solid var(--line);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0; transition: background var(--ease);
 }
 .boss-timeline-event:hover { background: var(--surface-2); }
 .boss-timeline-event::before {
-  content: ""; position: absolute; top: 50%; left: -7px; width: 12px; height: 12px; margin-top: -6px;
-  background: var(--surface-1); border: 2px solid var(--faint); border-radius: 50%;
+  content: ""; position: absolute; top: 0.5lh; left: -0.5px; width: 11px; height: 11px;
+  box-sizing: border-box; transform: translate(-50%, -50%);
+  background: var(--muted); border: 2px solid var(--faint); border-radius: 50%;
 }
 .boss-timeline-event[data-unlocked] { border-left-color: var(--success); }
-.boss-timeline-event[data-unlocked]::before { background: var(--success); border-color: var(--success); }
+.boss-timeline-event[data-unlocked]::before { background: var(--accent); border-color: var(--success); }
+.boss-timeline-event:last-child { padding-bottom: 0; border-left-color: transparent; }
 .boss-timeline-event:not([data-unlocked]) strong { color: var(--muted); }
 .boss-timeline-state {
-  white-space: nowrap; padding: 2px 10px; border-radius: 999px; font-size: var(--fs-xs);
+  white-space: nowrap; padding: 2px 10px; border-radius: 999px; font-size: var(--fs-sm);
   color: var(--muted); background: var(--surface-3);
 }
 .boss-timeline-state.is-done { color: var(--success); background: var(--success-soft); }
