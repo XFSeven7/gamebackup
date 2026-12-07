@@ -404,6 +404,7 @@ class Api:
         repo = repo_dir(ROOT, it.id)
         try:
             summary = support.module.summarize(repo, commit_id, ROOT / "tools")
+            self._add_boss_journeys(support, repo, repo, commit_id.lower(), summary)
         except ValueError as e:
             return {"ok": False, "error": str(e)}
         return {"ok": True, **summary, "support_layout": support.layout}
@@ -437,8 +438,37 @@ class Api:
                             temporary.refs[b"refs/heads/main"] = history.head()
                 commit_id = commit_manual(snapshot, "读取游戏当前存档")
                 summary = support.module.summarize(snapshot, commit_id, ROOT / "tools")
+                self._add_boss_journeys(support, snapshot, backup, commit_id, summary)
             return {"ok": True, **summary, "support_layout": support.layout, "game_name": support.name,
                     "revision": revision if self.live_summary_is_current(item_id, revision) else None}
+        except (OSError, ValueError) as error:
+            return {"ok": False, "error": str(error)}
+
+    def _add_boss_journeys(self, support, repo, index_repo, commit_id, summary):
+        if attach := getattr(support.module, "attach_boss_journeys", None):
+            index = support.module.load_index(index_repo, cache_version=support.version)
+            attach(repo, commit_id, summary, index)
+
+    @_data_operation
+    def mark_boss_arrival(self, item_id: str, slot_index: int, journey: int, boss: str) -> dict:
+        item = find_item(load(ROOT), item_id)
+        support = self._scheduler.support.for_item(item) if item else None
+        mark = getattr(support.module, "mark_boss_arrival", None) if support else None
+        if mark is None:
+            return {"ok": False, "error": "这份存档暂不支持记录挑战起点。"}
+        try:
+            live = Path(item.path)
+            revision = folder_revision(live)
+            with tempfile.TemporaryDirectory(prefix="gamebackup-boss-") as directory:
+                snapshot = Path(directory) / "save"
+                shutil.copytree(live, snapshot, ignore=shutil.ignore_patterns(".git"))
+                if folder_revision(live) != revision:
+                    return {"ok": False, "error": "游戏正在写入存档，请稍后重试。"}
+                message = mark(snapshot, slot_index, journey, boss)
+                result = do_save_now(ROOT, item, message=message, snapshot=snapshot)
+            if result["ok"]:
+                self._scheduler.generation += 1
+            return result
         except (OSError, ValueError) as error:
             return {"ok": False, "error": str(error)}
 

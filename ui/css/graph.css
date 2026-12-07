@@ -112,4 +112,11 @@
 .boss-timeline-state.is-done { color: var(--success); background: var(--success-soft); }
 .boss-timeline-state.is-unknown { color: var(--current); background: var(--current-soft); }
 .boss-timeline-location { display: block; color: var(--muted); font-size: var(--fs-sm); }
+.boss-timeline-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--sp-2); }
+.boss-timeline-actions button { white-space: nowrap; }
+#bossJourneyLabel:not([hidden]) { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+#bossJourney {
+  padding: 5px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2); color: var(--text);
+}
 .boss-timeline-detail { white-space: pre-line; text-align: right; font-variant-numeric: tabular-nums; border-radius: var(--radius-sm); }

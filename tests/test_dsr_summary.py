@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from bundled_support.dark_souls import _changes, annotate_nodes, load_index, save_index, scan_index
+from bundled_support.dark_souls import _changes, annotate_nodes, attach_boss_journeys, load_index, save_index, scan_index
 from bundled_support.dark_souls.collections import collection_progress, inventory_sections
 from bundled_support.dark_souls.save import _ANCHOR, _STATS, _bosses, _character, read_save
 from bundled_support.dark_souls.steam_stats import achievement_rows
@@ -160,6 +160,45 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 self.assertNotIn("死亡次数", _character(data, 0)["facts"])
                 struct.pack_into("<I", data, second_offset + 12, 0)
                 self.assertEqual(_character(data, 0)["facts"]["死亡次数"], deaths)
+
+    def test_boss_index_reads_playthrough_and_deaths_independently_of_unknown_ending(self):
+        data = character_bytes()
+        offset = 0x1F2B8
+        struct.pack_into("<4I", data, offset, 512, 0xFFFFFFFF, 1512961, 2048)
+        cycle = offset + 17 - 0xC13
+        data[cycle - 16:cycle - 4] = b"\xff" * 12
+        struct.pack_into("<II", data, cycle, 2, 0xFFFFFFFF)
+        facts = _character(data, 0, boss_only=True)["facts"]
+        self.assertEqual(facts["当前周目"], 3)
+        self.assertEqual(facts["死亡次数"], 512)
+        self.assertNotIn("上一周目结局", facts)
+
+    def test_journey_stats_use_arrival_or_single_victory_intervals_without_crossing_gaps(self):
+        from bundled_support.dark_souls.journeys import boss_arrival_message, build_journeys
+
+        names = ("不死院恶魔", "牛头恶魔", "钟之石像鬼", "贪食魔龙", "巨狼希夫")
+
+        def sample(journey, deaths, *victories, message=""):
+            slot = {"index": 0, "facts": {"当前周目": journey, "死亡次数": deaths},
+                    "boss_progress": [{"name": name, "unlocked": name in victories} for name in names]}
+            return slot, message
+
+        a, b, c, d, e = names
+        journeys = build_journeys([
+            sample(1, 3), sample(1, 7, a),
+            sample(1, 9, a, message=boss_arrival_message(0, 1, b)),
+            sample(1, 12, a, b), sample(1, 14, a, b, c),
+            (None, ""), sample(1, 20, a, b, c, d), sample(1, 21, a, b, c, d, e),
+            sample(2, 22), sample(2, 24, a),
+        ])
+        self.assertEqual([row["journey"] for row in journeys], [2, 1])
+        first, second = journeys[1], journeys[0]
+        self.assertEqual(first["deaths"], {
+            b: {"count": 3, "from": "arrival"}, c: {"count": 2, "from": "previous_victory"},
+        })
+        self.assertEqual(second["deaths"], {})
+        self.assertEqual(sum(boss["unlocked"] for boss in first["bosses"]), 5)
+        self.assertEqual(sum(boss["unlocked"] for boss in second["bosses"]), 1)
 
     def test_world_progress_and_pickups_follow_the_moving_flag_region(self):
         data = character_bytes()
@@ -780,6 +819,12 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                 index = scan_index(repo, repo / "tools", missing, lambda: False)
             save_index(repo, index, cache_version="1.0.4")
             self.assertFalse(annotate_nodes(repo, history["nodes"], load_index(repo, cache_version="1.0.4")))
+            for node_id, saved_slot, expected_journeys in (
+                (ids[1], (2, 0, 1), [1]), (ids[3], (4, 2, 1), [3, 2, 1]),
+            ):
+                summary = {"slots": read_snapshot(saved_slot, boss_only=True)}
+                attach_boss_journeys(repo, node_id, summary, index)
+                self.assertEqual([row["journey"] for row in summary["slots"][0]["boss_journeys"]], expected_journeys)
             marked = {node["id"]: node["boss_milestone"] for node in history["nodes"] if "boss_milestone" in node}
             names = ["不死院恶魔", "牛头恶魔"]
             self.assertEqual(marked, {ids[1]: {"names": names, "defeated": names}})

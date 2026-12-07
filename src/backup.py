@@ -134,20 +134,20 @@ def backup_once(root: Path, item: ManagedFolder, *, support: GameSupport | None 
         return {"skipped": True, "reason": str(e)}
 
 
-def save_now(root: Path, item: ManagedFolder) -> dict:
+def save_now(root: Path, item: ManagedFolder, *, message: str | None = None, snapshot: Path | None = None) -> dict:
     """立刻把当前游戏目录存成一版，暂停自动备份时也能用。"""
-    live = Path(item.path)
+    live = snapshot if snapshot is not None else Path(item.path)
     if not live.is_dir():
         return {"ok": False, "error": "找不到这个文件夹"}
     repo = repo_dir(root, item.id)
     try:
         mirror(live, repo)
-        if not worktree_has_changes(repo):
+        if message is None and not worktree_has_changes(repo):
             item.last_fingerprint = fingerprint(live)
             _write_item(root, item)
             return {"ok": True, "skipped": True, "reason": "unchanged"}
         stamp = datetime.now().strftime("%H:%M:%S")
-        commit_manual(repo, f"手动保存 {stamp}")
+        commit_manual(repo, message or f"手动保存 {stamp}")
         item.last_fingerprint = fingerprint(live)
         _write_item(root, item)
         return {"ok": True, "skipped": False, "reason": "ok"}

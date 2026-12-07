@@ -12,6 +12,7 @@ from dulwich.repo import Repo
 
 from config import load
 from steam import _steam_root
+from .journeys import boss_arrival_message, build_journeys
 
 from .region_route import REGION_ROUTE
 from .save import read_save
@@ -193,7 +194,48 @@ def summarize(repo: Path, commit_id: str, _tools_dir: Path) -> dict:
 def _index_path(repo, cache_version):
     if cache_version is not None and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", cache_version):
         raise ValueError("存档进度索引版本无效。")
-    return repo / ".git" / f"gamebackup-dsr-boss-v1-{cache_version or 'builtin'}.json"
+    return repo / ".git" / f"gamebackup-dsr-boss-v2-{cache_version or 'builtin'}.json"
+
+
+def attach_boss_journeys(repo, commit_id, summary, index):
+    with Repo(str(repo)) as history:
+        commit = history[commit_id.encode("ascii")]
+        _, account = _entry(history, commit)
+        line = [({slot["index"]: slot for slot in summary["slots"]}, commit.message)]
+        while commit.parents:
+            try:
+                commit = history[commit.parents[0]]
+                blob, prior_account = _entry(history, commit)
+            except (KeyError, OSError, ValueError):
+                break
+            if prior_account != account:
+                break
+            slots = index.get(blob.decode("ascii"), [])
+            line.append(({slot["index"]: slot for slot in slots}, commit.message))
+
+    for slot in summary["slots"]:
+        samples = []
+        newer = slot
+        for slots, message in line:
+            older = slots.get(slot["index"])
+            if slots and not _same_character(newer, older):
+                break
+            if older is not None:
+                newer = older
+            samples.append((older, message.decode("utf-8", "replace").strip()))
+        slot["boss_journeys"] = build_journeys(reversed(samples))
+
+
+def mark_boss_arrival(live, slot_index, journey, boss):
+    file = live / _SAVE.decode("ascii")
+    files = [file] if file.is_file() else list(live.glob("*/DRAKS0005.sl2"))
+    if len(files) != 1:
+        raise ValueError("未找到唯一的黑魂重制版存档。")
+    slot = next((row for row in read_save(files[0].read_bytes(), boss_only=True) if row["index"] == slot_index), None)
+    if (slot is None or slot["facts"].get("当前周目") != journey or "死亡次数" not in slot["facts"]
+            or not any(row["name"] == boss and not row["unlocked"] for row in slot["boss_progress"] or [])):
+        raise ValueError("当前存档已变化或无法读取挑战起点，请刷新后重试。")
+    return boss_arrival_message(slot_index, journey, boss)
 
 
 def load_index(repo, *, cache_version=None):
@@ -237,6 +279,8 @@ def annotate_nodes(repo, nodes, index):
     for node in nodes:
         child = entries.get(node["id"])
         parent = entries.get(node["parents"][0]) if node["parents"] else None
+        if child:
+            needed.add(child[0])
         if not node["parents"]:
             continue
         if not child or not parent or child[1] != parent[1]:

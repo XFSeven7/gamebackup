@@ -31,6 +31,7 @@ _WORLD_FLAG_SPAN = 24332
 # The clear count is a u32 before the variable-position flag table.
 # https://github.com/Hapfel1/er-save-manager/blob/main/src/er_save_manager/games/DSR/save.py
 _CYCLE_BEFORE_FLAGS = 0xC13
+_CYCLE_PREFIX = b"\xff" * 12 + b"\0" * 4
 _FLAG_GROUP_OFFSETS = {0: 0, 1: 0x500, 5: 0x5F00, 6: 0xB900, 7: 0x11300}
 _FLAG_AREAS = (0, 100, 101, 102, 110, 120, 121, 130, 131, 132, 140, 141, 150, 151, 160, 170, 180, 181)
 _EXPLORATION_AREAS = json.loads(Path(__file__).with_name("exploration.json").read_text(encoding="utf-8"))["areas"]
@@ -166,15 +167,18 @@ def _character(data, index, *, boss_only=False):
     flags = None
     if len(records) == 1:
         record = records[0]
+        facts["死亡次数"] = _u32(data, record.start() - 4)
         # One byte separates the death record from the event flag table.
         flags_start = record.end() + 1
         flags = _world_flags(data, flags_start)
         if flags is not None:
-            clears, ending = struct.unpack_from("<II", data, flags_start - _CYCLE_BEFORE_FLAGS)
-            if clears != 0xFFFFFFFF and ending in (0, 1, 2):
+            cycle = flags_start - _CYCLE_BEFORE_FLAGS
+            clears, ending = struct.unpack_from("<II", data, cycle)
+            endings = ("未记录", "传火", "黑暗之王")
+            if clears != 0xFFFFFFFF and (ending < len(endings) or data[cycle - 16:cycle] == _CYCLE_PREFIX):
                 facts["当前周目"] = clears + 1
-                if clears:
-                    facts["上一周目结局"] = ("未记录", "传火", "黑暗之王")[ending]
+                if clears and ending < len(endings):
+                    facts["上一周目结局"] = endings[ending]
     slot = {"index": index, "label": f"存档槽 {index + 1} · {name}", "seconds": seconds, "facts": facts,
             "boss_progress": _bosses(flags) if flags is not None else None}
     if boss_only:
@@ -185,8 +189,6 @@ def _character(data, index, *, boss_only=False):
         facts["职业"] = _CLASSES[job]
     if sex:
         facts["性别"] = sex
-    if len(records) == 1:
-        facts["死亡次数"] = _u32(data, records[0].start() - 4)
     is_event_set = (lambda flag_id: _event_flag(flags, flag_id)) if flags is not None else None
     if is_event_set is not None:
         facts["觉醒之钟"] = f"{sum(map(is_event_set, (PARISH_BELL_RUNG, BLIGHTTOWN_BELL_RUNG)))}/2"
