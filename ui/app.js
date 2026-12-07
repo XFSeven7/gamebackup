@@ -618,6 +618,25 @@ function bossDeathText(record) {
   return `${start}至击败，死亡 ${record.count.toLocaleString()} 次`;
 }
 
+function renderBossDeathTotals(journeys) {
+  const rows = journeys.filter((row) => row.death_totals).slice().reverse();
+  $("bossDeathTotals").hidden = !rows.length;
+  const number = (count) => count.toLocaleString();
+  const gaps = rows.filter((row) => row.death_totals.gap).map(({journey, death_totals: {gap}}) => {
+    const span = gap.from_journey === null ? `第 ${journey} 周目首份可读备份前`
+      : `第 ${gap.from_journey} 周目末份至第 ${journey} 周目首份可读备份之间`;
+    return `<li>${span}有 ${number(gap.count)} 次，无法归到单一周目。</li>`;
+  });
+  $("bossDeathTotalsBody").innerHTML = rows.length ? `
+    <table aria-label="各周目死亡次数（单位为次）">
+      <thead><tr><th scope="col">周目</th><th scope="col">可确认死亡</th>
+        <th scope="col">已计入 Boss 区间</th><th scope="col">未计入 Boss 区间</th></tr></thead>
+      <tbody>${rows.map(({journey, death_totals: totals}) => `<tr><th scope="row">第 ${journey} 周目</th>
+        <td>${number(totals.observed)}</td><td>${number(totals.covered)}</td>
+        <td>${number(totals.unassigned)}</td></tr>`).join("")}</tbody>
+    </table>${gaps.length ? `<ul>${gaps.join("")}</ul>` : ""}` : "";
+}
+
 function renderBossSlot(slot, selectedJourney) {
   const journeys = slot.boss_journeys || [];
   const current = slot.facts?.当前周目;
@@ -640,6 +659,7 @@ function renderBossSlot(slot, selectedJourney) {
     : canMark ? "到达 Boss 后、开打前，点该 Boss 的「记挑战起点」。死亡次数取两份存档的累计差值。"
       : "按所选分支的备份统计。到达 Boss 后，可先刷新游戏当前存档并记录挑战起点。";
   const bosses = journey?.bosses || slot.boss_progress || [];
+  renderBossDeathTotals(journeys);
   renderBossProgress(bosses, bosses.filter((boss) => boss.unlocked).length, slot.boss_history, journey, canMark);
 }
 
@@ -1276,6 +1296,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("bossProgressList").replaceChildren();
   $("bossJourneyLabel").hidden = true;
   $("bossJourneyHint").hidden = true;
+  $("bossDeathTotals").hidden = true;
   $("bossHistory").hidden = true;
   renderExploration(null, null);
   $("explorationStatus").textContent = message;

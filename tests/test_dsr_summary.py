@@ -199,6 +199,28 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertEqual(second["deaths"], {})
         self.assertEqual(sum(boss["unlocked"] for boss in first["bosses"]), 5)
         self.assertEqual(sum(boss["unlocked"] for boss in second["bosses"]), 1)
+        self.assertEqual(first["death_totals"], {"observed": 21, "covered": 5, "unassigned": 16})
+        self.assertEqual(second["death_totals"], {"observed": 2, "covered": 0, "unassigned": 2,
+                                                 "gap": {"from_journey": 1, "count": 1}})
+
+    def test_death_totals_merge_overlapping_challenges_and_leave_earlier_deaths_unallocated(self):
+        from bundled_support.dark_souls.journeys import boss_arrival_message, build_journeys
+
+        def sample(deaths, first=False, second=False, message=""):
+            return {"index": 0, "facts": {"当前周目": 3, "死亡次数": deaths}, "boss_progress": [
+                {"name": "牛头恶魔", "unlocked": first}, {"name": "钟之石像鬼", "unlocked": second},
+            ]}, message
+
+        samples = [sample(100, message=boss_arrival_message(0, 3, "牛头恶魔")),
+                   sample(102, message=boss_arrival_message(0, 3, "钟之石像鬼")),
+                   sample(104, first=True), sample(106, first=True, second=True)]
+        row, = build_journeys(samples)
+        self.assertEqual(sum(record["count"] for record in row["deaths"].values()), 8)
+        self.assertEqual(row["death_totals"], {"observed": 6, "covered": 6, "unassigned": 0,
+                                               "gap": {"from_journey": None, "count": 100}})
+
+        reset, = build_journeys([*samples, sample(101)])
+        self.assertNotIn("death_totals", reset)
 
     def test_world_progress_and_pickups_follow_the_moving_flag_region(self):
         data = character_bytes()

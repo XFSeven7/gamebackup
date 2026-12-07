@@ -7,6 +7,10 @@ def boss_arrival_message(slot_index, journey, boss):
 
 def build_journeys(samples):
     journeys = {}
+    observations = {}
+    counted_intervals = {}
+    last_counter = (0, 0)
+    continuous_counter = True
     previous = None
     previous_victory = None
     arrivals = {}
@@ -19,6 +23,11 @@ def build_journeys(samples):
 
         bosses = slot["boss_progress"]
         deaths = slot["facts"].get("死亡次数")
+        if deaths is not None:
+            continuous_counter &= journey >= last_counter[0] and deaths >= last_counter[1]
+            first, _ = observations.get(journey, (deaths, deaths))
+            observations[journey] = (first, deaths)
+            last_counter = (journey, deaths)
         victories = {boss["name"] for boss in bosses if boss["unlocked"]}
         row = journeys.setdefault(journey, {"journey": journey, "bosses": [], "deaths": {}, "arrivals": []})
         row["bosses"] = bosses
@@ -39,10 +48,11 @@ def build_journeys(samples):
             new_victories = victories - old_victories
             if len(new_victories) == 1:
                 boss = next(iter(new_victories))
-                if boss in arrivals:
-                    row["deaths"][boss] = {"count": deaths - arrivals[boss], "from": "arrival"}
-                elif previous_victory is not None:
-                    row["deaths"][boss] = {"count": deaths - previous_victory, "from": "previous_victory"}
+                start = arrivals.get(boss, previous_victory)
+                if start is not None:
+                    source = "arrival" if boss in arrivals else "previous_victory"
+                    row["deaths"][boss] = {"count": deaths - start, "from": source}
+                    counted_intervals[journey, boss] = (start, deaths)
                 previous_victory = deaths
             elif new_victories:
                 previous_victory = None
@@ -59,4 +69,25 @@ def build_journeys(samples):
         row["arrivals"] = list(arrivals)
         previous = journey, deaths, victories
 
+    if continuous_counter:
+        _add_death_totals(journeys, observations, counted_intervals)
     return [journeys[number] for number in sorted(journeys, reverse=True)]
+
+
+def _add_death_totals(journeys, observations, counted_intervals):
+    previous_journey = None
+    previous_end = 0
+    for journey, (first, end) in sorted(observations.items()):
+        start = 0 if journey == 1 else first
+        intervals = sorted(counted_intervals[journey, boss] for boss in journeys[journey]["deaths"])
+        # A death between two simultaneous challenge markers is covered once in the total.
+        covered = 0
+        covered_end = start
+        for left, right in intervals:
+            covered += max(0, right - max(left, covered_end))
+            covered_end = max(covered_end, right)
+        totals = {"observed": end - start, "covered": covered, "unassigned": end - start - covered}
+        if start > previous_end:
+            totals["gap"] = {"from_journey": previous_journey, "count": start - previous_end}
+        journeys[journey]["death_totals"] = totals
+        previous_journey, previous_end = journey, end
