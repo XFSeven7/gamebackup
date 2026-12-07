@@ -194,12 +194,13 @@ class DarkSoulsSummaryTests(unittest.TestCase):
         self.assertEqual([row["journey"] for row in journeys], [2, 1])
         first, second = journeys[1], journeys[0]
         self.assertEqual(first["deaths"], {
-            b: {"count": 3, "from": "arrival"}, c: {"count": 2, "from": "previous_victory"},
+            b: {"count": 3, "from": "arrival", "total": 5, "challenge": 3},
+            c: {"count": 2, "from": "previous_victory", "total": 2, "challenge": None},
         })
         self.assertEqual(second["deaths"], {})
         self.assertEqual(sum(boss["unlocked"] for boss in first["bosses"]), 5)
         self.assertEqual(sum(boss["unlocked"] for boss in second["bosses"]), 1)
-        self.assertEqual(first["death_totals"], {"observed": 21, "covered": 5, "unassigned": 16})
+        self.assertEqual(first["death_totals"], {"observed": 21, "covered": 7, "unassigned": 14})
         self.assertEqual(second["death_totals"], {"observed": 2, "covered": 0, "unassigned": 2,
                                                  "gap": {"from_journey": 1, "count": 1}})
 
@@ -216,6 +217,9 @@ class DarkSoulsSummaryTests(unittest.TestCase):
                    sample(104, first=True), sample(106, first=True, second=True)]
         row, = build_journeys(samples)
         self.assertEqual(sum(record["count"] for record in row["deaths"].values()), 8)
+        self.assertEqual(row["deaths"]["牛头恶魔"]["total"], None)
+        self.assertEqual(row["deaths"]["钟之石像鬼"]["total"], 2)
+        self.assertEqual(row["deaths"]["钟之石像鬼"]["challenge"], 4)
         self.assertEqual(row["death_totals"], {"observed": 6, "covered": 6, "unassigned": 0,
                                                "gap": {"from_journey": None, "count": 100}})
 

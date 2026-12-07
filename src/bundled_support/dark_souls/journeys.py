@@ -48,11 +48,18 @@ def build_journeys(samples):
             new_victories = victories - old_victories
             if len(new_victories) == 1:
                 boss = next(iter(new_victories))
-                start = arrivals.get(boss, previous_victory)
-                if start is not None:
-                    source = "arrival" if boss in arrivals else "previous_victory"
-                    row["deaths"][boss] = {"count": deaths - start, "from": source}
-                    counted_intervals[journey, boss] = (start, deaths)
+                arrival = arrivals.get(boss)
+                total = deaths - previous_victory if previous_victory is not None else None
+                challenge = deaths - arrival if arrival is not None else None
+                if total is not None or challenge is not None:
+                    row["deaths"][boss] = {
+                        "total": total, "challenge": challenge,
+                        # Older app versions display only one interval per boss.
+                        "count": challenge if challenge is not None else total,
+                        "from": "arrival" if challenge is not None else "previous_victory",
+                    }
+                    covered = max(count for count in (total, challenge) if count is not None)
+                    counted_intervals[journey, boss] = (deaths - covered, deaths)
                 previous_victory = deaths
             elif new_victories:
                 previous_victory = None
@@ -80,7 +87,7 @@ def _add_death_totals(journeys, observations, counted_intervals):
     for journey, (first, end) in sorted(observations.items()):
         start = 0 if journey == 1 else first
         intervals = sorted(counted_intervals[journey, boss] for boss in journeys[journey]["deaths"])
-        # A death between two simultaneous challenge markers is covered once in the total.
+        # An overlapping death is counted once in the playthrough summary.
         covered = 0
         covered_end = start
         for left, right in intervals:

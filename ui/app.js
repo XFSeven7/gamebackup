@@ -597,7 +597,7 @@ function renderBossProgress(bosses, unlockedCount, history = [], journey = null,
     <li class="boss-timeline-event"${unlocked ? " data-unlocked" : ""}>
       <div><strong>${escapeHtml(location ? name : display_name || name)}${achievement ? achievementStar(`击败${display_name || name}`) : ""}</strong>
         ${location ? `<small class="boss-timeline-location">${escapeHtml(location)}</small>` : ""}
-        ${journey && unlocked ? `<small class="boss-timeline-location">${escapeHtml(bossDeathText(journey.deaths[name]))}</small>` : ""}</div>
+        ${journey && unlocked ? renderBossDeathIntervals(journey.deaths[name]) : ""}</div>
       <div class="boss-timeline-actions">
         <span class="boss-timeline-state${detail ? " boss-timeline-detail" : ""}${unlocked ? " is-done" : unlocked === null ? " is-unknown" : ""}">${escapeHtml(detail || (unlocked === null ? "未确认" : unlocked ? complete : pending))}</span>
         ${canMarkArrival && unlocked === false ? (journey.arrivals.includes(name)
@@ -612,10 +612,12 @@ function renderBossProgress(bosses, unlockedCount, history = [], journey = null,
   $("bossHistoryNames").textContent = victories.map(({name}) => name).join("、") || "暂无可确认记录。";
 }
 
-function bossDeathText(record) {
-  if (!record) return "区间死亡次数未确认";
-  const start = record.from === "arrival" ? "自挑战起点" : "自上次击败 Boss";
-  return `${start}至击败，死亡 ${record.count.toLocaleString()} 次`;
+function renderBossDeathIntervals(record) {
+  const total = record?.total ?? (record?.from === "previous_victory" ? record.count : null);
+  const challenge = record?.challenge ?? (record?.from === "arrival" ? record.count : null);
+  const number = (count) => count === null ? "未确认" : `${count.toLocaleString()} 次`;
+  return `<small class="boss-timeline-location" title="上次击败 Boss 至本次击败">总区间死亡 ${number(total)}</small>
+    <small class="boss-timeline-location" title="记录挑战起点至本次击败">Boss 区间死亡 ${number(challenge)}</small>`;
 }
 
 function renderBossDeathTotals(journeys) {
