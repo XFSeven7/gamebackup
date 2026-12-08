@@ -144,6 +144,8 @@ main.side-off { grid-template-columns: 1fr; }
 #stateExportPanel { width: min(740px, calc(100% - 32px)); }
 #recapPanel { width: min(1000px, calc(100% - 32px)); }
 #recapStatus { margin: 0 0 var(--sp-3); overflow-wrap: anywhere; }
+#recapProgress { display: block; width: 100%; height: 8px; margin: 0 0 var(--sp-3); accent-color: var(--accent, #ff8a3d); }
+#recapProgress[hidden] { display: none; }
 #recapFrame { width: 100%; height: min(72vh, 680px); border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
 #stateExportStatus { margin: 0 0 var(--sp-3); overflow-wrap: anywhere; }
 #stateExportText {

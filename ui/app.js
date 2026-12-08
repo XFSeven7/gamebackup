@@ -2196,11 +2196,30 @@ async function showRecap(id, name) {
   const frame = $("recapFrame");
   const save = $("btnSaveRecap");
   const saveImage = $("btnSaveRecapImage");
+  const bar = $("recapProgress");
   frame.hidden = save.disabled = saveImage.disabled = true;
   status.textContent = "正在整理游戏总结…";
+  bar.value = 0;
+  bar.hidden = false;
   if (!panel.open) panel.showModal();
+  let polling = true;
+  const poll = async () => {
+    while (polling && panel.open) {
+      try {
+        const state = await api().recap_progress();
+        if (polling && state?.phase) {
+          bar.value = Math.round(state.fraction * 100);
+          status.textContent = `${state.phase} · ${bar.value}%`;
+        }
+      } catch {}
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  };
+  poll();
   try {
     const r = await api().game_recap(id);
+    polling = false;
+    bar.hidden = true;
     if (!panel.open) return;
     if (!r.ok) {
       status.textContent = r.error;
@@ -2212,6 +2231,8 @@ async function showRecap(id, name) {
     frame.hidden = save.disabled = saveImage.disabled = false;
     status.textContent = "可以保存成长图或网页留作纪念，之后清理备份也不会丢。";
   } catch {
+    polling = false;
+    bar.hidden = true;
     if (panel.open) status.textContent = "暂时无法生成游戏总结，请重试。";
   }
 }

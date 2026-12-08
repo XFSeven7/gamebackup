@@ -77,6 +77,23 @@ class GenericRecapTests(unittest.TestCase):
         self.assertIn("你投入的时间", page)
         self.assertNotIn("那些倒下的瞬间", page)
 
+    def test_no_death_count_means_no_death_content_anywhere(self):
+        story = self.build([[slot(36000, None, [("甲", True), ("乙", False)])],
+                            [slot(39600, None, [("甲", True), ("乙", True)])]])
+        page = story_html(story, RECEIPT)
+        self.assertNotIn("死亡", page)
+        self.assertNotIn("倒下", page)
+        self.assertIn("击败", page)
+
+    def test_progress_is_reported_in_order_while_parsing(self):
+        reports = []
+        self.build([[slot(600 * (i + 1), i)] for i in range(5)], progress=lambda f, p: reports.append((f, p)))
+        fractions = [f for f, _ in reports]
+        self.assertEqual(fractions, sorted(fractions))
+        self.assertTrue(all(0 <= f <= 1 for f in fractions))
+        self.assertTrue(reports[0][1].startswith("解析存档"))
+        self.assertEqual(reports[-1][1], "整理时间线")
+
     def test_restored_older_progress_is_ignored(self):
         story = self.build([[slot(5000, 10)], [slot(100, 1)], [slot(6000, 12)]])
         self.assertEqual((story["seconds"], story["deaths"]), (6000, 12))

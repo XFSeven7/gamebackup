@@ -26,7 +26,7 @@ NPC_LOST = ("已死亡", "已变成活尸")
 _PLUS = re.compile(r"\s*\+\d+$")
 
 
-def _points(repo, nodes):
+def _points(repo, nodes, progress=None):
     """按时间返回 (时间, 账号, 存档槽列表)，相邻重复的存档内容只解析一次。"""
     entries = []
     with Repo(str(repo)) as history:
@@ -37,9 +37,12 @@ def _points(repo, nodes):
                 continue
             entries.append((node["time"], blob.decode("ascii"), account))
         decoded = {}
+        wanted = len({blob for _, blob, _ in entries})
         for _, blob_id, _ in entries:
             if blob_id in decoded:
                 continue
+            if progress:
+                progress(0.05 + 0.85 * len(decoded) / max(1, wanted), f"解析存档 {len(decoded) + 1}/{wanted}")
             try:
                 data = history[blob_id.encode("ascii")].data
                 decoded[blob_id] = [s for s in read_save(data)
@@ -111,8 +114,10 @@ def _achievements(repo, points):
     }
 
 
-def build_story(repo, nodes, index=None):
-    points = _points(repo, nodes)
+def build_story(repo, nodes, index=None, progress=None):
+    points = _points(repo, nodes, progress)
+    if progress:
+        progress(0.93, "整理时间线")
     if not points:
         return None
     seconds_by_label = defaultdict(int)

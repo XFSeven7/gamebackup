@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import inspect
 import os
 import shutil
 import sys
@@ -80,6 +81,7 @@ class Api:
         self._release = None
         self._update_work = None
         self._update_status = {"phase": "idle", "received": 0}
+        self._recap_status = {"phase": "", "fraction": 0.0}
         self._boss_indexing: set[tuple[Path, str, str]] = set()
         self._boss_index_failed: dict[tuple[Path, str, str], set[str]] = {}
         self._npc_archive = NpcArchive(DEFAULT_ROOT.with_name(DEFAULT_ROOT.name + "-cache") / "dark-souls-npc",
@@ -326,7 +328,14 @@ class Api:
         save(ROOT, cfg)
         return {"ok": True}
 
+    def recap_progress(self) -> dict:
+        return dict(self._recap_status)
+
+    def _report_recap(self, fraction: float, phase: str) -> None:
+        self._recap_status = {"phase": phase, "fraction": round(min(1.0, max(0.0, fraction)), 3)}
+
     def game_recap(self, item_id: str) -> dict:
+        self._report_recap(0.0, "读取备份历史")
         """生成游戏总结报告：备份历史统计，加上专用解析支持的游戏进度。"""
         with self._scheduler.data_lock:
             item = find_item(load(ROOT), item_id)
@@ -348,11 +357,15 @@ class Api:
             try:
                 if builder is not None:
                     index = support.module.load_index(repo, cache_version=support.version)
-                    story = builder(repo, nodes, index)
+                    extra = ({"progress": self._report_recap}
+                             if "progress" in inspect.signature(builder).parameters else {})
+                    story = builder(repo, nodes, index, **extra)
                 else:
-                    story = build_generic_story(support, repo, nodes, ROOT / "tools", name)
+                    story = build_generic_story(support, repo, nodes, ROOT / "tools", name,
+                                                progress=self._report_recap)
             except (OSError, ValueError, KeyError) as error:
                 return {"ok": False, "error": f"读取备份历史失败：{error}"}
+        self._report_recap(0.97, "生成页面")
         if story is not None:
             receipt = {"backups": len(nodes), "repo_size": format_bytes(repo_bytes),
                        "generated_at": datetime.now().strftime("%Y-%m-%d"), "icon": icon}

@@ -269,9 +269,11 @@ def story_html(story: dict, receipt: dict) -> str:
                    if e["deaths"] else "")
             rows.append(f'<li class="rv{" tough" if tough else ""}"><time>{escape(e["time"])}</time>'
                         f'<b>击败了 {escape(e["name"])}</b><span class="meta"> · {" · ".join(meta)}</span>{bar}</li>')
+        has_deaths = any(e.get("deaths") for e in bosses if e["kind"] == "boss")
+        timeline_hint = '<p class="sub rv d2">红条越长，那一战之前的路越坎坷。</p>' if has_deaths else ""
         slides.append(_slide("你的战绩", (
             f'<h2 class="rv d1">{s["bosses_recorded"]} 场胜利，都有时间为证</h2>'
-            f'<p class="sub rv d2">红条越长，那一战之前的路越坎坷。</p><ul class="tl">{"".join(rows)}</ul>')))
+            f'{timeline_hint}<ul class="tl">{"".join(rows)}</ul>')))
 
     boss_events = [e for e in s["events"] if e["kind"] == "boss"]
     if not boss_events and s.get("defeated"):
@@ -309,12 +311,14 @@ def story_html(story: dict, receipt: dict) -> str:
 
     if s["latest_night"]:
         n = s["latest_night"]
-        when = "凌晨" if n["hour"] < 6 else "深夜" if n["hour"] >= 22 else "夜里"
+        when = "凌晨" if n["hour"] < 6 else "深夜" if n["hour"] >= 22 else "晚上" if n["hour"] >= 18 else ""
         died = f"，那一晚倒下了 <b>{n['deaths']}</b> 次" if n["deaths"] else ""
+        when_line = (f'{escape(n["date"])} 的{when}，你还没放下手柄。' if when
+                     else f'{escape(n["date"])}，这是你玩到最晚的一次。')
         slides.append(_slide("最晚的一夜", (
             f'<div class="big rv d1" style="font-size:clamp(56px,15vw,132px)">{escape(n["end"])}</div>'
-            f'<p class="lead rv d2">{escape(n["date"])} 的{when}，你还没放下手柄。</p>'
-            f'<p class="sub rv d3">那一晚从 {escape(n["start"])} 开始，连续玩了 {_duration(n["seconds"])}{died}。</p>')))
+            f'<p class="lead rv d2">{when_line}</p>'
+            f'<p class="sub rv d3">那一次从 {escape(n["start"])} 开始，连续玩了 {_duration(n["seconds"])}{died}。</p>')))
 
     comparable = [j for j in s["journeys"] if j["deaths"] is not None and j["seconds"] > 0]
     if len(comparable) >= 2:
@@ -455,22 +459,24 @@ def story_html(story: dict, receipt: dict) -> str:
             f'<ul class="tl">{rows}</ul>')))
 
     rows = [("角色", s["character"]), ("游玩时长", _duration(s["seconds"])),
-            ("死亡次数", str(deaths) if deaths is not None else "—"),
+            *([("死亡次数", str(deaths))] if deaths is not None else []),
             ("击败 Boss", (f'{s["bosses_done"]}/{s["bosses_total"]}' if s["bosses_total"] else str(s["bosses_done"]))),
             ("周目", str(s["journey"])),
             ("备份份数", str(receipt["backups"])), ("备份占用", receipt["repo_size"])]
     body = "".join(f'<div class="r"><span>{escape(k)}</span><span>{escape(v)}</span></div>' for k, v in rows)
     note = ""
     if s["points"] > 1 and (s["deaths_before_record"] or s["seconds_before_record"] > 600):
-        note = (f"开始备份前，你已经玩了 {_duration(s['seconds_before_record'])}、倒下 {s['deaths_before_record'] or 0} 次，"
-                "这部分不在时间线内。")
+        died = f"、倒下 {s['deaths_before_record']} 次" if s["deaths_before_record"] is not None else ""
+        note = (f"开始备份前，你已经玩了 {_duration(s['seconds_before_record'])}{died}，这部分不在时间线内。")
+    sources = "、".join(["游玩时长", *(["死亡次数"] if deaths is not None else []),
+                       *(["Boss 状态"] if s["bosses_done"] or s["bosses_total"] else [])])
     cov = s.get("coverage")
     if cov and not cov["complete"]:
         note += f" 为控制生成时间，从 {cov['distinct']} 份不同的备份里抽取了 {cov['snapshots']} 份，时间精度会粗一些。"
     slides.append(_slide("旅途小票", (
         f'<h2 class="rv d1">无论接下来去往何处，这段路都算数</h2>'
         f'<div class="receipt rv d2"><h3>— {"篝火小票" if s.get("campfire") else "旅途小票"} —</h3>{body}<p>{escape(receipt["generated_at"])} · 存档助手</p></div>'
-        f'<p class="note rv d3">{"事件时间是存档助手备份第一次记录到该进度的时刻，" if s["points"] > 1 else ""}游玩时长、死亡次数与 Boss 状态均来自存档本身。{escape(note)}</p>'
+        f'<p class="note rv d3">{"事件时间是存档助手备份第一次记录到该进度的时刻，" if s["points"] > 1 else ""}{escape(sources)}均来自存档本身。{escape(note)}</p>'
         f'<p class="thanks rv d3">{thanks_sentence()}</p>')))
 
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'

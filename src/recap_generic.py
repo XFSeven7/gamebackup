@@ -149,15 +149,21 @@ def _achievements(rows):
     }
 
 
-def build_story(support, repo, nodes, tools_dir, game_name, *, budget=BUDGET_SECONDS, now=clock.monotonic):
+def build_story(support, repo, nodes, tools_dir, game_name, *, budget=BUDGET_SECONDS, now=clock.monotonic,
+                progress=None):
     distinct = _distinct_nodes(repo, nodes)
     if not distinct:
         return None
     started = now()
     summaries = {}
+    target = min(len(distinct), MAX_SNAPSHOTS)
     for position in _bisect_order(len(distinct)):
         if len(summaries) >= MAX_SNAPSHOTS or (len(summaries) >= 2 and now() - started > budget):
             break
+        if progress:
+            # 备份太多时会按时间上限提前收尾，进度取「已解析比例」和「已用时间比例」中较大的一个。
+            done = max(len(summaries) / target, min(1.0, (now() - started) / budget))
+            progress(0.05 + 0.85 * done, "解析存档")
         try:
             summaries[position] = support.module.summarize(repo, distinct[position]["id"], tools_dir)
         except (OSError, ValueError, KeyError):
@@ -165,6 +171,8 @@ def build_story(support, repo, nodes, tools_dir, game_name, *, budget=BUDGET_SEC
     if not summaries:
         return None
     complete = len(summaries) == len(distinct)
+    if progress:
+        progress(0.93, "整理时间线")
 
     seconds_by_label = defaultdict(int)
     candidates = []
