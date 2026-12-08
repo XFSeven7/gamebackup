@@ -26,6 +26,7 @@ from game_support import GameSupport, GameSupportRegistry
 from npc_archive import NpcArchive
 from paths import WEBVIEW2_HELP, ui_index, webview2_installed
 from recap import build_recap, recap_html
+from recap_generic import build_story as build_generic_story
 from recap_image import render_long_image
 from recap_story import story_html
 from scheduler import Scheduler
@@ -342,16 +343,20 @@ class Api:
             app_id = item.steam_app_id or (next(iter(support.steam_app_ids), "") if support else "")
             icon = steam_game_icon(_steam_root(), app_id)
         builder = getattr(support.module, "build_story", None) if support else None
-        if builder is not None:
+        story = None
+        if support is not None:
             try:
-                index = support.module.load_index(repo, cache_version=support.version)
-                story = builder(repo, nodes, index)
+                if builder is not None:
+                    index = support.module.load_index(repo, cache_version=support.version)
+                    story = builder(repo, nodes, index)
+                else:
+                    story = build_generic_story(support, repo, nodes, ROOT / "tools", name)
             except (OSError, ValueError, KeyError) as error:
                 return {"ok": False, "error": f"读取备份历史失败：{error}"}
-            if story is not None:
-                receipt = {"backups": len(nodes), "repo_size": format_bytes(repo_bytes),
-                           "generated_at": datetime.now().strftime("%Y-%m-%d"), "icon": icon}
-                return {"ok": True, "html": story_html(story, receipt), "name": f"{name} {story['character']}"}
+        if story is not None:
+            receipt = {"backups": len(nodes), "repo_size": format_bytes(repo_bytes),
+                       "generated_at": datetime.now().strftime("%Y-%m-%d"), "icon": icon}
+            return {"ok": True, "html": story_html(story, receipt), "name": f"{name} {story['character']}"}
         summary, source = None, ""
         if support is not None:
             live = self.live_summary(item_id)

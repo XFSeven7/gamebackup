@@ -13,6 +13,8 @@ from dulwich.repo import Repo
 from steam import _steam_root
 
 from . import _backup_account, _entry
+from recap_engine import build_core
+
 from .save import read_save
 from .steam_stats import steam_achievements
 
@@ -28,7 +30,7 @@ def _points(repo, nodes):
     """按时间返回 (时间, 账号, 存档槽列表)，相邻重复的存档内容只解析一次。"""
     entries = []
     with Repo(str(repo)) as history:
-        for node in sorted(nodes, key=lambda n: n["time"]):
+        for node in sorted(reversed(nodes), key=lambda n: n["time"]):
             try:
                 blob, account = _entry(history, history[node["id"].encode("ascii")])
             except (KeyError, OSError, ValueError):
@@ -129,134 +131,8 @@ def build_story(repo, nodes, index=None):
     if not samples:
         return None
 
-    events, journeys = [], []
-    mark = {}
-    previous = None
-    for s in samples:
-        j = s["journey"]
-        if previous is None or j != previous["journey"]:
-            if previous is not None:
-                journeys[-1]["end"] = previous
-                journeys[-1]["ending"] = s["ending"] if s["ending"] != "未记录" else None
-            journeys.append({"journey": j, "start": s, "end": s, "ending": None})
-            mark[j] = {"deaths": s["deaths"], "seconds": s["seconds"]}
-            if previous is not None:
-                events.append({"kind": "journey", "time": _fmt(s["time"]), "journey": j,
-                               "deaths": s["deaths"], "ending": s["ending"]})
-        elif previous is not None:
-            new = [name for name in s["wins"] if name not in previous["wins"]]
-            for name in new:
-                boss = s["wins"][name]
-                base = mark[j]
-                events.append({
-                    "kind": "boss", "time": _fmt(s["time"]), "ts": s["time"], "journey": j, "name": name,
-                    "group": boss.get("group"), "achievement": bool(boss.get("achievement")),
-                    "level": s["level"], "total_deaths": s["deaths"],
-                    "deaths": (s["deaths"] - base["deaths"]) if None not in (s["deaths"], base["deaths"]) else None,
-                    "took": s["seconds"] - base["seconds"], "at_hours": round(s["seconds"] / 3600, 2),
-                    "shared": len(new) > 1,
-                })
-            if new:
-                mark[j] = {"deaths": s["deaths"], "seconds": s["seconds"]}
-        previous = s
-    journeys[-1]["end"] = previous
-
-    # 活跃日期、连续游玩、游玩时段、最晚的一夜、最长的一天、武器携带时间
-    days = sorted({datetime.fromtimestamp(s["time"]).date() for s in samples})
-    streak = best = 1
-    for left, right in zip(days, days[1:]):
-        streak = streak + 1 if (right - left).days == 1 else 1
-        best = max(best, streak)
-    hours = [0] * 24
-    sessions, current = [], [samples[0]]
-    death_days, play_days = defaultdict(int), defaultdict(int)
-    carried = defaultdict(int)
-    for left, right in zip(samples, samples[1:]):
-        gap = right["time"] - left["time"]
-        delta = right["seconds"] - left["seconds"]
-        day = datetime.fromtimestamp(right["time"]).date()
-        if gap <= SESSION_GAP and delta >= 0:
-            hours[datetime.fromtimestamp(right["time"]).hour] += delta
-            play_days[day] += delta
-            for name in left["hands"]:
-                carried[name] += delta
-            current.append(right)
-        else:
-            sessions.append(current)
-            current = [right]
-        if None not in (left["deaths"], right["deaths"]) and right["deaths"] >= left["deaths"]:
-            death_days[day] += right["deaths"] - left["deaths"]
-    sessions.append(current)
-    lengths = [(run[-1]["seconds"] - run[0]["seconds"], run[0]["time"]) for run in sessions]
-    longest = max(lengths)
-    worst_day = max(death_days.items(), key=lambda kv: kv[1], default=None)
-
-    def lateness(sample):
-        stamp = datetime.fromtimestamp(sample["time"])
-        return (stamp.hour * 60 + stamp.minute - 360) % 1440
-
-    late_run = max((run for run in sessions if len(run) > 1), key=lambda run: max(map(lateness, run)), default=None)
-    latest_night = None
-    if late_run:
-        end = max(late_run, key=lateness)
-        started = datetime.fromtimestamp(late_run[0]["time"])
-        stopped = datetime.fromtimestamp(end["time"])
-        gone = (late_run[-1]["deaths"] - late_run[0]["deaths"]
-                if None not in (late_run[-1]["deaths"], late_run[0]["deaths"]) else None)
-        latest_night = {"date": started.strftime("%Y-%m-%d"), "start": started.strftime("%H:%M"),
-                        "end": stopped.strftime("%H:%M"), "hour": stopped.hour,
-                        "seconds": late_run[-1]["seconds"] - late_run[0]["seconds"], "deaths": gone}
-    longest_day = None
-    if play_days:
-        day, seconds = max(play_days.items(), key=lambda kv: kv[1])
-        longest_day = {"date": day.isoformat(), "seconds": seconds, "deaths": death_days.get(day)}
-
-    boss_events = [e for e in events if e["kind"] == "boss"]
-    measurable = [e for e in boss_events if e["deaths"] is not None and not e["shared"]]
-    hardest = max(measurable, key=lambda e: e["deaths"], default=None)
-    slowest = max((e for e in boss_events if not e["shared"]), key=lambda e: e["took"], default=None)
-    flawless = [{"name": e["name"], "time": e["time"], "journey": e["journey"]}
-                for e in measurable if e["deaths"] == 0 and e["took"] > 0]
-
-    step = max(1, len(samples) // SERIES_POINTS)
-    series = [[round(s["seconds"] / 3600, 2), s["deaths"], s["level"]]
-              for s in samples[::step] + ([samples[-1]] if (len(samples) - 1) % step else [])]
+    core = build_core(samples, STAT_NAMES)
     first, last = samples[0], samples[-1]
-
-    journey_rows = []
-    for j in journeys:
-        start, end = j["start"], j["end"]
-        seconds = end["seconds"] - start["seconds"]
-        deaths = (end["deaths"] - start["deaths"]) if None not in (end["deaths"], start["deaths"]) else None
-        journey_rows.append({
-            "journey": j["journey"], "bosses": len(end["wins"]), "deaths": deaths, "seconds": seconds,
-            "ending": j["ending"], "level_start": start["level"], "level_end": end["level"],
-            "from_record_start": start is first,
-        })
-
-    build = None
-    if first["stats"] and last["stats"]:
-        build = [{"name": k, "start": first["stats"].get(k), "end": last["stats"][k]}
-                 for k in STAT_NAMES if k in last["stats"]]
-
-    weapons = None
-    if carried:
-        grouped, reinforce = defaultdict(int), defaultdict(int)
-        for name, seconds in carried.items():
-            grouped[_PLUS.sub("", name)] += seconds
-        for s_ in samples:
-            for name in s_["hands"]:
-                match = re.search(r"\+(\d+)$", name)
-                base = _PLUS.sub("", name)
-                reinforce[base] = max(reinforce[base], int(match.group(1)) if match else 0)
-        seen = {}
-        for s in samples:
-            for name in s["hands"]:
-                seen.setdefault(_PLUS.sub("", name), s["time"])
-        ranked = sorted(grouped.items(), key=lambda kv: -kv[1])[:5]
-        weapons = {"top": [{"name": n, "seconds": sec, "plus": reinforce[n], "first": _fmt(seen[n])[:10]}
-                           for n, sec in ranked],
-                   "distinct": len(grouped)}
 
     # 足迹：只用记录开始时所在的周目，避免新周目重置后的区域混入
     base_journey = first["journey"]
@@ -302,20 +178,8 @@ def build_story(repo, nodes, index=None):
             losses.append({"name": name, "status": status, "time": known[1] if known and known[0] == status else None})
 
     return {
-        "game": "黑暗之魂：重制版", "character": label.split(" · ", 1)[-1],
-        "first": _fmt(first["time"]), "last": _fmt(last["time"]),
-        "span_days": (days[-1] - days[0]).days + 1, "active_days": len(days), "best_streak": best,
-        "seconds": last["seconds"], "deaths": last["deaths"],
-        "deaths_before_record": first["deaths"], "seconds_before_record": first["seconds"],
-        "level_start": first["level"], "level_end": last["level"],
-        "journey": last["journey"], "bosses_total": last["total"],
-        "bosses_done": len(last["wins"]), "bosses_recorded": len(boss_events),
-        "journeys": journey_rows,
-        "sessions": len(sessions), "longest_session": {"seconds": longest[0], "start": _fmt(longest[1])},
-        "worst_day": {"date": worst_day[0].isoformat(), "deaths": worst_day[1]} if worst_day and worst_day[1] else None,
-        "latest_night": latest_night, "longest_day": longest_day, "flawless": flawless,
-        "hours": hours, "events": events, "hardest": hardest, "slowest": slowest,
-        "series": series, "build": build, "weapons": weapons, "regions": regions,
+        **core, "campfire": True, "game": "黑暗之魂：重制版", "character": label.split(" · ", 1)[-1],
+        "regions": regions,
         "collected": {"value": collected[0], "target": collected[1]} if collected else None,
         "covenants": covenant_events, "losses": losses,
         "achievements": _achievements(repo, points),

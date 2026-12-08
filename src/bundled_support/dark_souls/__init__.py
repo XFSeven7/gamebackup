@@ -332,4 +332,7 @@ def major_events(_before, _after):
     return []
 
 
-from .recap import build_story  # noqa: E402,F401  (放在末尾以避免循环导入)
+try:  # 放在末尾以避免循环导入；旧版应用没有 recap_engine 时，只是不提供旅途回顾，不影响其他功能
+    from .recap import build_story  # noqa: E402,F401
+except ImportError:
+    pass

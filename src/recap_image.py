@@ -43,7 +43,8 @@ def render_long_image(html: str, destination: Path) -> None:
     edge = find_edge()
     if edge is None:
         raise RuntimeError("没有找到 Microsoft Edge，无法生成长图。可以先保存成网页文件。")
-    patched = html.replace("</body>", _PATCH + "</body>", 1)
+    patched = html.replace("<body>", "<body><script>document.documentElement.classList.add('static')</script>", 1)
+    patched = patched.replace("</body>", _PATCH + "</body>", 1)
     with tempfile.TemporaryDirectory(prefix="gamebackup-recap-") as directory:
         folder = Path(directory)
         page = folder / "recap.html"

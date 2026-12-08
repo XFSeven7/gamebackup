@@ -61,6 +61,9 @@ background:var(--ember);box-shadow:0 0 12px var(--ember)}
 filter:drop-shadow(0 0 22px rgba(190,215,255,.45))}
 @keyframes shine{to{background-position:-220% 0}}
 .medal{width:110px;height:110px;margin:0 0 24px;filter:drop-shadow(0 0 24px rgba(190,215,255,.55))}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:26px}
+.facts .card{margin:0;padding:14px 16px}.facts .card span{display:block;color:var(--dim);font-size:12px}
+.facts .card b{display:block;font-size:19px;margin-top:2px;overflow-wrap:anywhere}
 .cmps{margin-top:26px;display:grid;gap:18px}
 .cmp{display:grid;grid-template-columns:5.5em 1fr 7em;gap:6px 12px;align-items:center}
 .cmp b{grid-row:span 2}.cmp span{color:var(--dim);font-size:13px;text-align:right}.cmp em{grid-column:2/4;color:var(--gold);font-size:12px;font-style:normal}
@@ -93,6 +96,7 @@ transform:rotate(-1.2deg)}
 JS = """
 document.documentElement.classList.add('js');
 const run=n=>{const to=+n.dataset.count,t0=performance.now(),dur=1400;
+if(document.documentElement.classList.contains('static')){n.textContent=to.toLocaleString('zh-CN');return}
 (function f(t){const k=Math.min(1,(t-t0)/dur),v=Math.round(to*(1-Math.pow(1-k,3)));
 n.textContent=v.toLocaleString('zh-CN');if(k<1)requestAnimationFrame(f)})(t0)};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
@@ -134,18 +138,21 @@ def _chart(story) -> str:
     if len(series) < 2:
         return ""
     w, h, left, bottom, top = 800, 320, 44, 34, 18
-    max_x = max(series[-1][0], 0.1)
-    max_y = max(series[-1][1], 1)
+    min_x, max_x = series[0][0], max(series[-1][0], series[0][0] + 0.1)
+    min_y, max_y = series[0][1], max(series[-1][1], series[0][1] + 1)
+    if max_y - min_y < 5 or max_x - min_x < 0.5:
+        return ""  # 记录的范围太小，画出来没有意义
 
-    def x(v): return left + (w - left - 12) * v / max_x
-    def y(v): return h - bottom - (h - bottom - top) * v / max_y
+    def x(v): return left + (w - left - 12) * (v - min_x) / (max_x - min_x)
+    def y(v): return h - bottom - (h - bottom - top) * (v - min_y) / (max_y - min_y)
 
     line = " ".join(f"{'M' if i == 0 else 'L'}{x(a):.1f} {y(b):.1f}" for i, (a, b) in enumerate(series))
     area = f"{line} L{x(series[-1][0]):.1f} {h - bottom} L{x(series[0][0]):.1f} {h - bottom} Z"
     grid = "".join(
-        f'<line x1="{left}" x2="{w - 12}" y1="{y(max_y * k):.1f}" y2="{y(max_y * k):.1f}" stroke="#2a221b"/>'
-        f'<text x="{left - 8}" y="{y(max_y * k) + 4:.1f}" text-anchor="end">{round(max_y * k)}</text>' for k in (0, .5, 1))
-    ticks = "".join(f'<text x="{x(max_x * k):.1f}" y="{h - 10}" text-anchor="{a}">{max_x * k:.0f} 小时</text>'
+        f'<line x1="{left}" x2="{w - 12}" y1="{y(min_y + (max_y - min_y) * k):.1f}" y2="{y(min_y + (max_y - min_y) * k):.1f}" stroke="#2a221b"/>'
+        f'<text x="{left - 8}" y="{y(min_y + (max_y - min_y) * k) + 4:.1f}" text-anchor="end">{round(min_y + (max_y - min_y) * k)}</text>'
+        for k in (0, .5, 1))
+    ticks = "".join(f'<text x="{x(min_x + (max_x - min_x) * k):.1f}" y="{h - 10}" text-anchor="{a}">{min_x + (max_x - min_x) * k:.0f} 小时</text>'
                     for k, a in ((0, "start"), (.5, "middle"), (1, "end")))
     bosses = [e for e in story["events"] if e["kind"] == "boss" and e.get("total_deaths") is not None]
     ranked = sorted((e for e in bosses if e["deaths"] and not e["shared"]), key=lambda e: -e["deaths"])
@@ -168,7 +175,8 @@ def _chart(story) -> str:
 
 
 def story_html(story: dict, receipt: dict) -> str:
-    s = story
+    # 旧版解析包生成的故事没有后加的字段，补上默认值，避免页面生成失败。
+    s = {"points": 2, "defeated": [], "highlights": [], "dense": True, "coverage": None, **story}
     hours = s["seconds"] / 3600
     deaths = s["deaths"]
     slides = []
@@ -178,27 +186,44 @@ def story_html(story: dict, receipt: dict) -> str:
         + (f'<div class="gicon rv d1"><img src="{escape(receipt["icon"], quote=True)}" alt="" width="56" height="56">'
            f'<span>{escape(s["game"])}</span></div>' if receipt.get("icon") else "")
         + f'<p class="kicker rv d1">{"" if receipt.get("icon") else escape(s["game"]) + " · "}旅途回顾</p><h1 class="rv d1">{escape(s["character"])}</h1>'
-        f'<p class="sub rv d2">{escape(s["first"][:10])} — {escape(s["last"][:10])}，{s["span_days"]} 天里，'
-        f'存档助手陪你记下了这段路。</p><div class="hint">向下滚动 ↓</div></section>')
+        + (f'<p class="sub rv d2">{escape(s["first"][:10])} — {escape(s["last"][:10])}，{s["span_days"]} 天里，'
+           f'存档助手陪你记下了这段路。</p>' if s["points"] > 1 else
+           f'<p class="sub rv d2">这是存档助手在 {escape(s["last"])} 读到的进度。目前只有这一份备份，'
+           f'所以没有时间线；之后每次备份，这份回顾都会更完整。</p>')
+        + '<div class="hint">向下滚动 ↓</div></section>')
 
-    chips = [f"<span class='chip'><b>{s['active_days']}</b> 天点燃过篝火</span>",
-             f"<span class='chip'>共 <b>{s['sessions']}</b> 次出发</span>",
-             f"<span class='chip'>最长一次 <b>{_duration(s['longest_session']['seconds'])}</b></span>"]
+    fire = s.get("campfire")
+    chips = []
+    if s["points"] > 1:
+        chips.append(f"<span class='chip'><b>{s['active_days']}</b> 天{'点燃过篝火' if fire else '有游玩记录'}</span>")
+    if s["sessions"] and s["points"] > 1:
+        chips.append(f"<span class='chip'>共 <b>{s['sessions']}</b> 次出发</span>")
+        chips.append(f"<span class='chip'>最长一次 <b>{_duration(s['longest_session']['seconds'])}</b></span>")
     if s["longest_day"] and s["longest_day"]["seconds"] > 3600:
         chips.append(f"<span class='chip'>最长的一天 <b>{escape(s['longest_day']['date'][5:])}</b> 玩了 "
                      f"<b>{_duration(s['longest_day']['seconds'])}</b></span>")
     if s["best_streak"] > 1:
         chips.append(f"<span class='chip'>最长连续 <b>{s['best_streak']}</b> 天</span>")
+    if hours >= 1:
+        big, unit = round(hours), "小时"
+        lead = f'相当于不眠不休地玩了 <b>{hours / 24:.1f}</b> 天。'
+    else:
+        big, unit = max(1, round(s["seconds"] / 60)), "分钟"
+        lead = "旅途才刚刚开始。"
+    before = ""
+    if s["points"] > 1 and s["seconds_before_record"] > 600:
+        before = (f'<p class="sub rv d3">其中 {_duration(s["seconds_before_record"])} 发生在存档助手开始备份之前，'
+                  '这部分只计入总时长。</p>')
     slides.append(_slide("你投入的时间", (
-        f'<div class="big rv d1"><span data-count="{round(hours)}">{round(hours)}</span><small>小时</small></div>'
-        f'<p class="lead rv d2">相当于不眠不休地玩了 <b>{hours / 24:.1f}</b> 天。</p>'
-        f'<div class="chips rv d3">{"".join(chips)}</div>')))
+        f'<div class="big rv d1"><span data-count="{big}">{big}</span><small>{unit}</small></div>'
+        f'<p class="lead rv d2">{lead}</p>'
+        + (f'<div class="chips rv d3">{"".join(chips)}</div>' if chips else "") + before)))
 
     if deaths:
         per = f"{s['seconds'] / 60 / deaths:.1f}" if deaths else "—"
         worst = s["worst_day"]
         extra = (f"最艰难的一天是 <b>{escape(worst['date'])}</b>，那天你倒下了 <b>{worst['deaths']}</b> 次。"
-                 if worst else "")
+                 if worst and worst["deaths"] >= 5 else "")
         slides.append(_slide("那些倒下的瞬间", (
             f'<div class="big red rv d1"><span data-count="{deaths}">{deaths}</span><small>次死亡</small></div>'
             f'<p class="lead rv d2">平均每 <b>{per}</b> 分钟就倒下一次，却每一次都又站了起来。</p>'
@@ -248,6 +273,22 @@ def story_html(story: dict, receipt: dict) -> str:
             f'<h2 class="rv d1">{s["bosses_recorded"]} 场胜利，都有时间为证</h2>'
             f'<p class="sub rv d2">红条越长，那一战之前的路越坎坷。</p><ul class="tl">{"".join(rows)}</ul>')))
 
+    boss_events = [e for e in s["events"] if e["kind"] == "boss"]
+    if not boss_events and s.get("defeated"):
+        grouped = {}
+        for row in s["defeated"]:
+            grouped.setdefault(row.get("group") or "", []).append(row["name"])
+        blocks = "".join(
+            f'<div class="rv"><p class="sub">{escape(group)}</p><div class="chips">'
+            + "".join(f"<span class='chip'><b>{escape(n)}</b></span>" for n in names) + "</div></div>"
+            for group, names in list(grouped.items())[:14])
+        why = "目前只有这一份备份，所以只能列出击败的名单，没有时间。" if s["points"] <= 1 else "这段备份记录里没有新增的击败。"
+        if s["journey"] > 1:
+            why += " Boss 记录按周目重置，这里只统计当前周目。"
+        slides.append(_slide("你击败过的对手", (
+            f'<h2 class="rv d1">{"本周目已有 " if s["journey"] > 1 else ""}{len(s["defeated"])} 位 Boss 倒在了你的手下</h2>{blocks}'
+            f'<p class="note rv d3">{why}</p>')))
+
     if s["flawless"]:
         names = "、".join(escape(f["name"]) for f in s["flawless"][:10])
         slides.append(_slide("一战成名", (
@@ -255,14 +296,14 @@ def story_html(story: dict, receipt: dict) -> str:
             f'<p class="lead rv d2">你一次都没倒下，就把它们送走了。</p>'
             f'<p class="sub rv d3">{names}{"……" if len(s["flawless"]) > 10 else ""}</p>')))
 
-    if sum(s["hours"]):
+    if sum(s["hours"]) >= 3600:
         peak = max(range(24), key=lambda i: s["hours"][i])
         top_h = max(s["hours"]) or 1
         bars = "".join(f'<i{" class=peak" if i == peak else ""} style="height:{max(2, round(v / top_h * 100))}%" '
                        f'title="{i} 点"></i>' for i, v in enumerate(s["hours"]))
         night = "深夜" if peak >= 22 or peak < 5 else "清晨" if peak < 9 else "白天" if peak < 18 else "傍晚"
         slides.append(_slide("你的节奏", (
-            f'<h2 class="rv d1">你最常在 <b style="color:var(--ember)">{peak}:00</b> 前后点燃篝火</h2>'
+            f'<h2 class="rv d1">你最常在 <b style="color:var(--ember)">{peak}:00</b> 前后{"点燃篝火" if s.get("campfire") else "开始游戏"}</h2>'
             f'<p class="sub rv d2">一个典型的{night}玩家。</p>'
             f'<div class="hours rv d3">{bars}</div><div class="axis"><span>0 点</span><span>12 点</span><span>23 点</span></div>')))
 
@@ -298,23 +339,43 @@ def story_html(story: dict, receipt: dict) -> str:
             + f'<div class="cmps">{rows}</div>'
             '<p class="sub rv d3">红条是死亡次数，金条是用时。只拿已通关的周目比较，进行中的周目仅供参考。</p>')))
 
-    if s["build"]:
-        top_gain = max(s["build"], key=lambda r: (r["end"] - r["start"]) if r["start"] is not None else -1)
+    if s["build"] or s["level_end"]:
+        build = s["build"] or []
+        gains = [r for r in build if r["start"] is not None and r["end"] > r["start"]]
+        top_gain = max(gains, key=lambda r: r["end"] - r["start"], default=None)
+        has_start = any(r["start"] is not None for r in build)
         rows = "".join(
-            f'<div class="stat rv"><b>{escape(r["name"])}</b><div class="track"><div class="fill" style="width:{r["end"]}%"></div>'
-            + (f'<i style="left:{r["start"]}%"></i>' if r["start"] is not None else "")
-            + f'</div><span>{r["start"] if r["start"] is not None else "?"} → {r["end"]}</span></div>' for r in s["build"])
+            f'<div class="stat rv"><b>{escape(r["name"])}</b><div class="track"><div class="fill" '
+            f'style="width:{min(100, r["end"])}%"></div>'
+            + (f'<i style="left:{min(100, r["start"])}%"></i>' if r["start"] is not None else "")
+            + f'</div><span>{(str(r["start"]) + " → ") if r["start"] not in (None, r["end"]) else ""}{r["end"]}</span></div>'
+            for r in build)
         level = ""
-        if s["level_start"] and s["level_end"] and s["level_end"] > s["level_start"]:
-            level = (f'<div class="big rv d1" style="font-size:clamp(40px,10vw,96px);white-space:normal">'
-                     f'Lv.{s["level_start"]} → Lv.{s["level_end"]}</div>')
-        gain = ""
-        if top_gain["start"] is not None and top_gain["end"] > top_gain["start"]:
-            gain = f'<p class="lead rv d2">升得最多的是 <b>{escape(top_gain["name"])}</b>，加了 {top_gain["end"] - top_gain["start"]} 点。</p>'
-        slides.append(_slide("你的加点", (
-            '<h2 class="rv d1">每一点属性，都是灵魂换来的</h2>' + level + gain
-            + f'<div class="stats">{rows}</div>'
-            f'<p class="sub rv d3">已击败 {s["bosses_done"]} / {s["bosses_total"]} 个 Boss，现在是第 {s["journey"]} 周目。竖线是记录开始时的属性。</p>')))
+        if s["level_end"]:
+            moved = s["level_start"] and s["level_end"] > s["level_start"]
+            text = f'Lv.{s["level_start"]} → Lv.{s["level_end"]}' if moved else f'Lv.{s["level_end"]}'
+            level = (f'<div class="big rv d1" style="font-size:clamp(40px,10vw,96px);white-space:normal">{text}</div>')
+        gain = (f'<p class="lead rv d2">升得最多的是 <b>{escape(top_gain["name"])}</b>，加了 '
+                f'{top_gain["end"] - top_gain["start"]} 点。</p>' if top_gain else "")
+        if s["bosses_total"]:
+            progress = f'已击败 {s["bosses_done"]} / {s["bosses_total"]} 个 Boss，'
+        elif s["bosses_done"]:
+            progress = f'已击败 {s["bosses_done"]} 个 Boss，'
+        else:
+            progress = ""
+        slides.append(_slide("你的成长", (
+            '<h2 class="rv d1">每一点属性，都是一路拼出来的</h2>' + level + gain
+            + (f'<div class="stats">{rows}</div>' if rows else "")
+            + f'<p class="sub rv d3">{progress}现在是第 {s["journey"]} 周目。'
+            + ("竖线是记录开始时的属性。" if has_start else "") + '</p>')))
+
+    if s.get("highlights"):
+        cards = "".join(f'<div class="card rv"><span>{escape(h["label"])}</span><b>{escape(h["value"])}</b></div>'
+                        for h in s["highlights"])
+        slides.append(_slide("存档里的你", (
+            '<h2 class="rv d1">这一刻的你，是这个样子</h2>'
+            f'<div class="facts">{cards}</div>'
+            '<p class="sub rv d3">这些数字都读自存档，是你当前的状态。</p>')))
 
     if s["weapons"]:
         w = s["weapons"]
@@ -395,17 +456,21 @@ def story_html(story: dict, receipt: dict) -> str:
 
     rows = [("角色", s["character"]), ("游玩时长", _duration(s["seconds"])),
             ("死亡次数", str(deaths) if deaths is not None else "—"),
-            ("击败 Boss", f'{s["bosses_done"]}/{s["bosses_total"]}'), ("周目", str(s["journey"])),
+            ("击败 Boss", (f'{s["bosses_done"]}/{s["bosses_total"]}' if s["bosses_total"] else str(s["bosses_done"]))),
+            ("周目", str(s["journey"])),
             ("备份份数", str(receipt["backups"])), ("备份占用", receipt["repo_size"])]
     body = "".join(f'<div class="r"><span>{escape(k)}</span><span>{escape(v)}</span></div>' for k, v in rows)
     note = ""
-    if s["deaths_before_record"] or s["seconds_before_record"] > 600:
+    if s["points"] > 1 and (s["deaths_before_record"] or s["seconds_before_record"] > 600):
         note = (f"开始备份前，你已经玩了 {_duration(s['seconds_before_record'])}、倒下 {s['deaths_before_record'] or 0} 次，"
                 "这部分不在时间线内。")
+    cov = s.get("coverage")
+    if cov and not cov["complete"]:
+        note += f" 为控制生成时间，从 {cov['distinct']} 份不同的备份里抽取了 {cov['snapshots']} 份，时间精度会粗一些。"
     slides.append(_slide("旅途小票", (
         f'<h2 class="rv d1">无论接下来去往何处，这段路都算数</h2>'
-        f'<div class="receipt rv d2"><h3>— 篝火小票 —</h3>{body}<p>{escape(receipt["generated_at"])} · 存档助手</p></div>'
-        f'<p class="note rv d3">事件时间是存档助手备份第一次记录到该进度的时刻，游玩时长、死亡次数与 Boss 状态均来自存档本身。{escape(note)}</p>'
+        f'<div class="receipt rv d2"><h3>— {"篝火小票" if s.get("campfire") else "旅途小票"} —</h3>{body}<p>{escape(receipt["generated_at"])} · 存档助手</p></div>'
+        f'<p class="note rv d3">{"事件时间是存档助手备份第一次记录到该进度的时刻，" if s["points"] > 1 else ""}游玩时长、死亡次数与 Boss 状态均来自存档本身。{escape(note)}</p>'
         f'<p class="thanks rv d3">{thanks_sentence()}</p>')))
 
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
