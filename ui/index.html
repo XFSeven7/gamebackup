@@ -269,6 +269,16 @@
       <button type="submit" class="btn-secondary" autofocus>关闭</button>
     </form>
   </dialog>
+  <dialog id="recapPanel" class="app-dialog" aria-labelledby="recapHeading">
+    <h2 id="recapHeading">游戏总结</h2>
+    <p id="recapStatus" class="settings-muted" role="status"></p>
+    <iframe id="recapFrame" title="游戏总结报告" sandbox="allow-scripts" hidden></iframe>
+    <form class="dlg-btns" method="dialog">
+      <button type="button" id="btnSaveRecapImage" disabled>保存长图</button>
+      <button type="button" id="btnSaveRecap" disabled>保存网页</button>
+      <button type="submit" class="btn-secondary" autofocus>关闭</button>
+    </form>
+  </dialog>
   <dialog id="routeNpcPanel" class="app-dialog" aria-labelledby="routeNpcHeading">
     <div id="routeNpcDetails"></div>
   </dialog>

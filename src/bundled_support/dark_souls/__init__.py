@@ -330,3 +330,6 @@ def read_event_state(_snapshot, _tools_dir):
 
 def major_events(_before, _after):
     return []
+
+
+from .recap import build_story  # noqa: E402,F401  (放在末尾以避免循环导入)

@@ -142,6 +142,9 @@ main.side-off { grid-template-columns: 1fr; }
 .app-dialog h2 { margin: 0 0 var(--sp-4); color: var(--text-strong); font-size: var(--fs-xl); letter-spacing: normal; }
 .app-dialog .dlg-btns { margin-top: var(--sp-5); }
 #stateExportPanel { width: min(740px, calc(100% - 32px)); }
+#recapPanel { width: min(1000px, calc(100% - 32px)); }
+#recapStatus { margin: 0 0 var(--sp-3); overflow-wrap: anywhere; }
+#recapFrame { width: 100%; height: min(72vh, 680px); border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
 #stateExportStatus { margin: 0 0 var(--sp-3); overflow-wrap: anywhere; }
 #stateExportText {
   width: 100%; height: min(45vh, 400px); padding: var(--sp-3); resize: vertical;

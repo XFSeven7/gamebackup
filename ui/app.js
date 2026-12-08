@@ -314,6 +314,7 @@ async function refreshItems() {
           await refreshItems();
           await loadGraph();
         } },
+        { label: "生成游戏总结", run: () => showRecap(it.id, name) },
         { label: "删除", run: () => removeItem(it.id, name) },
       ]);
     };
@@ -2186,6 +2187,74 @@ async function renameItem(id, old) {
   await refreshItems();
 }
 
+let recapHtml = "";
+let recapName = "";
+
+async function showRecap(id, name) {
+  const panel = $("recapPanel");
+  const status = $("recapStatus");
+  const frame = $("recapFrame");
+  const save = $("btnSaveRecap");
+  const saveImage = $("btnSaveRecapImage");
+  frame.hidden = save.disabled = saveImage.disabled = true;
+  status.textContent = "正在整理游戏总结…";
+  if (!panel.open) panel.showModal();
+  try {
+    const r = await api().game_recap(id);
+    if (!panel.open) return;
+    if (!r.ok) {
+      status.textContent = r.error;
+      return;
+    }
+    recapHtml = r.html;
+    recapName = r.name || name;
+    frame.srcdoc = r.html;
+    frame.hidden = save.disabled = saveImage.disabled = false;
+    status.textContent = "可以保存成长图或网页留作纪念，之后清理备份也不会丢。";
+  } catch {
+    if (panel.open) status.textContent = "暂时无法生成游戏总结，请重试。";
+  }
+}
+
+$("btnSaveRecapImage").onclick = async () => {
+  const button = $("btnSaveRecapImage");
+  const status = $("recapStatus");
+  button.disabled = true;
+  status.textContent = "请选择保存位置…";
+  try {
+    const pending = api().save_game_recap_image(recapHtml, recapName);
+    const timer = setTimeout(() => { status.textContent = "正在生成长图，请稍候…"; }, 1200);
+    const r = await pending;
+    clearTimeout(timer);
+    if (!r.ok) status.textContent = r.error;
+    else status.textContent = r.cancelled ? "已取消。" : `已保存 ${r.name}。`;
+  } catch {
+    status.textContent = "暂时无法生成长图，请重试。";
+  } finally {
+    button.disabled = false;
+  }
+};
+
+window.addEventListener("message", (event) => {
+  if (event.source !== $("recapFrame").contentWindow || event.data?.gamebackupOpen !== "repository") return;
+  $("repositoryLink").click();
+});
+
+$("btnSaveRecap").onclick = async () => {
+  const button = $("btnSaveRecap");
+  const status = $("recapStatus");
+  button.disabled = true;
+  try {
+    const r = await api().save_game_recap(recapHtml, recapName);
+    if (!r.ok) status.textContent = r.error;
+    else if (!r.cancelled) status.textContent = `已保存 ${r.name}。`;
+  } catch {
+    status.textContent = "暂时无法保存文件，请重试。";
+  } finally {
+    button.disabled = false;
+  }
+};
+
 async function removeItem(id, name) {
   const proceed = await ask({
     kind: "confirm",
@@ -2193,6 +2262,12 @@ async function removeItem(id, name) {
     okLabel: "继续",
   });
   if (!proceed) return;
+  if (await ask({
+    kind: "confirm",
+    message: `删除后「${name}」的进度记录将无法找回。要先生成一份游戏总结留作纪念吗？`,
+    okLabel: "先看总结",
+    cancelLabel: "直接删除",
+  })) return showRecap(id, name);
   const confirmed = await ask({
     kind: "confirm",
     message: `永久删除「${name}」的全部备份？此操作无法撤销。`,

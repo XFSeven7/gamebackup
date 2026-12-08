@@ -25,6 +25,9 @@ from fingerprint import folder_revision
 from game_support import GameSupport, GameSupportRegistry
 from npc_archive import NpcArchive
 from paths import WEBVIEW2_HELP, ui_index, webview2_installed
+from recap import build_recap, recap_html
+from recap_image import render_long_image
+from recap_story import story_html
 from scheduler import Scheduler
 from state_export import format_game_state
 from steam import _steam_root, scan_installed_games, steam_display_name, steam_game_icon
@@ -321,6 +324,83 @@ class Api:
         it.name = name.strip() or it.name
         save(ROOT, cfg)
         return {"ok": True}
+
+    def game_recap(self, item_id: str) -> dict:
+        """生成游戏总结报告：备份历史统计，加上专用解析支持的游戏进度。"""
+        with self._scheduler.data_lock:
+            item = find_item(load(ROOT), item_id)
+            if item is None:
+                return {"ok": False, "error": "没有找到这份存档"}
+            repo = repo_dir(ROOT, item.id)
+            if not (repo / ".git").exists():
+                return {"ok": False, "error": "这份存档还没备份过，暂时无法生成总结"}
+            nodes = graph(repo, hide_auto=False, current_line=item.current_line)["nodes"]
+            repo_bytes = dir_nbytes(repo)
+            save_bytes = dir_nbytes(Path(item.path))
+            support = self._scheduler.support.for_item(item)
+            name = support.name if support else item.name
+            app_id = item.steam_app_id or (next(iter(support.steam_app_ids), "") if support else "")
+            icon = steam_game_icon(_steam_root(), app_id)
+        builder = getattr(support.module, "build_story", None) if support else None
+        if builder is not None:
+            try:
+                index = support.module.load_index(repo, cache_version=support.version)
+                story = builder(repo, nodes, index)
+            except (OSError, ValueError, KeyError) as error:
+                return {"ok": False, "error": f"读取备份历史失败：{error}"}
+            if story is not None:
+                receipt = {"backups": len(nodes), "repo_size": format_bytes(repo_bytes),
+                           "generated_at": datetime.now().strftime("%Y-%m-%d"), "icon": icon}
+                return {"ok": True, "html": story_html(story, receipt), "name": f"{name} {story['character']}"}
+        summary, source = None, ""
+        if support is not None:
+            live = self.live_summary(item_id)
+            if live.get("ok"):
+                summary, source = live, "游戏当前存档"
+            elif nodes:
+                latest = max(nodes, key=lambda n: n["time"])
+                node = self.node_summary(item_id, latest["id"])
+                if node.get("ok"):
+                    summary, source = node, "最新一份备份"
+        recap = build_recap(name, nodes, repo_bytes, save_bytes, format_bytes, summary, source, datetime.now())
+        recap["icon"] = icon
+        return {"ok": True, "html": recap_html(recap), "name": name}
+
+    def save_game_recap(self, html: str, name: str) -> dict:
+        if not webview.windows:
+            return {"ok": False, "error": "找不到存档助手窗口。"}
+        safe = "".join(c for c in name if c not in '\/:*?"<>|').strip() or "游戏"
+        selection = webview.windows[0].create_file_dialog(
+            webview.FileDialog.SAVE,
+            save_filename=f"{safe} 游戏总结.html",
+            file_types=("网页文件 (*.html)",),
+        )
+        if not selection:
+            return {"ok": True, "cancelled": True}
+        path = Path(selection if isinstance(selection, str) else selection[0])
+        try:
+            path.write_text(html, encoding="utf-8")
+        except OSError as error:
+            return {"ok": False, "error": f"无法保存文件：{error}"}
+        return {"ok": True, "name": path.name}
+
+    def save_game_recap_image(self, html: str, name: str) -> dict:
+        if not webview.windows:
+            return {"ok": False, "error": "找不到存档助手窗口。"}
+        safe = "".join(c for c in name if c not in '\/:*?"<>|').strip() or "游戏"
+        selection = webview.windows[0].create_file_dialog(
+            webview.FileDialog.SAVE,
+            save_filename=f"{safe} 游戏总结.png",
+            file_types=("PNG 图片 (*.png)",),
+        )
+        if not selection:
+            return {"ok": True, "cancelled": True}
+        path = Path(selection if isinstance(selection, str) else selection[0])
+        try:
+            render_long_image(html, path)
+        except (OSError, RuntimeError) as error:
+            return {"ok": False, "error": str(error)}
+        return {"ok": True, "name": path.name}
 
     @_data_operation
     def remove_item(self, item_id: str) -> dict:
