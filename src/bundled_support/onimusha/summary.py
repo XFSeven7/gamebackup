@@ -18,6 +18,7 @@ from dulwich.repo import Repo
 
 from .achievements import ACHIEVEMENTS_ZH, COMBAT_ACHIEVEMENTS_ZH
 from .items_zh import ITEM_NAMES_ZH
+from .progress_data import CHARM_NAMES, COSTUME_ITEMS, DIALOGUE_IDS, MISSIONS
 
 _SAVE_NAME = "data001Slot.bin"
 _PLAY_TIME = re.compile(r"^(/[^/]+/[^/]+/([0-9]+))/_Data/_ResourceData/PlayTime$")
@@ -69,9 +70,9 @@ _ONIMUSHA_GENMA_NOTE_IDS = frozenset(
 _ONIMUSHA_LION_DOG_MASK = (1 << 37) - 2
 
 
-def _onimusha_flag_array(values: dict, path: str) -> int | None:
+def _onimusha_flag_array(values: dict, path: str, *, maximum: int = 256) -> int | None:
     size = values.get(path + "/_MaxElement")
-    if type(size) is not int or not 0 < size <= 256:
+    if type(size) is not int or not 0 < size <= maximum:
         return None
     words = [values.get(f"{path}/_Value/{i}") for i in range((size + 31) // 32)]
     if any(type(word) is not int for word in words):
@@ -169,6 +170,98 @@ def _onimusha_boss_progress(values: dict, slot_path: str) -> list[dict] | None:
     ]
 
 
+_APPEARANCES = (
+    ("刀装", "#32081348", 27531),
+    ("羽织", "#ca3542ec", 15318),
+    ("笼手外观", "#f776b38e", 1368),
+    ("装束", "#dcda92ac", 16365),
+)
+_BOW_APPEARANCES = {17142: "未装备", 8226: "弓（BOW000）", 19761: "弓（BOW001）"}
+_MISSION_NAMES = {code: title or f"任务 {code}" for _, _, code, title in MISSIONS}
+_DIALOGUE_GROUPS = {
+    "act": "演出场景", "ld": "场景对白", "nrc": "救援对话",
+    "npc": "人物对话",
+}
+_DIALOGUE_LABELS = {"Dia_MS_205004_0010": "男子提起恋人们的宝地"}
+
+
+def _onimusha_loadout(values: dict, data: str) -> dict | None:
+    equipment = []
+    for slot, field, default in _APPEARANCES:
+        item_id = values.get(f"{data}/_PlayerStatus/{field}")
+        if type(item_id) is int:
+            name = "无自定义外观" if item_id == default else ITEM_NAMES_ZH.get(COSTUME_ITEMS.get(item_id), f"{slot} #{item_id}")
+            equipment.append({"slot": slot, "name": name})
+    bow = values.get(data + "/_PlayerStatus/#b56fab63")
+    if type(bow) is int:
+        equipment.append({"slot": "弓", "name": _BOW_APPEARANCES.get(bow, f"弓 #{bow}")})
+
+    charms = []
+    for index in range(128):
+        path = f"{data}/#de498466/{index}"
+        item_id = values.get(path + "/#37ba528f")
+        equipped = values.get(path + "/EquipSlot")
+        if type(item_id) is not int or item_id in (0, 325704896) or type(equipped) is not int or equipped < 0:
+            continue
+        charm = {"slot": f"御守槽 {equipped + 1}", "name": CHARM_NAMES.get(item_id & 0xffffffff, f"御守 #{item_id}")}
+        for field, key in (("Level", "level"), ("CurrentDurability", "durability")):
+            value = values.get(path + "/" + field)
+            if type(value) is int and value >= 0:
+                charm[key] = value
+        charms.append((equipped, charm))
+    equipment.extend(charm for _, charm in sorted(charms, key=lambda entry: entry[0]))
+    quick_items = [(index, values.get(f"{data}/_EquipItems/ItemId/{index}")) for index in range(6)]
+    quick_items = [(index, item_id) for index, item_id in quick_items if type(item_id) is int]
+    return {"equipment": equipment, "quick_items": quick_items} if equipment or quick_items else None
+
+
+def _onimusha_checklists(slot: dict, previous: dict | None) -> dict:
+    previous = previous or {}
+    flags, prior_flags = slot["mission_flags"], previous.get("mission_flags")
+    size = slot["mission_size"] if flags is not None else 0
+    mission = None
+    missions = []
+    for bit, fixed, code, _ in MISSIONS:
+        selected = fixed == slot["selected_mission"]
+        if not selected and bit >= size:
+            continue
+        completed = bool(flags & (1 << bit)) if bit < size else None
+        row = {"name": _MISSION_NAMES[code], "completed": completed,
+               "new": completed is True and prior_flags is not None and bit < previous["mission_size"]
+               and not (prior_flags & (1 << bit))}
+        missions.append(row)
+        if selected:
+            mission = row
+
+    dialogue_size = slot["dialogue_size"]
+    dialogue, old_dialogue = slot["dialogue_flags"], previous.get("dialogue_flags")
+    previous_size = previous.get("dialogue_size") if old_dialogue is not None else None
+    groups = {}
+    added = 0
+    if dialogue is not None:
+        for bit in range(1, dialogue_size):
+            if not dialogue & (1 << bit):
+                continue
+            scene_id = DIALOGUE_IDS.get(bit)
+            parts = scene_id.split("_")[1:] if scene_id else []
+            mission_code = "_".join(parts[:2]).upper()
+            is_mission = mission_code in _MISSION_NAMES
+            kind = parts[0].lower() if parts else ""
+            is_npc = kind.startswith("npc")
+            group = _MISSION_NAMES[mission_code] if is_mission else _DIALOGUE_GROUPS.get(
+                "npc" if is_npc else kind, "其他场景")
+            code = "-".join(parts[2:] if is_mission else parts if is_npc else parts[1:])
+            name = _DIALOGUE_LABELS.get(scene_id, f"场景 {code}" if code else f"场景 #{bit}")
+            is_new = previous_size is not None and bit < previous_size and not (old_dialogue & (1 << bit))
+            groups.setdefault(group, []).append({"id": scene_id, "name": name, "new": is_new})
+            added += is_new
+    return {
+        "mission": mission, "missions": missions if flags is not None else None,
+        "dialogue": [{"name": name, "scenes": scenes} for name, scenes in groups.items()] if dialogue is not None else None,
+        "new_dialogue": added if dialogue is not None and previous_size is not None and previous_size >= dialogue_size else None,
+    }
+
+
 def _onimusha_from_values(values: dict) -> tuple[list[dict], dict, dict]:
     slots = {}
     game_path = ""
@@ -190,12 +283,20 @@ def _onimusha_from_values(values: dict) -> tuple[list[dict], dict, dict]:
         saved_at, play_time, difficulty, goal = (detail + [""] * 4)[:4]
         chapter, location = (subtitle + [""] * 2)[:2]
         souls = values.get(slot_path + "/_Data/_ResourceData/SoulAmount")
+        data = slot_path + "/_Data"
+        missions = data + "/_StoryParam/#71379cfa"
+        dialogue = data + "/_DialogueParam/#5839813a"
         slots[slot_path] = {
             "index": index, "saved_at": saved_at, "chapter": chapter, "location": location,
             "goal": goal, "play_time": play_time, "difficulty": difficulty,
             "souls": souls if type(souls) is int else None, "inventory": Counter(),
             "boss_progress": _onimusha_boss_progress(values, slot_path),
-            "mission_flags": _onimusha_flag_array(values, slot_path + "/_Data/_StoryParam/#71379cfa"),
+            "mission_flags": _onimusha_flag_array(values, missions),
+            "mission_size": values.get(missions + "/_MaxElement"),
+            "selected_mission": values.get(data + "/_StoryParam/#4e025152"),
+            "dialogue_flags": _onimusha_flag_array(values, dialogue, maximum=512),
+            "dialogue_size": values.get(dialogue + "/_MaxElement"),
+            "loadout": _onimusha_loadout(values, data),
         }
     if last_index < 0:
         raise ValueError("未识别到《鬼武者》存档槽，请确认摘要工具和游戏版本。")
@@ -379,8 +480,18 @@ def summarize_onimusha(repo: Path, commit_id: str, tools_dir: Path) -> dict:
             for item_id in inventory.keys() | old_inventory.keys()
         ]
         items.sort(key=lambda item: (item["name"].casefold(), item["id"]))
+        loadout = slot["loadout"]
+        if loadout is not None:
+            quick_items = [
+                {"slot": f"快捷道具 {index + 1}", "name": "空" if item_id == 46 else names.get(item_id, f"物品 #{item_id}")}
+                for index, item_id in loadout["quick_items"]
+            ]
+            loadout = {"equipment": loadout["equipment"] + quick_items}
         summaries.append({
-            **{key: value for key, value in slot.items() if key not in ("inventory", "progress", "mission_flags")},
+            **{key: slot[key] for key in ("index", "label", "saved_at", "chapter", "location", "goal",
+                                         "play_time", "difficulty", "souls", "boss_progress")},
+            "loadout": loadout,
+            "onimusha_progress": _onimusha_checklists(slot, previous),
             "has_previous": previous is not None,
             "previous_goal": previous["goal"] if previous is not None else None,
             "souls_delta": souls - old_souls if souls is not None and old_souls is not None else None,

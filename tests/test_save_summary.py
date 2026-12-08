@@ -73,6 +73,18 @@ class SaveSummaryTest(unittest.TestCase):
                     f"{slot}/_Data/_StoryParam/#71379cfa/_Value/1": 1 << 12,
                     f"{slot}/_Data/_StoryParam/#71379cfa/_Value/2": 0 if earlier else 1 << 11,
                     f"{slot}/_Data/_StoryParam/#71379cfa/_Value/3": 0,
+                    f"{slot}/_Data/_StoryParam/#4e025152": -2057465600,
+                    f"{slot}/_Data/_PlayerStatus/#32081348": 11994,
+                    f"{slot}/_Data/#de498466/0/#37ba528f": 618666944,
+                    f"{slot}/_Data/#de498466/0/Level": 3,
+                    f"{slot}/_Data/#de498466/0/EquipSlot": 0,
+                    f"{slot}/_Data/_DialogueParam/#5839813a/_MaxElement": 512,
+                    **{f"{slot}/_Data/_DialogueParam/#5839813a/_Value/{i}": 0 for i in range(16)},
+                    f"{slot}/_Data/_DialogueParam/#5839813a/_Value/11": 0 if earlier else 2,
+                    "/Root/Slots/0/_Data/_ResourceData/PlayTime": 2,
+                    "/Root/Slots/0/_Data/_StoryParam/#4e025152": -2057465600,
+                    "/Root/Slots/0/_Data/_DialogueParam/#5839813a/_MaxElement": 512,
+                    "/Root/Slots/0/_Data/_DialogueParam/#5839813a/_Value/0": 2,
                     "/Root/_SystemSaveData/_Data/_Achievement/46/#78cfd7e7": 46,
                     "/Root/_SystemSaveData/_Data/_Achievement/24/#78cfd7e7": 24,
                     "/Root/_SystemSaveData/_Data/_Achievement/24/IsUnlocked": 0,
@@ -117,6 +129,23 @@ class SaveSummaryTest(unittest.TestCase):
                     previous: None,
                 })
             self.assertEqual(result["goal"], "寻找父亲")
+            self.assertEqual(result["loadout"]["equipment"][:2], [
+                {"slot": "刀装", "name": "毗沙门剑"},
+                {"slot": "御守槽 1", "name": "守护御守", "level": 3},
+            ])
+            progress = result["onimusha_progress"]
+            self.assertEqual(progress["mission"]["name"], "清水寺鬼舞台")
+            self.assertIs(progress["mission"]["completed"], False)
+            self.assertTrue(any(row["new"] for row in progress["missions"]))
+            self.assertEqual(progress["dialogue"][0]["scenes"], [
+                {"id": "Dia_Nrc_60011_00001", "name": "场景 60011-00001", "new": True},
+            ])
+            self.assertIsNone(baseline["onimusha_progress"]["new_dialogue"])
+            incomplete = selected_summary["slots"][1]["onimusha_progress"]
+            self.assertEqual(incomplete["mission"]["name"], "清水寺鬼舞台")
+            self.assertIsNone(incomplete["mission"]["completed"])
+            self.assertIsNone(incomplete["missions"])
+            self.assertIsNone(incomplete["dialogue"])
             self.assertEqual(result["location"], "清水寺")
             self.assertEqual(result["play_time"], "009:35:23")
             self.assertEqual(result["previous_goal"], "击败怒伐天")

@@ -120,6 +120,7 @@
             <button type="button" id="tabBossProgress" role="tab" aria-selected="false" aria-controls="bossProgress" tabindex="-1">Boss 进度</button>
             <button type="button" id="tabExploration" role="tab" aria-selected="false" aria-controls="exploration" tabindex="-1" hidden>探索收集</button>
             <button type="button" id="tabNpcQuests" role="tab" aria-selected="false" aria-controls="npcQuests" tabindex="-1" hidden>NPC 支线</button>
+            <button type="button" id="tabOnimushaProgress" role="tab" aria-selected="false" aria-controls="onimushaProgress" tabindex="-1" hidden>任务与对话</button>
             <button type="button" id="tabRegionRoute" role="tab" aria-selected="false" aria-controls="regionRoute" tabindex="-1" hidden>推图路线</button>
             <button type="button" id="tabAchievements" role="tab" aria-selected="false" aria-controls="achievements" tabindex="-1">成就</button>
             <button type="button" id="tabSaveInventory" role="tab" aria-selected="false" aria-controls="saveInventory" tabindex="-1" hidden>背包</button>
@@ -173,6 +174,11 @@
             </div>
             <section id="explorationVisited" aria-label="到访区域" hidden></section>
             <section id="explorationBonfires" aria-label="篝火" hidden></section>
+          </div>
+          <div id="onimushaProgress" class="save-summary-content" role="tabpanel" aria-labelledby="tabOnimushaProgress" tabindex="0" hidden>
+            <p id="onimushaProgressStatus" class="save-summary-meta" role="status" hidden></p>
+            <button type="button" id="onimushaProgressRetry" hidden>重新读取</button>
+            <div id="onimushaProgressBody"></div>
           </div>
           <div id="npcQuests" class="save-summary-content" role="tabpanel" aria-labelledby="tabNpcQuests" tabindex="0" hidden>
             <p id="npcQuestStatus" class="save-summary-meta" role="status"></p>

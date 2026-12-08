@@ -546,7 +546,8 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
   const route = graph.current_id && supportText(tabs, "route", "");
   const inventory = graph.current_id && supportText(tabs, "inventory", "");
   const character = graph.current_id && supportText(tabs, "character", "");
-  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests && !route && !inventory && !character;
+  const onimushaProgress = graph.current_id && supportText(tabs, "onimushaProgress", "");
+  $("saveSummaryTabs").hidden = !boss && !achievements && !exploration && !quests && !route && !inventory && !character && !onimushaProgress;
   $("btnBossProgress").hidden = $("tabBossProgress").hidden = !boss;
   $("tabExploration").hidden = !exploration;
   $("tabNpcQuests").hidden = !quests;
@@ -554,6 +555,7 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
   $("tabAchievements").hidden = !achievements;
   $("tabSaveInventory").hidden = !inventory;
   $("tabSaveCharacter").hidden = !character;
+  $("tabOnimushaProgress").hidden = !onimushaProgress;
   $("tabSaveOverview").textContent = supportText(tabs, "overview", "概览");
   $("btnBossProgress").textContent = $("tabBossProgress").textContent = supportText(tabs, "boss", "Boss 进度");
   if (exploration) $("tabExploration").textContent = exploration;
@@ -561,6 +563,7 @@ function setSaveTabsAvailable(graph = {}, layout = graph.support_layout) {
   if (route) $("tabRegionRoute").textContent = route;
   if (inventory) $("tabSaveInventory").textContent = inventory;
   if (character) $("tabSaveCharacter").textContent = character;
+  if (onimushaProgress) $("tabOnimushaProgress").textContent = onimushaProgress;
   $("tabAchievements").textContent = supportText(tabs, "achievements", "成就");
   $("saveSummary").setAttribute("aria-label", supportText(layout?.labels, "heading", "游戏进度"));
   activateSaveTab(saveTabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.id || "tabSaveOverview");
@@ -1307,6 +1310,7 @@ function showSaveSummaryMessage(message, retry = false) {
   $("saveSummaryBody").replaceChildren();
   renderSaveInventory(null, message);
   renderSaveCharacter({}, message);
+  renderOnimushaProgress({}, message, retry);
 }
 
 function formatSummaryDelta(delta) {
@@ -1333,15 +1337,21 @@ function renderSaveCharacter({loadout, covenants, gestures, spell_collection}, m
   const status = $("saveCharacterStatus");
   const details = $("saveCharacterDetails");
   const available = Boolean(loadout?.equipment || loadout?.spells || covenants || gestures || spell_collection?.length);
-  $("saveCharacterViews").hidden = !available;
+  const equipmentOnly = summaryLayout?.labels?.characterView === "equipment";
+  const views = $("saveCharacterViews");
+  views.hidden = !available || equipmentOnly;
+  if (equipmentOnly) views.querySelector('input[value="equipment"]').checked = true;
   status.hidden = available;
   status.textContent = available ? "" : message;
   if (!available) {
     details.replaceChildren();
     return;
   }
-  const equipment = loadout?.equipment?.map((item) =>
-    [item.slot, `${itemDisplayName(item) || "未装备"}${Number.isFinite(item.durability) ? ` · 耐久 ${item.durability}` : ""}`]);
+  const equipment = loadout?.equipment?.map((item) => [item.slot, [
+    itemDisplayName(item) || "未装备",
+    Number.isFinite(item.level) ? `等级 ${item.level}` : null,
+    Number.isFinite(item.durability) ? `耐久 ${item.durability}` : null,
+  ].filter(Boolean).join(" · ")]);
   const spells = loadout?.spells?.map((item) =>
     [item.slot, `${itemDisplayName(item)}${Number.isFinite(item.uses) ? ` · 施放次数 ${item.uses}` : ""}`]);
   const pledges = covenants?.map(({name, active, joined, offerings, rank}) => [name, [
@@ -1361,6 +1371,57 @@ function renderSaveCharacter({loadout, covenants, gestures, spell_collection}, m
   details.insertAdjacentHTML("beforeend", `<section id="character-spells" aria-label="法术" hidden>
     ${renderCharacterSpells(spell_collection, spells)}</section>`);
   switchCharacterView();
+}
+
+function renderOnimushaProgress({onimusha_progress: progress, goal}, message = "", retry = false) {
+  const status = $("onimushaProgressStatus");
+  const body = $("onimushaProgressBody");
+  status.textContent = message;
+  status.hidden = !message;
+  $("onimushaProgressRetry").hidden = !retry;
+  if (!progress) {
+    body.replaceChildren();
+    return;
+  }
+  const {mission, missions, dialogue, new_dialogue: newDialogue} = progress;
+  const missionRows = (rows, name) => rows.length ? `<details class="save-summary-section">
+    <summary>${name}（${rows.length}）</summary>
+    <ul>${rows.map((row) => `<li><span>${escapeHtml(row.name)}</span>
+      ${row.new ? '<span class="save-summary-number">新增完成</span>' : ""}</li>`).join("")}</ul>
+    </details>` : "";
+  const completed = (missions?.filter((row) => row.completed === true) || [])
+    .sort((a, b) => Number(b.new) - Number(a.new));
+  const newlyCompleted = completed.filter((row) => row.new).length;
+  const dialogueGroups = (dialogue || []).map(({name, scenes}) =>
+    ({name, scenes, added: scenes.filter((scene) => scene.new).length}))
+    .sort((a, b) => b.added - a.added);
+  const sceneCount = dialogueGroups.reduce((count, group) => count + group.scenes.length, 0);
+
+  body.innerHTML = `
+    <section aria-labelledby="oniMissionsHeading">
+      <h2 id="oniMissionsHeading">任务清单</h2>
+      ${mission ? `<div class="save-summary-goal-card">
+        <p class="save-summary-meta">当前任务${mission.completed ? " · 已有完成记录" : ""}</p>
+        <p class="save-summary-goal">${escapeHtml(mission.name)}</p>
+        ${goal ? `<p class="save-summary-meta">${escapeHtml(goal)}</p>` : ""}
+      </div>` : ""}
+      ${missions ? `
+        <p class="save-summary-meta">已记录完成 ${completed.length} 项${newlyCompleted ? ` · 较上一备份新增 ${newlyCompleted} 项` : ""}</p>
+        ${missionRows(completed, "已完成")}
+        ${missionRows(missions.filter((row) => row.completed === false), "暂无完成记录")}
+      ` : '<p class="save-summary-meta">这份存档的任务完成状态未确认。</p>'}
+    </section>
+    <section aria-labelledby="oniDialogueHeading">
+      <h2 id="oniDialogueHeading">对话进度</h2>
+      ${dialogue ? `
+        <p class="save-summary-meta">已记录 ${sceneCount} 个场景${newDialogue === null ? "" : ` · 较上一备份新增 ${newDialogue} 个`}</p>
+        ${dialogueGroups.map(({name, scenes, added}) => `<details class="save-summary-section">
+            <summary>${escapeHtml(name)}（${scenes.length}${added ? `，新增 ${added}` : ""}）</summary>
+            <ul>${scenes.map((scene) => `<li><span title="${escapeHtml(scene.id || "")}">${escapeHtml(scene.name)}</span>
+              ${scene.new ? '<span class="save-summary-number">新增</span>' : ""}</li>`).join("")}</ul>
+          </details>`).join("")}
+      ` : '<p class="save-summary-meta">这份存档的对话进度未确认。</p>'}
+    </section>`;
 }
 
 function renderCharacterSpells(collection, memorized) {
@@ -1424,6 +1485,7 @@ function renderSaveSlot(slot) {
   openRouteArea = renderRegionRoute(summaryRegionRoute, slot, openNpc);
   renderSaveInventory(slot.inventory);
   renderSaveCharacter(slot);
+  renderOnimushaProgress(slot);
   $("achievementContext").textContent = slot.achievement_context || "";
   $("achievementContext").hidden = !slot.achievement_context;
   const label = (key, fallback) => escapeHtml(supportText(summaryLayout?.labels, key, fallback));
@@ -2540,7 +2602,7 @@ $("btnBossProgress").onclick = async () => {
   $("tabBossProgress").focus();
 };
 $("saveSummaryRetry").onclick = $("bossProgressRetry").onclick = $("explorationRetry").onclick =
-  $("npcQuestRetry").onclick = $("achievementRetry").onclick = () => {
+  $("npcQuestRetry").onclick = $("onimushaProgressRetry").onclick = $("achievementRetry").onclick = () => {
   if (!graphData) return;
   summaryKey = "";
   loadSaveSummary(graphData);
