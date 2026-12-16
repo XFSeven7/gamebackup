@@ -465,6 +465,8 @@ def story_html(story: dict, receipt: dict) -> str:
             ("备份份数", str(receipt["backups"])), ("备份占用", receipt["repo_size"])]
     if receipt.get("source"):
         rows.insert(0, ("存档来源", receipt["source"]))
+    if receipt.get("slot"):
+        rows.insert(1, ("存档槽", receipt["slot"]))
     body = "".join(f'<div class="r"><span>{escape(k)}</span><span>{escape(v)}</span></div>' for k, v in rows)
     note = ""
     if s["points"] > 1 and (s["deaths_before_record"] or s["seconds_before_record"] > 600):

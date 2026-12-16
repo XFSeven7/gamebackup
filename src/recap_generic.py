@@ -150,7 +150,7 @@ def _achievements(rows):
 
 
 def build_story(support, repo, nodes, tools_dir, game_name, *, budget=BUDGET_SECONDS, now=clock.monotonic,
-                progress=None, endpoint=None):
+                progress=None, endpoint=None, slot_index=None):
     distinct = _distinct_nodes(repo, nodes, endpoint)
     if not distinct or (endpoint is not None and distinct[-1]["id"] != endpoint):
         return None
@@ -179,6 +179,8 @@ def build_story(support, repo, nodes, tools_dir, game_name, *, budget=BUDGET_SEC
     for position in sorted(summaries):
         moment = distinct[position]["time"]
         for slot in summaries[position].get("slots") or []:
+            if slot_index is not None and slot.get("index") != slot_index:
+                continue
             sample = _sample(support.id, moment, slot)
             if sample is None:
                 continue

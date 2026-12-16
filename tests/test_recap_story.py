@@ -51,6 +51,19 @@ class DarkSoulsStoryTests(unittest.TestCase):
         self.assertEqual((story["character"], story["seconds"], story["deaths"], story["bosses_done"]),
                          ("测试", 90, 2, 0))
 
+    def test_specialized_story_uses_selected_slot(self):
+        points = [(1_000, 1, [
+            {**slot(5000, 30, 1, ["不死院恶魔"]), "index": 0},
+            {**slot(90, 2, 1, [], label="存档槽 2 · 第二位"), "index": 1},
+        ])]
+        with mock.patch.object(recap, "_points", return_value=points), mock.patch.object(
+            recap, "_achievements", return_value=None,
+        ):
+            story = recap.build_story(Path("."), [], endpoint="selected", slot_index=1)
+            self.assertIsNone(recap.build_story(Path("."), [], endpoint="selected", slot_index=2))
+        self.assertEqual((story["character"], story["seconds"], story["deaths"], story["bosses_done"]),
+                         ("第二位", 90, 2, 0))
+
     def test_new_journey_is_an_event_and_html_escapes(self):
         story = self.story([(1_000, 1, [slot(0, 0, 1, [], label="槽 · <b>")]),
                             (2_000, 1, [slot(60, 3, 2, [], label="槽 · <b>")])])

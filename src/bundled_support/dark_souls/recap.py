@@ -116,12 +116,17 @@ def _achievements(repo, points):
     }
 
 
-def build_story(repo, nodes, index=None, progress=None, *, endpoint=None):
+def build_story(repo, nodes, index=None, progress=None, *, endpoint=None, slot_index=None):
     points = _points(repo, nodes, progress) if endpoint is None else _points(repo, nodes, progress, endpoint)
     if progress:
         progress(0.93, "整理时间线")
     if not points:
         return None
+    if slot_index is not None:
+        points = [(time, account, [slot for slot in slots if slot.get("index") == slot_index])
+                  for time, account, slots in points]
+        if not points[-1][2]:
+            return None
     seconds_by_label = defaultdict(int)
     for _, _, slots in points:
         for slot in slots:

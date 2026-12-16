@@ -49,7 +49,7 @@ DEFAULT_ROOT = default_backup_root()
 ROOT = backup_root(DEFAULT_ROOT)
 UI = ui_index()
 ICON_PATH = UI.with_name("gamebackup.ico")
-APP_VERSION = "v1.1.34"
+APP_VERSION = "v1.1.35"
 APP_TITLE = f"存档助手 {APP_VERSION}"
 LARGE_SAVE_FOLDER_BYTES = 500 * 1024**2
 
@@ -337,7 +337,7 @@ class Api:
     def _report_recap(self, fraction: float, phase: str) -> None:
         self._recap_status = {"phase": phase, "fraction": round(min(1.0, max(0.0, fraction)), 3)}
 
-    def game_recap(self, item_id: str, target: str | None = None) -> dict:
+    def game_recap(self, item_id: str, target: str | None = None, slot_index: int | None = None) -> dict:
         """以所选存档为终点生成游戏总结。"""
         self._report_recap(0.0, "读取所选存档")
         with self._scheduler.data_lock:
@@ -369,15 +369,15 @@ class Api:
                     with self._live_snapshot(item) as (snapshot, live_id, _):
                         live_node = {"id": live_id, "time": int(datetime.now().timestamp())}
                         return self._render_recap(item, support, snapshot, repo, nodes, live_node,
-                                                  repo_bytes, "游戏当前存档")
+                                                  repo_bytes, "游戏当前存档", slot_index)
                 node = by_id[commit_id]
                 stamp = datetime.fromtimestamp(node["time"]).strftime("%Y-%m-%d %H:%M:%S")
                 source = f"{'当前备份' if commit_id == history['current_id'] else '历史备份'} · {stamp}"
-                return self._render_recap(item, support, repo, repo, nodes, node, repo_bytes, source)
+                return self._render_recap(item, support, repo, repo, nodes, node, repo_bytes, source, slot_index)
             except (OSError, ValueError, KeyError) as error:
                 return {"ok": False, "error": f"读取所选存档失败：{error}"}
 
-    def _render_recap(self, item, support, snapshot, repo, nodes, endpoint, repo_bytes, source):
+    def _render_recap(self, item, support, snapshot, repo, nodes, endpoint, repo_bytes, source, slot_index):
         name = support.name if support else item.name
         app_id = item.steam_app_id or (next(iter(support.steam_app_ids), "") if support else "")
         icon = steam_game_icon(_steam_root(), app_id)
@@ -387,18 +387,28 @@ class Api:
             frames = [endpoint, *({**node, "time": min(node["time"], endpoint["time"])}
                                   for node in nodes if node["id"] != endpoint["id"])]
             builder = getattr(support.module, "build_story", None)
-            if builder is not None and "endpoint" in inspect.signature(builder).parameters:
+            parameters = inspect.signature(builder).parameters if builder is not None else {}
+            if "endpoint" in parameters and (slot_index is None or "slot_index" in parameters):
                 index = support.module.load_index(repo, cache_version=support.version)
-                story = builder(snapshot, frames, index, progress=self._report_recap, endpoint=endpoint["id"])
+                options = {"slot_index": slot_index} if "slot_index" in parameters else {}
+                story = builder(snapshot, frames, index, progress=self._report_recap,
+                                endpoint=endpoint["id"], **options)
             else:
                 story = build_generic_story(support, snapshot, frames, ROOT / "tools", name,
-                                            progress=self._report_recap, endpoint=endpoint["id"])
+                                            progress=self._report_recap, endpoint=endpoint["id"], slot_index=slot_index)
             if story is None:
                 summary = support.module.summarize(snapshot, endpoint["id"], ROOT / "tools")
+                if slot_index is not None:
+                    slots = [slot for slot in summary.get("slots") or [] if slot.get("index") == slot_index]
+                    if not slots:
+                        return {"ok": False, "error": f"这份存档里读不到存档槽 {slot_index + 1}。请重新选择槽位。"}
+                    summary = {**summary, "slots": slots}
         self._report_recap(0.97, "生成页面")
         if story is not None:
             receipt = {"backups": len(nodes), "repo_size": format_bytes(repo_bytes), "source": source,
                        "generated_at": datetime.now().strftime("%Y-%m-%d"), "icon": icon}
+            if slot_index is not None:
+                receipt["slot"] = str(slot_index + 1)
             return {"ok": True, "html": story_html(story, receipt), "name": f"{name} {story['character']}"}
         with Repo(str(snapshot)) as history_repo:
             tree = history_repo[endpoint["id"].encode("ascii")].tree

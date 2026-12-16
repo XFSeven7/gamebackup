@@ -2258,6 +2258,7 @@ $("btnGameRecap").onclick = () => showRecap(selectedId, $("workspaceTitle").text
 
 async function showRecap(id, name, target = null) {
   if (!id) return;
+  const slotIndex = id === selectedId ? summarySlotIndex : null;
   if (target === null && id === selectedId && graphData) {
     target = livePreview && !selectedNode && !showGraph ? "live" : currentPreview(graphData)?.id || null;
   }
@@ -2288,7 +2289,7 @@ async function showRecap(id, name, target = null) {
   };
   poll();
   try {
-    const r = await api().game_recap(id, target);
+    const r = await api().game_recap(id, target, slotIndex);
     polling = false;
     if (request !== recapRequest) return;
     bar.hidden = true;

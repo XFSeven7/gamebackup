@@ -113,6 +113,20 @@ class GenericRecapTests(unittest.TestCase):
             )
         self.assertEqual((story["seconds"], story["deaths"], story["character"]), (100, 1, "测试者"))
 
+    def test_selected_slot_drives_the_whole_story(self):
+        frames = [
+            [{**slot(7000, 40, [("甲", True)]), "index": 0}, {**slot(100, 1), "index": 1}],
+            [{**slot(8000, 50, [("甲", True)]), "index": 0}, {**slot(200, 2), "index": 1}],
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            repo = make_repo(directory, 2)
+            history = graph(repo, False, "main")
+            args = (support(frames), repo, history["nodes"], Path("."), "测试游戏")
+            options = {"endpoint": history["current_id"]}
+            story = recap_generic.build_story(*args, **options, slot_index=1)
+            self.assertIsNone(recap_generic.build_story(*args, **options, slot_index=2))
+        self.assertEqual((story["seconds"], story["deaths"], story["points"], story["bosses_done"]), (200, 2, 2, 0))
+
     def test_api_reports_selected_branch_and_live_file(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
