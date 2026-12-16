@@ -141,6 +141,7 @@ def recap_html(recap: dict) -> str:
              + f"<h1>{escape(recap['name'])} · 游戏总结</h1>",
              f'<p class="sub">生成于 {escape(recap["generated_at"])}'
              + (f" · 游玩记录 {escape(h['first'][:10])} 至 {escape(h['last'][:10])}" if h["first"] else "")
+             + (f" · {escape(recap['game_source'])}" if recap["game_source"] else "")
              + "</p>"]
     cards = [_card(h["backups"], "份备份"), _card(h["active_days"], "个有存档的日子"),
              _card(h["span_days"], "天跨度"), _card(recap["repo_size"], "备份占用")]
@@ -162,7 +163,8 @@ def recap_html(recap: dict) -> str:
             parts.append(f"<h2>{escape(game['achievement_label'])}</h2><div class=\"card\"><b>"
                          f"{game['achievements_unlocked']} / {game['achievements_total']}</b>"
                          f"<span>已确认解锁</span></div>")
-        parts.append(f'<p class="muted">游戏进度来自{escape(recap["game_source"])}。</p>')
+    elif recap.get("summary_available"):
+        parts.append('<p class="muted">这份存档暂无可展示的游戏进度。</p>')
     else:
         parts.append('<p class="muted">这个游戏暂无专用解析，报告只包含备份历史统计。</p>')
 
@@ -176,7 +178,7 @@ def recap_html(recap: dict) -> str:
         items = "".join(f"<li><b>{escape(m['title'] or '标记节点')}</b> <span class=\"muted\">{escape(m['time'])}</span>"
                         + (f"<br>{escape(m['note'])}" if m["note"] else "") + "</li>" for m in h["milestones"])
         parts.append(f"<h2>你标记过的时刻</h2><div class=\"card\"><ul>{items}</ul></div>")
-    parts.append(f'<footer>游戏当前存档 {escape(recap["save_size"])}，备份历史占用 {escape(recap["repo_size"])}。'
+    parts.append(f'<footer>所选存档 {escape(recap["save_size"])}，备份历史占用 {escape(recap["repo_size"])}。'
                  "由存档助手生成。</footer>" + thanks_html())
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'

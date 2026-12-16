@@ -2036,6 +2036,7 @@ function renderGraph(g) {
       const acts = [
         { label: "恢复这份存档", run: restore },
         { label: "新建分支", run: newLine },
+        { label: "生成游戏总结", run: () => showRecap(selectedId, $("workspaceTitle").textContent, node.id) },
       ];
       if (g.summary_supported) {
         acts.unshift({label: "查看游戏进度", run: () => {
@@ -2251,8 +2252,16 @@ async function renameItem(id, old) {
 
 let recapHtml = "";
 let recapName = "";
+let recapRequest;
 
-async function showRecap(id, name) {
+$("btnGameRecap").onclick = () => showRecap(selectedId, $("workspaceTitle").textContent);
+
+async function showRecap(id, name, target = null) {
+  if (!id) return;
+  if (target === null && id === selectedId && graphData) {
+    target = livePreview && !selectedNode && !showGraph ? "live" : currentPreview(graphData)?.id || null;
+  }
+  const request = recapRequest = Symbol();
   const panel = $("recapPanel");
   const status = $("recapStatus");
   const frame = $("recapFrame");
@@ -2266,10 +2275,10 @@ async function showRecap(id, name) {
   if (!panel.open) panel.showModal();
   let polling = true;
   const poll = async () => {
-    while (polling && panel.open) {
+    while (polling && panel.open && request === recapRequest) {
       try {
         const state = await api().recap_progress();
-        if (polling && state?.phase) {
+        if (polling && request === recapRequest && state?.phase) {
           bar.value = Math.round(state.fraction * 100);
           status.textContent = `${state.phase} · ${bar.value}%`;
         }
@@ -2279,8 +2288,9 @@ async function showRecap(id, name) {
   };
   poll();
   try {
-    const r = await api().game_recap(id);
+    const r = await api().game_recap(id, target);
     polling = false;
+    if (request !== recapRequest) return;
     bar.hidden = true;
     if (!panel.open) return;
     if (!r.ok) {
@@ -2294,6 +2304,7 @@ async function showRecap(id, name) {
     status.textContent = "可以保存成长图或网页留作纪念，之后清理备份也不会丢。";
   } catch {
     polling = false;
+    if (request !== recapRequest) return;
     bar.hidden = true;
     if (panel.open) status.textContent = "暂时无法生成游戏总结，请重试。";
   }

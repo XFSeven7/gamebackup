@@ -26,7 +26,7 @@ NPC_LOST = ("已死亡", "已变成活尸")
 _PLUS = re.compile(r"\s*\+\d+$")
 
 
-def _points(repo, nodes, progress=None):
+def _points(repo, nodes, progress=None, endpoint=None):
     """按时间返回 (时间, 账号, 存档槽列表)，相邻重复的存档内容只解析一次。"""
     entries = []
     with Repo(str(repo)) as history:
@@ -35,7 +35,7 @@ def _points(repo, nodes, progress=None):
                 blob, account = _entry(history, history[node["id"].encode("ascii")])
             except (KeyError, OSError, ValueError):
                 continue
-            entries.append((node["time"], blob.decode("ascii"), account))
+            entries.append((node, blob.decode("ascii"), account))
         decoded = {}
         wanted = len({blob for _, blob, _ in entries})
         for _, blob_id, _ in entries:
@@ -50,9 +50,11 @@ def _points(repo, nodes, progress=None):
             except (KeyError, OSError, ValueError, AttributeError):
                 decoded[blob_id] = []
     result, last = [], None
-    for time, blob, account in entries:
-        if blob != last and decoded.get(blob):
-            result.append((time, account, decoded[blob]))
+    if endpoint is not None and (not entries or entries[-1][0]["id"] != endpoint or not decoded[entries[-1][1]]):
+        return []
+    for node, blob, account in entries:
+        if (blob != last or node["id"] == endpoint) and decoded.get(blob):
+            result.append((node["time"], account, decoded[blob]))
         last = blob
     return result
 
@@ -114,8 +116,8 @@ def _achievements(repo, points):
     }
 
 
-def build_story(repo, nodes, index=None, progress=None):
-    points = _points(repo, nodes, progress)
+def build_story(repo, nodes, index=None, progress=None, *, endpoint=None):
+    points = _points(repo, nodes, progress) if endpoint is None else _points(repo, nodes, progress, endpoint)
     if progress:
         progress(0.93, "整理时间线")
     if not points:
@@ -124,12 +126,13 @@ def build_story(repo, nodes, index=None, progress=None):
     for _, _, slots in points:
         for slot in slots:
             seconds_by_label[slot["label"]] = max(seconds_by_label[slot["label"]], slot["seconds"])
-    label = max(seconds_by_label, key=seconds_by_label.get)
+    final = max(points[-1][2], key=lambda slot: slot["seconds"]) if endpoint is not None else None
+    label = final["label"] if final else max(seconds_by_label, key=seconds_by_label.get)
 
     samples, top = [], 0
     for time, _, slots in points:
         slot = next((s for s in slots if s["label"] == label), None)
-        if slot is None or slot["seconds"] < top:
+        if slot is None or slot["seconds"] < top or (final and slot["seconds"] > final["seconds"]):
             continue  # 回档得到的旧进度不计入时间线
         top = slot["seconds"]
         samples.append(_sample(time, slot))
@@ -187,5 +190,5 @@ def build_story(repo, nodes, index=None, progress=None):
         "regions": regions,
         "collected": {"value": collected[0], "target": collected[1]} if collected else None,
         "covenants": covenant_events, "losses": losses,
-        "achievements": _achievements(repo, points),
+        "achievements": _achievements(repo, points[::-1] if endpoint is not None else points),
     }

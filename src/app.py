@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 import threading
+from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import datetime
 from functools import wraps
@@ -16,6 +17,8 @@ from hashlib import sha256
 from pathlib import Path
 
 from PIL import Image
+from dulwich.object_store import iter_tree_contents
+from dulwich.objects import S_ISGITLINK
 from dulwich.repo import Repo
 import webview
 import pystray
@@ -46,7 +49,7 @@ DEFAULT_ROOT = default_backup_root()
 ROOT = backup_root(DEFAULT_ROOT)
 UI = ui_index()
 ICON_PATH = UI.with_name("gamebackup.ico")
-APP_VERSION = "v1.1.33"
+APP_VERSION = "v1.1.34"
 APP_TITLE = f"存档助手 {APP_VERSION}"
 LARGE_SAVE_FOLDER_BYTES = 500 * 1024**2
 
@@ -334,54 +337,77 @@ class Api:
     def _report_recap(self, fraction: float, phase: str) -> None:
         self._recap_status = {"phase": phase, "fraction": round(min(1.0, max(0.0, fraction)), 3)}
 
-    def game_recap(self, item_id: str) -> dict:
-        self._report_recap(0.0, "读取备份历史")
-        """生成游戏总结报告：备份历史统计，加上专用解析支持的游戏进度。"""
+    def game_recap(self, item_id: str, target: str | None = None) -> dict:
+        """以所选存档为终点生成游戏总结。"""
+        self._report_recap(0.0, "读取所选存档")
         with self._scheduler.data_lock:
             item = find_item(load(ROOT), item_id)
             if item is None:
                 return {"ok": False, "error": "没有找到这份存档"}
             repo = repo_dir(ROOT, item.id)
-            if not (repo / ".git").exists():
-                return {"ok": False, "error": "这份存档还没备份过，暂时无法生成总结"}
-            nodes = graph(repo, hide_auto=False, current_line=item.current_line)["nodes"]
-            repo_bytes = dir_nbytes(repo)
-            save_bytes = dir_nbytes(Path(item.path))
-            support = self._scheduler.support.for_item(item)
-            name = support.name if support else item.name
-            app_id = item.steam_app_id or (next(iter(support.steam_app_ids), "") if support else "")
-            icon = steam_game_icon(_steam_root(), app_id)
-        builder = getattr(support.module, "build_story", None) if support else None
-        story = None
-        if support is not None:
+            has_history = (repo / ".git").is_dir()
             try:
-                if builder is not None:
-                    index = support.module.load_index(repo, cache_version=support.version)
-                    extra = ({"progress": self._report_recap}
-                             if "progress" in inspect.signature(builder).parameters else {})
-                    story = builder(repo, nodes, index, **extra)
-                else:
-                    story = build_generic_story(support, repo, nodes, ROOT / "tools", name,
-                                                progress=self._report_recap)
+                history = graph(repo, hide_auto=False, current_line=item.current_line) if has_history else {
+                    "nodes": [], "current_id": "",
+                }
+                by_id = {node["id"]: node for node in history["nodes"]}
+                commit_id = history["current_id"] if target in (None, "live") else target
+                if target != "live" and commit_id not in by_id:
+                    return {"ok": False, "error": "找不到选中的备份，请刷新后重试。"}
+                ancestors = set()
+                pending = [commit_id] if commit_id in by_id else []
+                while pending:
+                    node_id = pending.pop()
+                    if node_id in ancestors or node_id not in by_id:
+                        continue
+                    ancestors.add(node_id)
+                    pending.extend(by_id[node_id]["parents"])
+                nodes = [node for node in history["nodes"] if node["id"] in ancestors]
+                support = self._scheduler.support.for_item(item)
+                repo_bytes = dir_nbytes(repo)
+                if target == "live":
+                    with self._live_snapshot(item) as (snapshot, live_id, _):
+                        live_node = {"id": live_id, "time": int(datetime.now().timestamp())}
+                        return self._render_recap(item, support, snapshot, repo, nodes, live_node,
+                                                  repo_bytes, "游戏当前存档")
+                node = by_id[commit_id]
+                stamp = datetime.fromtimestamp(node["time"]).strftime("%Y-%m-%d %H:%M:%S")
+                source = f"{'当前备份' if commit_id == history['current_id'] else '历史备份'} · {stamp}"
+                return self._render_recap(item, support, repo, repo, nodes, node, repo_bytes, source)
             except (OSError, ValueError, KeyError) as error:
-                return {"ok": False, "error": f"读取备份历史失败：{error}"}
+                return {"ok": False, "error": f"读取所选存档失败：{error}"}
+
+    def _render_recap(self, item, support, snapshot, repo, nodes, endpoint, repo_bytes, source):
+        name = support.name if support else item.name
+        app_id = item.steam_app_id or (next(iter(support.steam_app_ids), "") if support else "")
+        icon = steam_game_icon(_steam_root(), app_id)
+        story = None
+        summary = None
+        if support is not None:
+            frames = [endpoint, *({**node, "time": min(node["time"], endpoint["time"])}
+                                  for node in nodes if node["id"] != endpoint["id"])]
+            builder = getattr(support.module, "build_story", None)
+            if builder is not None and "endpoint" in inspect.signature(builder).parameters:
+                index = support.module.load_index(repo, cache_version=support.version)
+                story = builder(snapshot, frames, index, progress=self._report_recap, endpoint=endpoint["id"])
+            else:
+                story = build_generic_story(support, snapshot, frames, ROOT / "tools", name,
+                                            progress=self._report_recap, endpoint=endpoint["id"])
+            if story is None:
+                summary = support.module.summarize(snapshot, endpoint["id"], ROOT / "tools")
         self._report_recap(0.97, "生成页面")
         if story is not None:
-            receipt = {"backups": len(nodes), "repo_size": format_bytes(repo_bytes),
+            receipt = {"backups": len(nodes), "repo_size": format_bytes(repo_bytes), "source": source,
                        "generated_at": datetime.now().strftime("%Y-%m-%d"), "icon": icon}
             return {"ok": True, "html": story_html(story, receipt), "name": f"{name} {story['character']}"}
-        summary, source = None, ""
-        if support is not None:
-            live = self.live_summary(item_id)
-            if live.get("ok"):
-                summary, source = live, "游戏当前存档"
-            elif nodes:
-                latest = max(nodes, key=lambda n: n["time"])
-                node = self.node_summary(item_id, latest["id"])
-                if node.get("ok"):
-                    summary, source = node, "最新一份备份"
+        with Repo(str(snapshot)) as history_repo:
+            tree = history_repo[endpoint["id"].encode("ascii")].tree
+            save_bytes = sum(history_repo[entry.sha].raw_length()
+                             for entry in iter_tree_contents(history_repo.object_store, tree)
+                             if not S_ISGITLINK(entry.mode))
         recap = build_recap(name, nodes, repo_bytes, save_bytes, format_bytes, summary, source, datetime.now())
         recap["icon"] = icon
+        recap["summary_available"] = support is not None
         return {"ok": True, "html": recap_html(recap), "name": name}
 
     def save_game_recap(self, html: str, name: str) -> dict:
@@ -515,32 +541,36 @@ class Api:
         support = self._scheduler.support.for_item(item)
         if support is None:
             return {"ok": False, "error": "这个游戏暂不支持存档摘要"}
-        live = Path(item.path)
-        if not live.is_dir():
-            return {"ok": False, "error": "找不到游戏当前的存档文件夹"}
         try:
-            revision = folder_revision(live)
-            with tempfile.TemporaryDirectory(prefix="gamebackup-live-") as directory:
-                scratch = Path(directory)
-                snapshot = repo_dir(scratch, item.id)
-                shutil.copytree(live, snapshot, ignore=shutil.ignore_patterns(".git"), symlinks=True)
-                if folder_revision(live) != revision:
-                    raise ValueError("游戏正在写入存档，请稍后刷新。")
-                save(scratch, AppConfig(items=[item]))
-                init_repo(snapshot)
-                backup = repo_dir(ROOT, item.id)
-                if (backup / ".git").is_dir():
-                    with Repo(str(backup)) as history, Repo(str(snapshot)) as temporary:
-                        if b"HEAD" in history.refs:
-                            temporary.object_store.add_alternate_path(history.object_store.path)
-                            temporary.refs[b"refs/heads/main"] = history.head()
-                commit_id = commit_manual(snapshot, "读取游戏当前存档")
+            with self._live_snapshot(item) as (snapshot, commit_id, revision):
                 summary = support.module.summarize(snapshot, commit_id, ROOT / "tools")
-                self._add_boss_journeys(support, snapshot, backup, commit_id, summary)
+                self._add_boss_journeys(support, snapshot, repo_dir(ROOT, item.id), commit_id, summary)
             return {"ok": True, **summary, "support_layout": support.layout, "game_name": support.name,
                     "revision": revision if self.live_summary_is_current(item_id, revision) else None}
         except (OSError, ValueError) as error:
             return {"ok": False, "error": str(error)}
+
+    @contextmanager
+    def _live_snapshot(self, item):
+        live = Path(item.path)
+        if not live.is_dir():
+            raise ValueError("找不到游戏当前的存档文件夹")
+        revision = folder_revision(live)
+        with tempfile.TemporaryDirectory(prefix="gamebackup-live-") as directory:
+            scratch = Path(directory)
+            snapshot = repo_dir(scratch, item.id)
+            shutil.copytree(live, snapshot, ignore=shutil.ignore_patterns(".git"), symlinks=True)
+            if folder_revision(live) != revision:
+                raise ValueError("游戏正在写入存档，请稍后刷新。")
+            save(scratch, AppConfig(items=[item]))
+            init_repo(snapshot)
+            backup = repo_dir(ROOT, item.id)
+            if (backup / ".git").is_dir():
+                with Repo(str(backup)) as history, Repo(str(snapshot)) as temporary:
+                    if b"HEAD" in history.refs:
+                        temporary.object_store.add_alternate_path(history.object_store.path)
+                        temporary.refs[b"refs/heads/main"] = history.head()
+            yield snapshot, commit_manual(snapshot, "读取游戏当前存档"), revision
 
     def _add_boss_journeys(self, support, repo, index_repo, commit_id, summary):
         if attach := getattr(support.module, "attach_boss_journeys", None):

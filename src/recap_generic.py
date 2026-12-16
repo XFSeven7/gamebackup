@@ -111,7 +111,7 @@ def _bisect_order(count):
     return order
 
 
-def _distinct_nodes(repo, nodes):
+def _distinct_nodes(repo, nodes, endpoint=None):
     """按时间排序，相邻内容完全相同的备份只留第一份。"""
     result, last_tree = [], None
     with Repo(str(repo)) as history:
@@ -120,7 +120,7 @@ def _distinct_nodes(repo, nodes):
                 tree = history[node["id"].encode("ascii")].tree
             except (KeyError, ValueError):
                 continue
-            if tree != last_tree:
+            if tree != last_tree or node["id"] == endpoint:
                 result.append(node)
             last_tree = tree
     return result
@@ -150,9 +150,9 @@ def _achievements(rows):
 
 
 def build_story(support, repo, nodes, tools_dir, game_name, *, budget=BUDGET_SECONDS, now=clock.monotonic,
-                progress=None):
-    distinct = _distinct_nodes(repo, nodes)
-    if not distinct:
+                progress=None, endpoint=None):
+    distinct = _distinct_nodes(repo, nodes, endpoint)
+    if not distinct or (endpoint is not None and distinct[-1]["id"] != endpoint):
         return None
     started = now()
     summaries = {}
@@ -168,7 +168,7 @@ def build_story(support, repo, nodes, tools_dir, game_name, *, budget=BUDGET_SEC
             summaries[position] = support.module.summarize(repo, distinct[position]["id"], tools_dir)
         except (OSError, ValueError, KeyError):
             continue
-    if not summaries:
+    if not summaries or (endpoint is not None and len(distinct) - 1 not in summaries):
         return None
     complete = len(summaries) == len(distinct)
     if progress:
@@ -182,15 +182,22 @@ def build_story(support, repo, nodes, tools_dir, game_name, *, budget=BUDGET_SEC
             sample = _sample(support.id, moment, slot)
             if sample is None:
                 continue
-            candidates.append((slot.get("label"), sample))
+            candidates.append((position, slot.get("label"), sample))
             seconds_by_label[slot.get("label")] = max(seconds_by_label[slot.get("label")], sample["seconds"])
     if not candidates:
         return None
-    label = max(seconds_by_label, key=seconds_by_label.get)
+    if endpoint is not None:
+        final = [row for row in candidates if row[0] == len(distinct) - 1]
+        if not final:
+            return None
+        _, label, last = max(final, key=lambda row: row[2]["seconds"])
+    else:
+        label = max(seconds_by_label, key=seconds_by_label.get)
+        last = None
 
     samples, top = [], 0
-    for key, sample in candidates:
-        if key != label or sample["seconds"] < top:
+    for _, key, sample in candidates:
+        if key != label or sample["seconds"] < top or (last is not None and sample["seconds"] > last["seconds"]):
             continue  # 回档得到的旧进度不计入时间线
         top = sample["seconds"]
         samples.append(sample)

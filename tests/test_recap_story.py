@@ -39,6 +39,18 @@ class DarkSoulsStoryTests(unittest.TestCase):
         self.assertEqual(story["bosses_recorded"], 0)
         self.assertEqual(story["deaths_before_record"], 30)
 
+    def test_selected_snapshot_supplies_character_and_final_progress(self):
+        points = [
+            (1_000, 1, [slot(5000, 30, 1, ["不死院恶魔"]), slot(8000, 42, 1, [], label="另一位角色")]),
+            (2_000, 1, [slot(90, 2, 1, [])]),
+        ]
+        with mock.patch.object(recap, "_points", return_value=points), mock.patch.object(
+            recap, "_achievements", return_value=None,
+        ):
+            story = recap.build_story(Path("."), [], endpoint="selected")
+        self.assertEqual((story["character"], story["seconds"], story["deaths"], story["bosses_done"]),
+                         ("测试", 90, 2, 0))
+
     def test_new_journey_is_an_event_and_html_escapes(self):
         story = self.story([(1_000, 1, [slot(0, 0, 1, [], label="槽 · <b>")]),
                             (2_000, 1, [slot(60, 3, 2, [], label="槽 · <b>")])])

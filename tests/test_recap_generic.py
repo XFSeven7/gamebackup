@@ -1,14 +1,19 @@
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import recap_generic
+import app
+from backup import repo_dir
+from config import AppConfig, ManagedFolder, save
 from recap_story import story_html
-from store import commit_manual, graph, init_repo
+from store import commit_manual, fork_node, graph, init_repo, put_note
 
 RECEIPT = {"backups": 1, "repo_size": "1 KB", "generated_at": "2026-12-08"}
 
@@ -97,6 +102,57 @@ class GenericRecapTests(unittest.TestCase):
     def test_restored_older_progress_is_ignored(self):
         story = self.build([[slot(5000, 10)], [slot(100, 1)], [slot(6000, 12)]])
         self.assertEqual((story["seconds"], story["deaths"]), (6000, 12))
+
+    def test_selected_endpoint_wins_over_an_older_snapshot_with_more_progress(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = make_repo(directory, 2)
+            history = graph(repo, False, "main")
+            story = recap_generic.build_story(
+                support([[slot(5000, 10), slot(7000, 20, label="另一位角色")], [slot(100, 1)]]),
+                repo, history["nodes"], Path("."), "测试游戏", endpoint=history["current_id"],
+            )
+        self.assertEqual((story["seconds"], story["deaths"], story["character"]), (100, 1, "测试者"))
+
+    def test_api_reports_selected_branch_and_live_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root, live = base / "backups", base / "live"
+            live.mkdir()
+            (live / "save.dat").write_text("new unsaved progress")
+            item = ManagedFolder("demo", "Demo", str(live))
+            save(root, AppConfig(items=[item]))
+            repo = repo_dir(root, item.id)
+            init_repo(repo)
+            (repo / "save.dat").write_text("old")
+            old = commit_manual(repo, "Old")
+            put_note(repo, old, "OLD_MILESTONE")
+            (repo / "save.dat").write_text("main progress")
+            main = commit_manual(repo, "Main")
+            put_note(repo, main, "MAIN_MILESTONE")
+            _, line = fork_node(repo, old, "other")
+            (repo / "save.dat").write_text("branch progress")
+            other = commit_manual(repo, "Branch")
+            put_note(repo, other, "BRANCH_MILESTONE")
+
+            scheduler = SimpleNamespace(data_lock=threading.RLock(), support=SimpleNamespace(for_item=lambda _: None))
+            with patch.object(app, "ROOT", root):
+                api = app.Api(scheduler)
+                history_report = api.game_recap(item.id, main)
+                live_report = api.game_recap(item.id, "live")
+                self.assertTrue(history_report["ok"], history_report)
+                self.assertTrue(live_report["ok"], live_report)
+                history_report, live_report = history_report["html"], live_report["html"]
+                self.assertFalse(api.game_recap(item.id, "missing")["ok"])
+            self.assertIn("历史备份", history_report)
+            self.assertIn("OLD_MILESTONE", history_report)
+            self.assertIn("MAIN_MILESTONE", history_report)
+            self.assertNotIn("BRANCH_MILESTONE", history_report)
+            self.assertIn("所选存档 13 B", history_report)
+            self.assertIn("游戏当前存档", live_report)
+            self.assertIn("所选存档 20 B", live_report)
+            self.assertIn("BRANCH_MILESTONE", live_report)
+            self.assertNotIn("MAIN_MILESTONE", live_report)
+            self.assertEqual(graph(repo, False, line)["current_id"], other)
 
     def test_time_budget_still_covers_both_ends_of_the_history(self):
         frames = [[slot(600 * (i + 1), i)] for i in range(9)]
